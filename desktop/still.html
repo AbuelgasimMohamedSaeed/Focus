@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
-<meta name="focus-build" content="2026-11-29.1">
+<meta name="focus-build" content="2026-11-29.2">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -82,10 +82,8 @@ button:focus-visible,.ruler:focus-visible,summary:focus-visible{outline:2px soli
 /* a running sit, right on the Sit page: the ring empties as the time runs out (fills when counting up) */
 #sit.running .dial,#sit.running #sitSetBtn{display:none}
 /* while a sit runs the Sit page stays light: the words shrink to one line, the ring takes the space */
-#sit.running .wisdom{margin-top:12px;padding:10px 14px;gap:0}
-#sit.running .w-ar:not([hidden]) ~ .w-en,#sit.running .w-src{display:none}
-#sit.running .w-ar,#sit.running .w-en{-webkit-line-clamp:1}
-#sit.running .w-ar{font-size:18px;line-height:1.6}
+#sit.running .wisdom{margin-top:12px;padding:10px 14px}
+#sit.running .w-ar{font-size:18px;line-height:1.7}
 #sit.running .label-chip{margin-top:10px}
 @media (max-height:760px){.dial{min-height:220px;gap:18px}}
 @media (max-width:600px){.cap{padding-inline-end:92px}.cap-day{font-size:clamp(26px,7.6vw,34px)}} /* clear of the two corner buttons */
@@ -265,7 +263,18 @@ html[dir="rtl"] .label.fold[aria-expanded="false"] svg{transform:rotate(90deg)}
 /* Wisdom */
 .wisdom{margin-top:18px;width:100%;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card);color:var(--fg);text-align:left;display:flex;flex-direction:column;gap:6px}
 button.wisdom:hover{border-color:var(--faint)}
-.w-ar{font-family:"Amiri","Noto Naskh Arabic","Segoe UI",Tahoma,serif;font-size:21px;line-height:1.75;direction:rtl;text-align:right;white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.w-ar{font-family:"Amiri","Noto Naskh Arabic","Segoe UI",Tahoma,serif;font-size:21px;line-height:1.75;direction:rtl;text-align:right;white-space:pre-line;display:block}
+.wisdom{cursor:pointer}
+.w-src{align-items:center}
+#wSrc,#dSrc{font-family:var(--sans);direction:rtl}
+.w-act{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.w-mode{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font:500 12px var(--sans)}
+.w-mode[aria-pressed="true"]{color:var(--fg);border-color:var(--faint)}
+.w-heart{width:32px;height:32px;border-radius:50%;border:0;background:none;display:grid;place-items:center;transition:transform .25s var(--ease)}
+.w-heart svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.8;transition:fill .25s,stroke .25s}
+.w-heart[aria-pressed="true"] svg{fill:#ff4d6d;stroke:#ff4d6d}
+.w-heart:active{transform:scale(.8)}
+.w-heart.pop{animation:pop .35s var(--ease)}
 .w-en{font-size:14px;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .w-src{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted)}
 .run .wisdom{width:min(560px,100%);margin-top:20px}

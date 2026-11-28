@@ -1,5 +1,11 @@
 # Changelog
 
+## Web — Arabic words, in full, with favourites
+- The words card on Sit (and the done screen) is Arabic only and always shows the full text, nothing cut, in English too.
+- 207 sayings with their sources: Qur'an, sahih hadith, companions and scholars, poetry (al-Mutanabbi, al-Shafi‘i, Shawqi, al-Shabbi…) and Arabic proverbs; plus Qur'an verses fetched online now and then.
+- A heart keeps the words you love; Random / Favorites picks from all of them or only yours.
+- The English-only quotes are gone.
+
 ## Web + Android — Dhikr types and polish
 - Dhikr: a colour circle at the top left opens a small panel: Show text and Tap sound switches, then the types — أستغفر الله (300), بسم الله (100), يا لطيف (129), الصلاة على النبي (100), يا حي يا قيوم (174), لا إله إلا الله (100), and أخرى (grey, your own goal). Picking one sets its goal; switching keeps what you counted in History.
 - The full text shows above the counter in an Arabic face; the ring, the circle and the taps take the type's colour; the ring glows at every hundred and at the goal. History shows the type's name.
