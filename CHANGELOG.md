@@ -1,5 +1,8 @@
 # Changelog
 
+## Web — Dhikr done today
+- In the Dhikr panel, each set dhikr gets a check once you reach its goal for the day (sessions add up). The day turns at 7 pm, right after Maghrib. أخرى never gets one.
+
 ## Web — Arabic words, in full, with favourites
 - The words card on Sit (and the done screen) is Arabic only and always shows the full text, nothing cut, in English too.
 - 207 sayings with their sources: Qur'an, sahih hadith, companions and scholars, poetry (al-Mutanabbi, al-Shafi‘i, Shawqi, al-Shabbi…) and Arabic proverbs; plus Qur'an verses fetched online now and then.

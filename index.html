@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
-<meta name="focus-build" content="2026-11-29.2">
+<meta name="focus-build" content="2026-11-29.3">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -302,6 +302,8 @@ html[dir=rtl] .dz-panel{transform-origin:top right}
 .dz-types button[aria-selected="true"]{background:color-mix(in srgb,var(--c) 14%,transparent)}
 .dz-types i{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:var(--c)}
 .dz-types span{flex:1;direction:rtl;text-align:start}
+.dz-ck{flex:0 0 auto;width:18px;height:18px;fill:none;stroke:var(--c);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;animation:ckIn .4s var(--ease)}
+@keyframes ckIn{from{opacity:0;transform:scale(.5)}}
 html:not([dir=rtl]) .dz-types span{text-align:left}
 .dz-text{max-width:min(360px,88vw);margin:0 auto;font:400 clamp(20px,5.6vw,25px)/1.85 "Amiri","Noto Naskh Arabic",serif;color:var(--fg);opacity:.72;text-align:center;text-wrap:balance}
 .dz-text.in{animation:textIn .7s var(--ease)}
@@ -1888,10 +1890,21 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   const dzColor = t => t.c[S.theme === 'light' ? 1 : 0];
   if (S.dzText === undefined) S.dzText = true;
   let dzTextShown = '';
+  // what's done today: a set dhikr gets a check once its goal is reached. The day turns at 7 pm, right after Maghrib.
+  function dzDayStart() { const d = new Date(); if (d.getHours() < 19) d.setDate(d.getDate() - 1); d.setHours(19, 0, 0, 0); return d.getTime(); }
+  function dzDone(t) {
+    if (t.id === 'other') return false; // أخرى has no set number, so it never gets a check
+    const from = dzDayStart(), c = DZ.cur;
+    let n = DZ.log.filter(e => e.type === t.id && (e.end || e.start) >= from).reduce((a, e) => a + e.count, 0);
+    if (c && c.type === t.id && c.start >= from) n += c.count;
+    return n >= t.goal;
+  }
   function paintType() {
     const t = curType(), col = dzColor(t);
     document.body.style.setProperty('--dzc', col);
-    $('dzTypes').innerHTML = DZ_TYPES.map(x => '<button role="option" data-type="' + x.id + '" aria-selected="' + (x === t) + '" style="--c:' + dzColor(x) + '"><i></i><span lang="ar">' + x.name + '</span></button>').join('');
+    $('dzTypes').innerHTML = DZ_TYPES.map(x => { const done = dzDone(x);
+      return '<button role="option" data-type="' + x.id + '" aria-selected="' + (x === t) + '" style="--c:' + dzColor(x) + '"' + (done ? ' aria-description="Done today"' : '') + '><i></i><span lang="ar">' + x.name + '</span>' +
+        (done ? '<svg class="dz-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</button>'; }).join('');
     $('dzShowText').checked = !!S.dzText; $('dzSoundSw').checked = !!S.dzSound;
     const txt = S.dzText && DZ.cur && t.text ? t.text : '';
     if (txt !== dzTextShown) { dzTextShown = txt; $('dzText').textContent = txt; $('dzText').hidden = !txt; if (txt) replay($('dzText'), 'in'); }
@@ -1899,7 +1912,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   function dzPanel(open) {
     $('dzPanel').hidden = !open; $('dzType').setAttribute('aria-expanded', open);
   }
-  $('dzType').addEventListener('click', e => { e.stopPropagation(); dzPanel($('dzPanel').hidden); });
+  $('dzType').addEventListener('click', e => { e.stopPropagation(); if ($('dzPanel').hidden) paintType(); dzPanel($('dzPanel').hidden); });
   document.addEventListener('click', e => { if (!$('dzPanel').hidden && !e.target.closest('#dzPanel, #dzType')) dzPanel(false); });
   $('dzShowText').addEventListener('change', e => { S.dzText = e.target.checked; save(); paintType(); });
   $('dzSoundSw').addEventListener('change', e => { S.dzSound = e.target.checked; save(); if (S.dzSound) { ensureAudio(); softTap(true); } });
