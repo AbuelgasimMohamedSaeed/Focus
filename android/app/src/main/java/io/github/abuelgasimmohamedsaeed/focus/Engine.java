@@ -192,6 +192,11 @@ final class Engine {
                 ? c.getSystemService(VibratorManager.class).getDefaultVibrator()
                 : c.getSystemService(Vibrator.class);
         if (v == null || !v.hasVibrator()) return;
+        if ("tick".equals(kind)) { // the light tick on buttons and the time ruler, like the phone's own keys
+            v.vibrate(Build.VERSION.SDK_INT >= 29 ? VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
+                    : VibrationEffect.createOneShot(10, v.hasAmplitudeControl() ? 70 : VibrationEffect.DEFAULT_AMPLITUDE));
+            return;
+        }
         VibrationEffect e;
         if ("goal".equals(kind)) e = VibrationEffect.createWaveform(new long[]{0, 300, 120, 300}, -1);
         else if ("end".equals(kind)) e = VibrationEffect.createWaveform(new long[]{0, 400, 200, 400}, -1);

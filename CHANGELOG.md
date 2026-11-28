@@ -1,5 +1,13 @@
 # Changelog
 
+## Web + Android — Dhikr types and polish
+- Dhikr: a colour circle at the top left opens a small panel: Show text and Tap sound switches, then the types — أستغفر الله (300), بسم الله (100), يا لطيف (129), الصلاة على النبي (100), يا حي يا قيوم (174), لا إله إلا الله (100), and أخرى (grey, your own goal). Picking one sets its goal; switching keeps what you counted in History.
+- The full text shows above the counter in an Arabic face; the ring, the circle and the taps take the type's colour; the ring glows at every hundred and at the goal. History shows the type's name.
+- Start fresh on a set dhikr starts it again at once.
+- Tabs slide in from their side; the 10-second settle breathes; finishing a sit glows once; Progress has a This week card (total and best day).
+- A light tick on buttons and on each step of the time ruler (Android; needs the new app version, which installs itself).
+- One Arabic font (IBM Plex Sans Arabic) for all Arabic text in the interface.
+
 ## Web — calmer Background sheet
 - One sliding row of topics, then Saved / Favorites and a single "Download pack" button (New photo removed).
 - Topic names in Arabic.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
-<meta name="focus-build" content="2026-11-26.5">
+<meta name="focus-build" content="2026-11-29.1">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -15,7 +15,7 @@
 <title>Focus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@300;400;500;600&display=swap">
 <style>
 /* Layout: one phone-width column on a dot-matrix screen; giant mono numerals, one white pill, three tabs. */
 :root{
@@ -33,8 +33,8 @@
   --card:#0f0f12;
   --under:#6a6a71;
   --goal:rgba(236,234,228,.6);
-  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:"Geist","IBM Plex Sans Arabic",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Geist Mono","IBM Plex Sans Arabic",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   color-scheme:dark;
 }
 /* Light theme: the same app in black on white */
@@ -271,13 +271,43 @@ button.wisdom:hover{border-color:var(--faint)}
 .run .wisdom{width:min(560px,100%);margin-top:20px}
 
 /* Dhikr */
+/* Dhikr types: a colour circle at the top left opens a small panel; the type's colour runs through the ring and the taps */
+.dz-cap{position:relative}
+.dz-top{display:flex;align-items:center;gap:12px}
+.dz-type{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:0;padding:0;background:var(--dzc);box-shadow:0 0 0 4px color-mix(in srgb,var(--dzc) 18%,transparent),0 4px 14px -4px var(--dzc);transition:background-color .6s var(--ease),box-shadow .6s var(--ease),transform .25s var(--ease)}
+.dz-type:active{transform:scale(.88)}
+.dz-panel{position:absolute;top:44px;inset-inline-start:0;z-index:40;width:min(290px,calc(100vw - 32px));padding:8px;border-radius:20px;border:1px solid var(--faint);background:color-mix(in srgb,var(--card) 92%,var(--bg));box-shadow:0 24px 60px -18px rgba(0,0,0,.55);transform-origin:top left;animation:panelIn .32s var(--ease)}
+html[dir=rtl] .dz-panel{transform-origin:top right}
+@keyframes panelIn{from{opacity:0;transform:scale(.9) translateY(-6px)}}
+.dz-panel hr{border:0;border-top:1px solid var(--line);margin:6px 10px}
+.dz-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;font-size:14px;cursor:pointer}
+.dz-sw input{position:absolute;opacity:0;pointer-events:none}
+.dz-sw i{position:relative;flex:0 0 auto;width:44px;height:26px;border-radius:999px;background:var(--line);transition:background-color .35s var(--ease)}
+.dz-sw i::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .35s var(--ease)}
+.dz-sw input:checked + i{background:#34c759}
+.dz-sw input:checked + i::after{transform:translateX(18px)}
+.dz-sw input:focus-visible + i{outline:2px solid var(--fg);outline-offset:2px}
+.dz-types{display:flex;flex-direction:column}
+.dz-types button{display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;border-radius:12px;background:none;color:var(--fg);font:500 16px var(--sans);text-align:start;transition:background-color .2s}
+.dz-types button:hover,.dz-types button:focus-visible{background:var(--line)}
+.dz-types button[aria-selected="true"]{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.dz-types i{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.dz-types span{flex:1;direction:rtl;text-align:start}
+html:not([dir=rtl]) .dz-types span{text-align:left}
+.dz-text{max-width:min(360px,88vw);margin:0 auto;font:400 clamp(20px,5.6vw,25px)/1.85 "Amiri","Noto Naskh Arabic",serif;color:var(--fg);opacity:.72;text-align:center;text-wrap:balance}
+.dz-text.in{animation:textIn .7s var(--ease)}
+@keyframes textIn{from{opacity:0;transform:translateY(6px)}}
+.counter .prg{stroke:var(--dzc,var(--fg));transition:stroke-dashoffset .2s,stroke .6s var(--ease)}
+.counter.glow svg{animation:ringGlow 1.2s ease-out}
+@keyframes ringGlow{30%{filter:drop-shadow(0 0 14px var(--dzc,var(--glow)))}}
+.rip{border-color:var(--dzc,var(--fg))!important}
 .dz{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:340px}
 input,textarea{user-select:text;-webkit-user-select:text} /* an app, not a page: a long press never selects text */
 img,svg{-webkit-user-drag:none;user-drag:none}
 .counter{position:relative;width:min(300px,72vw);max-width:100%;aspect-ratio:1;border:0;border-radius:50%;background:transparent;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .counter svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .counter .trk{fill:none;stroke:var(--line);stroke-width:4}
-.counter .prg{fill:none;stroke:var(--fg);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .2s}
+.counter .prg{fill:none;stroke-width:4;stroke-linecap:round}
 .counter .face{position:absolute;inset:14px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .08s,background .2s}
 .counter:active .face{transform:scale(.97)}
 .counter .num{font:500 clamp(56px,14vw,88px)/1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -294,6 +324,8 @@ body.has-bg.dz-hit{background-color:var(--bg)}
 body.has-bg.dz-hit #bg{opacity:0}
 body.dz-hit .counter.done .face{background:transparent;color:var(--fg);border-color:var(--faint)}
 body.dz-hit .counter.done .of{color:var(--muted)}
+.dz-r .dz-n{display:inline-flex;align-items:center;gap:6px;margin-inline-end:8px;font:500 14px var(--sans);color:var(--fg)}
+.dz-r .dz-n i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .dz-row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
 .mini{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--faint);background:none;font-size:13px;font-weight:500}
 .dz-r{display:flex;align-items:center;gap:12px}
@@ -493,6 +525,27 @@ body.compact .app,body.compact .fs,body.compact #run,body.compact #done{visibili
 @keyframes draw{from{stroke-dashoffset:1}}
 @keyframes popin{from{transform:scale(0)}}
 .screen.enter > *{animation:rise .6s var(--ease) backwards}
+/* switching tabs: the new page slides in from the side it sits on */
+.screen.enter.from-r{animation:slideR .42s var(--ease)}
+.screen.enter.from-l{animation:slideL .42s var(--ease)}
+html[dir=rtl] .screen.enter.from-r{animation-name:slideL}
+html[dir=rtl] .screen.enter.from-l{animation-name:slideR}
+@keyframes slideR{from{opacity:0;transform:translateX(26px)}}
+@keyframes slideL{from{opacity:0;transform:translateX(-26px)}}
+/* the settle: the ring breathes slowly until the bell */
+.ring-wrap.settle .ring{animation:breatheRing 5s ease-in-out infinite}
+.run.settle .clock{animation:breatheRing 5s ease-in-out infinite}
+@keyframes breatheRing{0%,100%{transform:rotate(-90deg) scale(.9);opacity:.55}50%{transform:rotate(-90deg) scale(1);opacity:1}}
+.run.settle .clock{animation-name:breatheClock}
+@keyframes breatheClock{0%,100%{transform:scale(.94);opacity:.6}50%{transform:scale(1);opacity:1}}
+/* finishing a sit: one calm glow */
+#done::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 42%,var(--glow),transparent 62%);opacity:0}
+#done.glow::before{animation:doneGlow 2.6s ease-out}
+@keyframes doneGlow{25%{opacity:1}}
+/* this week, at the top of Progress */
+.week-card{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:18px;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.week-card b{display:block;margin-top:4px;font-size:26px;font-weight:600;letter-spacing:-.02em}
+.week-card span{color:var(--muted);font-size:13px;text-align:end}
 .screen.enter > *:nth-child(2){animation-delay:.06s}
 .screen.enter > *:nth-child(3){animation-delay:.12s}
 .screen.enter > *:nth-child(4){animation-delay:.18s}
