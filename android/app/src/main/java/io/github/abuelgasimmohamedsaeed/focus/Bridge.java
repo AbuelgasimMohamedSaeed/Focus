@@ -73,6 +73,18 @@ final class Bridge {
         L.set(app, lang);
     }
 
+    /** Dhikr is being counted on screen: keep the screen on, and let the volume buttons count. */
+    @JavascriptInterface
+    public void dhikrMode(boolean on) {
+        activity.runOnUiThread(() -> activity.dhikrMode(on));
+    }
+
+    /** The 7 pm note that the new day has started. */
+    @JavascriptInterface
+    public void dhikrReminder(boolean on) {
+        Reminder.set(app, on);
+    }
+
     /** Saves a background photo to Pictures › Focus. urls: the addresses to try, one per line. */
     @JavascriptInterface
     public void savePhoto(String urls, String name) {

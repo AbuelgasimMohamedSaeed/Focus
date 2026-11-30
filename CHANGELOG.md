@@ -1,5 +1,13 @@
 # Changelog
 
+## Web + Android — the day starts at 7 pm; Dhikr goal of the day
+- From 7 pm on 30 Nov 2026, the whole app's day starts at 7 pm (right after Maghrib): today's minutes, goal, streak, charts, leaderboard and Dhikr. Earlier days stay as they were.
+- Dhikr: when all six set dhikr are done, "Today's goal done" shows under the title with six coloured dots lighting up in turn, and the corner circle gets a check and a soft pulse.
+- Reaching a goal fills the screen with that dhikr's colour (أخرى: grey) instead of white.
+- Dhikr is silent now (no tap sound, no bell at the goal); a double buzz at halfway (rounded down), one tap every hundred, light taps for the last 10, the strong buzz at the goal.
+- The screen stays on while you count; in the phone app the volume buttons count too.
+- Phone app: a note every day at 7 pm that the new day has started (switch in the Dhikr panel).
+
 ## Web — Dhikr done today
 - In the Dhikr panel, each set dhikr gets a check once you reach its goal for the day (sessions add up). The day turns at 7 pm, right after Maghrib. أخرى never gets one.
 

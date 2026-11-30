@@ -461,7 +461,26 @@ public class MainActivity extends Activity {
         return Math.max(lo, Math.min(hi, Math.max(lo, v)));
     }
 
+    private boolean dhikr; // counting dhikr on screen: the screen stays on and the volume buttons count
+
+    void dhikrMode(boolean on) {
+        dhikr = on;
+        keepScreenOn(Sit.load(this) != null);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        int k = e.getKeyCode();
+        if (dhikr && visible && (k == android.view.KeyEvent.KEYCODE_VOLUME_UP || k == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0)
+                web.evaluateJavascript("window.focusVolumeCount && focusVolumeCount()", null);
+            return true; // the volume stays as it is
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
     void keepScreenOn(boolean on) {
+        on = on || dhikr;
         if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }

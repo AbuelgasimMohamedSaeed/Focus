@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
-<meta name="focus-build" content="2026-11-29.3">
+<meta name="focus-build" content="2026-11-30.1">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -285,6 +285,18 @@ button.wisdom:hover{border-color:var(--faint)}
 .dz-top{display:flex;align-items:center;gap:12px}
 .dz-type{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:0;padding:0;background:var(--dzc);box-shadow:0 0 0 4px color-mix(in srgb,var(--dzc) 18%,transparent),0 4px 14px -4px var(--dzc);transition:background-color .6s var(--ease),box-shadow .6s var(--ease),transform .25s var(--ease)}
 .dz-type:active{transform:scale(.88)}
+.dz-type{display:grid;place-items:center}
+.dz-type svg{width:16px;height:16px;fill:none;stroke:#0b0b0d;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity .4s,transform .5s var(--ease)}
+.dz-type.all svg{opacity:.85;transform:none}
+.dz-type.pulse{animation:dzPulse 1.4s var(--ease)}
+@keyframes dzPulse{30%{transform:scale(1.25);box-shadow:0 0 0 10px color-mix(in srgb,var(--dzc) 25%,transparent),0 0 28px var(--dzc)}}
+#dzToday{display:flex;align-items:center;gap:10px}
+.dz-dots{display:inline-flex;gap:5px}
+.dz-dots i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+#dzToday.celebrate .dz-dots i{animation:dotIn .5s var(--ease) backwards;animation-delay:calc(var(--i) * 140ms)}
+#dzToday.celebrate > span:last-child{animation:textIn .6s var(--ease) .9s backwards}
+@keyframes dotIn{from{opacity:0;transform:scale(0)}60%{transform:scale(1.5)}}
+.dz-ck{animation-delay:calc(var(--i,0) * 70ms)!important;animation-fill-mode:backwards!important}
 .dz-panel{position:absolute;top:44px;inset-inline-start:0;z-index:40;width:min(290px,calc(100vw - 32px));padding:8px;border-radius:20px;border:1px solid var(--faint);background:color-mix(in srgb,var(--card) 92%,var(--bg));box-shadow:0 24px 60px -18px rgba(0,0,0,.55);transform-origin:top left;animation:panelIn .32s var(--ease)}
 html[dir=rtl] .dz-panel{transform-origin:top right}
 @keyframes panelIn{from{opacity:0;transform:scale(.9) translateY(-6px)}}
@@ -325,12 +337,16 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .counter .of{font-size:13px;color:var(--muted);padding:0 18px;text-align:center}
 .counter.done .face{background:var(--fg);color:var(--pill-fg)}
 .counter.done .of{color:var(--pill-fg)}
-/* Dhikr goal reached: the whole screen turns white until Start fresh */
+/* Dhikr goal reached: the whole screen takes the dhikr's colour until Start fresh */
 body{transition:background-color .5s}
-body.dz-hit{--bg:#eceae4;--fg:#0b0b0d;--muted:#55555c;--faint:#b9b8b2;--line:#d6d5cf;--card:#e4e3dd;--pill-fg:#eceae4;
-  --dot:rgba(11,11,13,.07);--under:#8a8a90;color-scheme:light}
-body.theme-light.dz-hit{--bg:#09090b;--fg:#eceae4;--muted:#86868d;--faint:#3b3b41;--line:#1d1d22;--card:#0f0f12;--pill-fg:#0b0b0d;
-  --dot:rgba(236,234,228,.075);--under:#6a6a71;color-scheme:dark}
+body.dz-hit,body.theme-light.dz-hit{--bg:var(--dzhit,#eceae4);--fg:#0b0b0d;--muted:rgba(11,11,13,.62);--faint:rgba(11,11,13,.28);--line:rgba(11,11,13,.13);--card:rgba(255,255,255,.2);--pill-fg:var(--dzhit,#eceae4);
+  --dot:rgba(11,11,13,.07);--under:rgba(11,11,13,.5);color-scheme:light}
+body.dz-hit .counter .prg,body.dz-hit .counter .trk{stroke:#0b0b0d}
+body.dz-hit .rip{border-color:#0b0b0d!important}
+body.dz-hit .dz-type{box-shadow:0 0 0 2px #0b0b0d}
+body.dz-hit .dz-dots i,body.dz-hit .dz-types i{box-shadow:0 0 0 1.5px rgba(11,11,13,.35)}
+body.dz-hit .dz-panel{background:color-mix(in srgb,var(--dzhit) 80%,#fff);border-color:rgba(11,11,13,.15)}
+body.dz-hit .dz-ck{stroke:#0b0b0d}
 body.has-bg.dz-hit{background-color:var(--bg)}
 body.has-bg.dz-hit #bg{opacity:0}
 body.dz-hit .counter.done .face{background:transparent;color:var(--fg);border-color:var(--faint)}

@@ -200,6 +200,7 @@ final class Engine {
         VibrationEffect e;
         if ("goal".equals(kind)) e = VibrationEffect.createWaveform(new long[]{0, 300, 120, 300}, -1);
         else if ("end".equals(kind)) e = VibrationEffect.createWaveform(new long[]{0, 400, 200, 400}, -1);
+        else if ("half".equals(kind)) e = VibrationEffect.createWaveform(new long[]{0, 60, 90, 60}, -1); // halfway: a double buzz
         else e = VibrationEffect.createOneShot(55, v.hasAmplitudeControl() ? 255 : VibrationEffect.DEFAULT_AMPLITUDE);
         v.vibrate(e, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
     }
