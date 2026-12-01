@@ -1,5 +1,5 @@
 // Focus service worker: network first (so updates arrive as soon as you're online), cached copy when offline.
-const CACHE = 'focus-v1';
+const CACHE = 'focus-v1'; // the name stays, so the saved copy survives updates
 const PHOTOS = 'focus-photos'; // background photos, kept across updates
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
@@ -16,11 +16,20 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
-    // the app itself: try the network, keep the fresh copy, fall back to the saved one offline
-    e.respondWith(fetch(req).then(res => {
+    // the app itself: try the network and keep the fresh copy; offline, or on a network so slow it takes
+    // more than 3 seconds, open the saved copy at once (the fresh one is still saved for next time)
+    const saved = () => caches.match(req).then(r => r || caches.match('index.html'));
+    const net = fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
+    });
+    e.respondWith(new Promise(resolve => {
+      let done = false;
+      const give = r => { if (!done && r) { done = true; resolve(r); } };
+      const slow = setTimeout(() => saved().then(give), 3000);
+      net.then(r => { clearTimeout(slow); give(r); })
+        .catch(() => { clearTimeout(slow); saved().then(r => { give(r || Response.error()); }); });
+    }));
   } else if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     // fonts: saved after the first visit
     e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => {

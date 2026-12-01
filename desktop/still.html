@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
-<meta name="focus-build" content="2026-11-30.1">
+<meta name="focus-build" content="2026-12-01.1">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -324,6 +324,10 @@ html:not([dir=rtl]) .dz-types span{text-align:left}
 .counter.glow svg{animation:ringGlow 1.2s ease-out}
 @keyframes ringGlow{30%{filter:drop-shadow(0 0 14px var(--dzc,var(--glow)))}}
 .rip{border-color:var(--dzc,var(--fg))!important}
+.dz-rounds{position:absolute;top:1%;left:1%;min-width:54px;height:54px;padding:0 12px;border-radius:999px;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--faint);color:var(--fg);font:500 19px/1 var(--mono);transition:border-color .5s,background-color .5s}
+.dz-rounds.on{border-color:var(--dzc)}
+.dz-rounds.bump{animation:roundUp .7s var(--ease)}
+@keyframes roundUp{35%{transform:scale(1.3);background:var(--dzc);color:#0b0b0d}}
 .dz{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:340px}
 input,textarea{user-select:text;-webkit-user-select:text} /* an app, not a page: a long press never selects text */
 img,svg{-webkit-user-drag:none;user-drag:none}
@@ -510,6 +514,14 @@ body.calm .fs{opacity:.12}
 .fs:hover{color:var(--fg)}
 .mini-open{right:calc(max(12px,env(safe-area-inset-right,0px)) + 48px)}
 .mute-btn{right:auto;left:max(12px,env(safe-area-inset-left,0px))}
+.more-btn svg circle{fill:currentColor;stroke:none}
+.more-menu{position:fixed;top:60px;right:max(12px,env(safe-area-inset-right,0px));z-index:45;min-width:210px;padding:6px;border-radius:16px;border:1px solid var(--faint);background:color-mix(in srgb,var(--card) 94%,var(--bg));box-shadow:0 24px 60px -18px rgba(0,0,0,.55);transform-origin:top right;animation:panelIn .28s var(--ease)}
+html[dir=rtl] .more-menu{right:auto;left:max(12px,env(safe-area-inset-left,0px));transform-origin:top left}
+.more-menu .fs{position:static;display:flex;align-items:center;gap:12px;width:100%;height:46px;padding:0 14px;border:0;border-radius:12px;background:none;color:var(--fg);font:500 15px var(--sans);opacity:1}
+.more-menu .fs[hidden]{display:none}
+.more-menu .fs::after{content:attr(aria-label)}
+.more-menu .fs:hover,.more-menu .fs:focus-visible{background:var(--line)}
+.more-menu .fs svg{flex:0 0 auto;color:var(--muted)}
 .fs.mute-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mini-btns{display:flex;gap:6px}
 .offer{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:35;width:min(560px,calc(100% - 32px));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;

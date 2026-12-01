@@ -1,5 +1,13 @@
 # Changelog
 
+## Web + Android — Dhikr rounds, live on both devices, dots menu, offline
+- Dhikr rounds: the big number starts again at each goal and a small circle counts the rounds (1, 2, 3…). The screen glows in the dhikr's colour for a moment at each round.
+- Only full rounds count in today's total and History (e.g. 3 × 100 · 300); a part round, like a few taps by mistake, is let go at Start fresh.
+- Dhikr is live on your linked devices: the count follows within a fraction of a second, History merges, deleting a row deletes it on both.
+- The live lines reconnect at once when you come back to Focus or back online, so the timer doesn't lag behind.
+- History, Mini window and Full screen moved into one dots button at the top right.
+- Offline: the saved copy opens at once offline or on a very slow network (3 s); the phone app falls back to its saved copy before showing the offline note.
+
 ## Web + Android — the day starts at 7 pm; Dhikr goal of the day
 - From 7 pm on 30 Nov 2026, the whole app's day starts at 7 pm (right after Maghrib): today's minutes, goal, streak, charts, leaderboard and Dhikr. Earlier days stay as they were.
 - Dhikr: when all six set dhikr are done, "Today's goal done" shows under the title with six coloured dots lighting up in turn, and the corner circle gets a check and a soft pulse.

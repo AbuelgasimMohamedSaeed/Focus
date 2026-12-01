@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
 
     private FrameLayout root;
     private WebView web;
+    private boolean triedCache; // the page failed to load once: try the saved copy before the offline note
     private View custom;
     private WebChromeClient.CustomViewCallback customDone;
     private ValueCallback<Uri[]> fileDone;
@@ -566,7 +567,21 @@ public class MainActivity extends Activity {
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             if (!request.isForMainFrame()) return;
+            if (!triedCache) { // offline: open the copy saved from the last time, same page, same data
+                triedCache = true;
+                view.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+                view.loadUrl(URL);
+                return;
+            }
             view.loadDataWithBaseURL(null, OFFLINE, "text/html", "utf-8", null);
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            if (url != null && url.startsWith("http")) { // loaded: back to normal, so updates come in when online
+                view.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+                triedCache = false;
+            }
         }
     }
 
