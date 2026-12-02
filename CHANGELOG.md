@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-02 · web
+- يا حي يا قيوم is once a day: at 174 the screen stays purple on 174 of 174 and counting closes until 7 pm.
+- Then the hizb (مجموع الأوراد الكبير، ص ١٠١) in 3 parts. Next opens only after time to read the part, then needs a hold; screen taps and volume buttons do nothing. Back is always there; it resumes where you left off, on both devices.
+- The check for يا حي يا قيوم comes only after the hizb is read.
+- The Dhikr page refreshes when you open it and at 7 pm.
 ## Web + Android — Dhikr rounds, live on both devices, dots menu, offline
 - Dhikr rounds: the big number starts again at each goal and a small circle counts the rounds (1, 2, 3…). The screen glows in the dhikr's colour for a moment at each round.
 - Only full rounds count in today's total and History (e.g. 3 × 100 · 300); a part round, like a few taps by mistake, is let go at Start fresh.

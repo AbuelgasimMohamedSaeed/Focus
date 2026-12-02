@@ -677,10 +677,14 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
 <body>
 
 
-<button class="fs" id="fsBtn" aria-label="Full screen" title="Full screen (or double-click the background)"></button>
-<button class="fs hist-btn" id="dzHistBtn" aria-label="Dhikr history" title="History" hidden><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4"/><path d="M12 8v4.2l2.8 1.8"/></svg></button>
 <button class="fs mute-btn" id="muteBtn" aria-label="Sound on" title="Silence the sound" hidden><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg></button>
-<button class="fs mini-open" id="miniBtn" aria-label="Mini window" title="Mini window, stays on top"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></button>
+<!-- one dots button at the top right; it opens the list: History (on Dhikr), Mini window, Full screen -->
+<button class="fs more-btn" id="moreBtn" aria-label="More" aria-expanded="false" aria-controls="moreMenu"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
+<div class="more-menu" id="moreMenu" hidden>
+  <button class="fs hist-btn" id="dzHistBtn" aria-label="History" hidden><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4"/><path d="M12 8v4.2l2.8 1.8"/></svg></button>
+  <button class="fs mini-open" id="miniBtn" aria-label="Mini window"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg></button>
+  <button class="fs" id="fsBtn" aria-label="Full screen"></button>
+</div>
 <div class="toast" id="toast" hidden></div>
 <div class="offer" id="offer" hidden>
   <span id="offerText"></span>
@@ -695,9 +699,13 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
 <div id="bg" aria-hidden="true"></div>
 <div class="at-pick sheet bg-sheet" id="bgSheet" hidden>
   <header><h2>Background</h2><button class="mini" id="bgDone">Done</button></header>
-  <div class="seg small bg-topics" id="bgTopics" role="group" aria-label="Photo topic"></div>
-  <div class="row2"><button class="mini" id="bgRandom">New photo</button><button class="mini" id="bgPack">Download 8</button></div>
+  <div class="bg-topics" id="bgTopics" role="group" aria-label="Photo topic"></div>
+  <div class="bg-bar">
+    <div class="bg-view" id="bgView" role="group" aria-label="Photos"><button data-v="all" aria-pressed="true">Saved</button><button data-v="fav" aria-pressed="false">Favorites<span id="bgFavN"></span></button></div>
+    <button class="bg-pack" id="bgPack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span>Download pack</span></button>
+  </div>
   <div class="bg-grid" id="bgPhotos"></div>
+  <button class="mini bg-save" id="bgSave" hidden>Save photo in HD</button>
   <p class="bg-credit" id="bgCredit"></p>
 </div>
 <div class="at-pick sheet" id="dzSheet" hidden>
@@ -728,11 +736,10 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       <div class="cap-day" id="sitDay">0h 00m focused</div>
       <div class="cap-total" id="sitTotal">Today 0m · no streak yet</div>
     </header>
-    <button class="wisdom" id="wisdom" aria-label="Show another wisdom">
-      <span class="w-ar" id="wAr" lang="ar"></span>
-      <span class="w-en" id="wEn">Every journey begins with one step.</span>
-      <span class="w-src"><span id="wSrc"></span><span>Tap for another</span></span>
-    </button>
+    <div class="wisdom" id="wisdom" role="button" tabindex="0" aria-label="Show another wisdom">
+      <span class="w-ar" id="wAr" lang="ar" dir="rtl"></span>
+      <span class="w-src"><span id="wSrc" lang="ar" dir="rtl"></span><span class="w-act"><button class="w-mode" id="wMode">Random</button><button class="w-heart" id="wHeart" aria-label="Add to favorites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button></span></span>
+    </div>
     <button class="chip label-chip" id="labelChip" aria-label="Label"><i></i><span id="labelName">Add a label</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="dial">
       <div class="readout" aria-live="polite"><span id="readNum">2:00</span><span class="unit" id="readUnit">hr</span></div>
@@ -742,6 +749,14 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
         </div>
         <div class="needle" aria-hidden="true"></div>
       </div>
+    </div>
+    <div class="sit-run" id="sitRun" hidden>
+      <div class="ring-wrap" id="srWrap">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="54"/><circle class="ring-fg" id="srRing" cx="60" cy="60" r="54" pathLength="100"/></svg>
+        <div class="ring-mid"><div class="ring-clock" id="srClock">0:00</div><div class="ring-sub" id="srSub"></div></div>
+      </div>
+      <div class="ctl3"><button class="c-side" id="srMinus" aria-label="5 minutes less">−5</button><button class="c-main" id="srEnd" aria-label="Pause"><svg class="hring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg><svg class="ic i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="c-side" id="srPlus" aria-label="5 minutes more">+5</button></div>
+      <div class="c-cap" id="srCap"></div>
     </div>
     <div class="start-row">
       <button class="pill" id="startBtn">Start</button>
@@ -792,11 +807,19 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   </div>
 
   <section class="screen" id="dhikr" hidden>
-    <header class="cap">
-      <div class="cap-day">Dhikr</div>
+    <header class="cap dz-cap">
+      <div class="dz-top"><button class="dz-type" id="dzType" aria-label="Dhikr type" aria-expanded="false" aria-controls="dzPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4L18 8.5"/></svg></button><div class="cap-day">Dhikr</div></div>
       <div class="cap-total" id="dzToday">Today 0 counted · 0 sessions</div>
+      <div class="dz-panel" id="dzPanel" hidden>
+        <label class="dz-sw"><span>Show text</span><input type="checkbox" id="dzShowText" role="switch"><i aria-hidden="true"></i></label>
+        <label class="dz-sw" id="dzRemindRow" hidden><span>Reminder at 7 pm</span><input type="checkbox" id="dzRemindSw" role="switch"><i aria-hidden="true"></i></label>
+        <hr>
+        <p class="dz-note" id="dzNote" hidden>Finish the hizb first</p>
+        <div class="dz-types" id="dzTypes" role="listbox" aria-label="Dhikr type"></div>
+      </div>
     </header>
     <div class="dz">
+      <p class="dz-text" id="dzText" lang="ar" dir="rtl" hidden></p>
       <form class="dz-set" id="dzSet" novalidate>
         <label for="dzGoalIn">Your goal</label>
         <input id="dzGoalIn" type="number" inputmode="numeric" min="1" max="100000" placeholder="33" autocomplete="off">
@@ -806,12 +829,30 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       <button class="counter" id="counter" aria-label="Count one" hidden>
         <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="47"/><circle class="prg" id="dzRing" cx="50" cy="50" r="47"/></svg>
         <span class="face"><span class="num" id="dzNum">0</span><span class="of" id="dzOf">of 33</span></span>
+        <span class="dz-rounds" id="dzRounds" aria-label="Rounds done">0</span>
       </button>
       <div class="dz-row" id="dzCtl" hidden>
         <button class="mini" id="dzReset">Start fresh</button>
       </div>
+      <div class="hz-go" id="hzGo" hidden>
+        <div class="hz-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Goal reached</span></div>
+        <small>Counting is closed for today</small>
+        <button class="pill" id="hzStart">Read the hizb · 3 parts</button>
+      </div>
+      <div class="hz" id="hz" hidden>
+        <div class="hz-top"><span id="hzStep">Part 1 of 3</span><b lang="ar">الحزب</b></div>
+        <div class="hz-bars" id="hzBars" aria-hidden="true"></div>
+        <div class="hz-text" id="hzText" lang="ar" dir="rtl"></div>
+        <div class="hz-nav"><button class="hz-btn" id="hzBack">Back</button><button class="hz-btn" id="hzNext"><i class="f" id="hzF"></i><i class="h" id="hzH"></i><span id="hzNextL">Reading…</span></button></div>
+      </div>
+      <div class="hz-done" id="hzDone" hidden>
+        <div class="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <b lang="ar">تمّ الحزب</b>
+        <small id="hzDoneSub">174 counted · 3 parts read</small>
+        <small>Back at 7 pm</small>
+      </div>
     </div>
-    <p class="hint" id="dzHint">Type how many you want to count, then press Begin.</p>
+    <p class="hint" id="dzHint">Pick a dhikr from the circle at the top, or type how many you want to count.</p>
   </section>
 
 
@@ -838,6 +879,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
         <p class="note" id="bState"></p>
         <div class="label">You</div>
         <div class="set-row"><span>Your name<small id="bDevs">Your devices with this name share one live timer</small></span><b id="bMeName"></b></div>
+        <ul class="at-list lbl-list b-devs" id="bDevList"></ul>
         <button class="mini" id="bAdd">Add a device</button>
         <div class="at-perm" id="bAddBox" hidden>
           <b>Type this code on your other device</b>
@@ -856,6 +898,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       <div class="hero-num" id="pTotalBig">0h 00m</div>
       <div class="cap-total" id="pTotal">Today 0m · no streak yet</div>
     </header>
+    <div class="week-card"><div><div class="eyebrow">This week</div><b id="wkNum">0m</b></div><span id="wkSub">No sits yet this week</span></div>
     <dl class="stats">
       <div><dt>Current streak</dt><dd id="sStreak">0 days</dd></div>
       <div><dt>Best streak</dt><dd id="sBest">0 days</dd></div>
@@ -881,7 +924,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       <button data-min="90" aria-pressed="false">1:30</button>
       <button data-min="120" aria-pressed="true">2h</button>
     </div>
-    <div class="label">History</div>
+    <button class="label fold" id="logFold" aria-expanded="true"><span>History</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <ol class="log" id="log"></ol>
     <div id="setBox">
       <div class="label">Settings</div>
@@ -1021,12 +1064,14 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
 
 <div class="run" id="run" hidden>
   <div class="run-cap" id="runDay">Today 0m</div>
-  <button class="run-use" id="runUse">Use the app</button>
+  <div class="run-top"><button id="runUse">Leave deep focus</button><button id="runPhoto" hidden>Hide photo</button></div>
   <div class="clock" id="clock">2:00:00</div>
   <div class="run-sub" id="runSub">of 2:00 hr</div>
   <p class="run-warn" id="runWarn" hidden>This browser can't keep the screen on. Set Auto-Lock to Never while you sit.</p>
-  <div class="adj" id="adj"><button id="minus5" aria-label="5 minutes less">− 5 min</button><button id="plus5" aria-label="5 minutes more">+ 5 min</button></div>
-  <button class="hold" id="holdBtn"><i></i><span>Hold to end</span></button>
+  <div class="run-ctl" id="adj">
+    <div class="ctl3"><button class="c-side" id="minus5" aria-label="5 minutes less">−5</button><button class="c-main" id="holdBtn" aria-label="Pause"><svg class="hring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg><svg class="ic i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="c-side" id="plus5" aria-label="5 minutes more">+5</button></div>
+    <div class="c-cap" id="runCap"></div>
+  </div>
 </div>
 
 <div class="run" id="done" hidden>
@@ -1034,9 +1079,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   <div class="run-sub" id="doneSub">Session complete</div>
   <div class="done-cap" id="doneCap">Today 2h · 1 day streak</div>
   <div class="wisdom" id="dWisdom">
-    <span class="w-ar" id="dAr" lang="ar"></span>
-    <span class="w-en" id="dEn"></span>
-    <span class="w-src"><span id="dSrc"></span></span>
+    <span class="w-ar" id="dAr" lang="ar" dir="rtl"></span>
+    <span class="w-src"><span id="dSrc" lang="ar" dir="rtl"></span></span>
   </div>
   <button class="pill done-btn" id="doneBtn">Done</button>
 </div>
@@ -1053,9 +1097,17 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   };
   const ANDROID = !!(window.stillNative && window.stillNative.android);
   // the Android app vibrates through Android itself (strong, and works on every phone); elsewhere the browser does
+  function haptic() { // a tiny tick you feel on the phone
+    try { if (window.FocusAndroid && FocusAndroid.vibrate) { FocusAndroid.vibrate('tick'); return; } } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+  }
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('button, .dz-sw');
+    if (b && ANDROID && !b.closest('#counter')) haptic();
+  }, true);
   function buzz(kind) {
     try { if (window.FocusAndroid && FocusAndroid.vibrate) { FocusAndroid.vibrate(kind); return; } } catch (e) {}
-    const p = { tap: 40, goal: [300, 120, 300], end: [400, 200, 400] }[kind];
+    const p = { tap: 40, half: [60, 90, 60], goal: [300, 120, 300], end: [400, 200, 400] }[kind];
     try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {}
   }
   const KEY = 'still.v1', STEP = 16, MIN = 5, MAX = 180;
@@ -1093,7 +1145,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     try { color = r && r.label ? labelColor(r.label, false) : ''; } catch (e) {}
     let sound = 'ring';
     try { sound = soundName(); } catch (e) {}
-    const st = r ? JSON.stringify({ startAt: r.startAt, endAt: r.endAt, planned: r.planned, label: r.label || '', over: !!r.over,
+    const st = r && !r.pausedAt ? JSON.stringify({ startAt: r.startAt, endAt: r.endAt, planned: r.planned, label: r.label || '', over: !!r.over,
       color, up: !!r.up, sound: S.muted ? 'off' : sound, interval: S.interval || 0 }) : 'null';
     if (st === lastSit) return;
     lastSit = st;
@@ -1112,7 +1164,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
 
   // ---- time helpers
   const pad = n => String(n).padStart(2, '0');
-  const dkey = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const DAY_CUT = new Date(2026, 10, 30, 19, 0, 0).getTime(); // from 7 pm on 30 Nov 2026 the day starts at 7 pm, right after Maghrib
+  const dkey = t => { let n = +new Date(t); if (n >= DAY_CUT) n += 5 * 3600e3; const d = new Date(n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   const kdate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
   const daysBetween = (a, b) => Math.round((kdate(b) - kdate(a)) / 864e5);
   const addDays = (k, n) => { const d = kdate(k); d.setDate(d.getDate() + n); return dkey(d); };
@@ -1122,11 +1175,31 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   const fmtClock = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + ':' + pad(m) + ':' + pad(x) : pad(m) + ':' + pad(x); };
 
   // ---- progress
+  // your sits from every linked device: they all count in your total, streak, charts and history.
+  // (The leaderboard adds devices up by name itself, so it only ever gets this device's own sits.)
+  function allSits() {
+    const peers = Object.values(S.peers || {}), hide = new Set(S.hidPeer || []), seen = new Set();
+    peers.forEach(p => (p.x || []).forEach(t => hide.add(+t)));
+    const out = S.sessions.map(x => { seen.add(x.start); return hide.has(x.start) && !x.hid ? Object.assign({}, x, { hid: true }) : x; });
+    peers.forEach(p => (p.s || []).forEach(a => {
+      if (!a || seen.has(+a[0])) return; // the same sit logged twice: count it once
+      seen.add(+a[0]);
+      out.push(Object.assign({ d: dkey(+a[0]), start: +a[0], min: +a[1] || 0 }, a[2] ? { label: String(a[2]) } : {}, a[3] || hide.has(+a[0]) ? { hid: true } : {}));
+    }));
+    return out.sort((a, b) => a.start - b.start);
+  }
+  function runningMin() { // the minutes of the sit that is running now, the same on all your linked devices
+    const r = S.running, now = r && r.pausedAt || Date.now();
+    if (!r || now < r.startAt) return 0;
+    return r.over ? r.planned + extraCounted(r) : Math.floor((now - r.startAt) / 60000);
+  }
   function stats() {
     const today = dkey(Date.now());
-    const byDay = {};
-    S.sessions.forEach(s => { byDay[s.d] = (byDay[s.d] || 0) + s.min; });
-    const total = S.sessions.reduce((a, s) => a + s.min, 0);
+    const byDay = {}, sits = allSits();
+    sits.forEach(s => { byDay[s.d] = (byDay[s.d] || 0) + s.min; });
+    const live = runningMin();
+    if (live) byDay[dkey(S.running.startAt)] = (byDay[dkey(S.running.startAt)] || 0) + live;
+    const total = sits.reduce((a, s) => a + s.min, 0) + live;
     let streak = 0, d = byDay[today] ? today : addDays(today, -1);
     while (byDay[d]) { streak++; d = addDays(d, -1); }
     let best = 0, cur = 0, prev = null;
@@ -1150,15 +1223,19 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     $('sBest').textContent = days(c.best);
     $('sAvg').textContent = fmtShort(c.avg14);
     $('goalLbl').textContent = fmtShort(S.goal);
+    const back = (kdate(c.today).getDay() + 6) % 7, wk = Array.from({ length: back + 1 }, (_, i) => addDays(c.today, -i)); // Monday to today
+    const wkMin = wk.reduce((a, d) => a + (c.byDay[d] || 0), 0), bestD = wk.reduce((b, d) => (c.byDay[d] || 0) > (c.byDay[b] || 0) ? d : b, wk[0]);
+    $('wkNum').textContent = fmtShort(wkMin);
+    $('wkSub').textContent = wkMin ? 'Best day ' + kdate(bestD).toLocaleDateString(S.lang === 'ar' ? 'ar' : 'en-GB', { weekday: 'long' }) : 'No sits yet this week';
     drawCharts(c);
     document.querySelectorAll('#goalSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.min === S.goal));
-    const recent = S.sessions.filter(x => !x.hid).slice(-30).reverse(); // deleted sits leave the list but still count
+    const sits = allSits(), recent = sits.filter(x => !x.hid).slice(-30).reverse(); // deleted sits leave the list but still count
     $('log').innerHTML = recent.length ? recent.map(s => {
       const d = new Date(s.start), [n, unit] = durParts(s.min);
       return '<li><span>' + d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' +
         d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true }) + (s.label ? ' · ' + dotHtml(s.label) + esc(s.label) : '') +
         '</span><span class="dz-r"><span>' + n + ' ' + unit + '</span><button class="del" data-start="' + s.start + '">Delete</button></span></li>';
-    }).join('') : '<li class="empty">' + (S.sessions.length ? 'History cleared. Your total time still counts every sit.' : 'No sits yet. Each one you finish shows up here.') + '</li>';
+    }).join('') : '<li class="empty">' + (sits.length ? 'History cleared. Your total time still counts every sit.' : 'No sits yet. Each one you finish shows up here.') + '</li>';
   }
 
   // ---- charts
@@ -1227,7 +1304,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   function areaChart(c) {
     const el = $('areaChart'), W = el.clientWidth || 340, H = 190, L = 34, R = 10, T = 24, B = 24, n = 30;
     const ds = Array.from({ length: n }, (_, i) => addDays(c.today, i - (n - 1)));
-    let run = S.sessions.filter(x => x.d < ds[0]).reduce((a, x) => a + x.min, 0);
+    let run = allSits().filter(x => x.d < ds[0]).reduce((a, x) => a + x.min, 0);
     const cum = ds.map(d => (run += c.byDay[d] || 0));
     const top = Math.max(cum[n - 1] / 60, 0.5);
     const step = [0.5, 1, 2, 5, 10, 20, 50, 100, 200].find(s => top / s <= 4) || 500;
@@ -1298,7 +1375,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   ruler.addEventListener('scroll', () => {
     if (performance.now() < quietUntil) return;
     const v = Math.max(MIN, Math.min(MAX, MIN + Math.round(ruler.scrollLeft / STEP) * 5));
-    if (v !== S.pick) { S.pick = v; showPick(v); }
+    if (v !== S.pick) { S.pick = v; showPick(v); if (ANDROID) haptic(); }
     clearTimeout(saveT); saveT = setTimeout(save, 300);
   }, { passive: true });
   // one step = 5 minutes
@@ -1470,52 +1547,99 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   function wake() {
     $('run').classList.remove('idle'); document.body.classList.remove('calm');
     clearTimeout(idleT);
-    idleT = setTimeout(() => { $('run').classList.add('idle'); if (S.running) document.body.classList.add('calm'); }, 6000);
+    idleT = setTimeout(() => { $('run').classList.add('idle'); if (S.running && !$('run').hidden) document.body.classList.add('calm'); }, 6000);
   }
   const BLOCK = 5 * 60000; // extra time counts only in full 5-minute blocks
   const extraCounted = r => r.over ? Math.floor(Math.max(0, Date.now() - r.endAt) / BLOCK) * 5 : 0;
   function overSub(r) {
     const c = extraCounted(r);
-    return 'Time’s up · ' + (c ? '+' + c + ' min counted' : 'extra counts every 5 min') + ' · tap Done when ready';
+    return 'Time’s up · ' + (c ? '+' + c + ' min counted' : 'extra counts every 5 min');
   }
+  const endsAt = t => { const d = new Date(t), h = d.getHours(); return (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
   function overUI(on) {
-    const [n, u] = durParts(S.running.planned);
-    $('runSub').textContent = on ? overSub(S.running) : (S.running.up ? 'counting up to ' : 'of ') + n + ' ' + u;
-    hold.classList.toggle('tap', on);
-    hold.querySelector('span').textContent = on ? 'Done' : 'Hold to end';
-  }
-  // the timer can shrink to a bar above the tabs, so the rest of Focus stays usable while it runs
-  var runMin = false;
-  function paintRunBar() {
     const r = S.running;
-    $('runBar').hidden = !(r && runMin);
-    if (!r || !runMin) return;
+    if (!r) return;
+    const [n, u] = durParts(r.planned);
+    $('runSub').textContent = r.over ? overSub(r) : r.pausedAt ? 'Paused' : r.up ? 'counting up to ' + n + ' ' + u : 'Ends at ' + endsAt(r.endAt);
+    const paused = !!r.pausedAt && !r.over;
+    [hold, $('srEnd')].forEach(h => { h.classList.toggle('tap', !!r.over); h.classList.toggle('paused', paused); h.setAttribute('aria-label', r.over ? 'Done' : paused ? 'Resume' : 'Pause'); });
+    $('srCap').textContent = $('runCap').textContent = r.over ? 'Tap the check when you’re ready' : paused ? 'Paused · hold to end' : 'Tap to pause · hold to end';
+    $('sitRun').classList.toggle('paused', paused); $('run').classList.toggle('paused', paused);
+  }
+  // pause: the clock, the ring and the bells stop; going on moves the start and the end later by the pause
+  function togglePause() {
+    const r = S.running;
+    if (!r || r.over) return;
+    const now = Date.now();
+    if (r.pausedAt) { const d = Math.max(0, now - r.pausedAt); r.startAt += d; r.endAt += d; delete r.pausedAt; }
+    else r.pausedAt = now;
+    save(); overUI(!!r.over); paintAdj(); tick(); paintMini();
+    if (!$('run').hidden) wake();
+  }
+  // a running sit shows on the Sit page itself, so Dhikr, Progress and the label stay usable. Deep focus is the
+  // full-screen timer; on the other tabs a small bar above the tabs shows the time
+  var runMin = true; // true: not in deep focus
+  const curTab = () => { const t = document.querySelector('.tab[aria-selected="true"]'); return t ? t.dataset.tab : 'sit'; };
+  function paintRunBar() {
+    const r = S.running, on = !!(r && runMin && curTab() !== 'sit');
+    $('runBar').hidden = !on;
+    if (!on) return;
     const n = (r.label || '').trim();
     $('rbLabel').textContent = n || 'Sit';
     $('runBar').style.setProperty('--c', n ? labelColor(n, false) : '');
     $('rbTime').textContent = $('clock').textContent;
   }
-  function paintStartBtn() { $('startBtn').textContent = S.running ? 'Back to timer' : 'Start'; }
-  function shrinkRun() {
-    if (!S.running) return;
+  function paintStartBtn() { $('startBtn').textContent = S.running ? 'Deep focus' : 'Start'; }
+  function paintInline() { // the ring on the Sit page
+    const r = S.running;
+    $('sit').classList.toggle('running', !!r); $('sitRun').hidden = !r;
+    if (!r) { $('run').classList.remove('settle'); return; }
+    const now = r.pausedAt || Date.now(), len = r.planned * 60000;
+    let f; // how much of the ring is drawn, 0 to 1
+    if (now < r.startAt) f = r.up ? 0 : 1 - (r.startAt - now) / SETTLE; // settling: the ring fills up, then the sit empties it
+    else if (r.over) f = 1;
+    else f = r.up ? (now - r.startAt) / len : (r.endAt - now) / len;
+    $('srRing').style.strokeDashoffset = (100 - Math.max(0, Math.min(1, f)) * 100).toFixed(2);
+    const n = (r.label || '').trim();
+    const c = n ? labelColor(n, false) : '';
+    $('sitRun').style.setProperty('--c', c); $('run').style.setProperty('--c', c);
+    $('srWrap').classList.toggle('over', !!r.over);
+    const settling = !r.pausedAt && Date.now() < r.startAt;
+    $('srWrap').classList.toggle('settle', settling); $('run').classList.toggle('settle', settling);
+    $('srClock').textContent = $('clock').textContent;
+    $('srSub').textContent = $('runSub').textContent;
+    $('srMinus').disabled = $('minus5').disabled;
+  }
+  function shrinkRun() { // leave deep focus; the sit keeps running
     runMin = true;
     $('run').hidden = true; document.body.classList.remove('calm');
     tick(); paintRunBar(); paintStartBtn();
   }
   $('runUse').addEventListener('click', e => { e.stopPropagation(); shrinkRun(); });
-  $('runBar').addEventListener('click', () => openRun());
-  function openRun() {
-    runMin = false; $('runBar').hidden = true;
+  $('runBar').addEventListener('click', () => showTab('sit'));
+  function paintPhotoBtn() {
+    const on = S.runPhoto !== false;
+    document.body.classList.toggle('run-plain', !on);
+    $('runPhoto').hidden = !document.body.classList.contains('has-bg');
+    $('runPhoto').textContent = on ? 'Hide photo' : 'Show photo';
+  }
+  $('runPhoto').addEventListener('click', e => { e.stopPropagation(); S.runPhoto = S.runPhoto === false; save(); paintPhotoBtn(); wake(); });
+  function resumeSit() { // a sit that is running (started here, reopened, or from another device)
     const r = S.running, now = Date.now();
     if (!r.begun && now >= r.startAt) r.begun = true; // reopened after the settle time: no catch-up bell
     const iv = (S.interval || 0) * 60000;
     if (iv && now > r.startAt) r.iv = Math.max(r.iv || 0, Math.floor((now - r.startAt) / iv));
     overUI(!!r.over); render(); paintAdj();
+    keepAwake(); tick(); paintStartBtn(); paintRunBar();
+  }
+  function openRun() { // deep focus: the full-screen timer
+    if (!S.running) return;
+    runMin = false; $('runBar').hidden = true;
+    paintPhotoBtn();
     $('run').hidden = false;
-    keepAwake(); tick(); wake(); paintStartBtn();
+    tick(); wake();
   }
   function timesUp(loud) {
-    if (runMin) openRun(); // time's up: back to the full timer, where Done is
     overUI(true); wake(); replay($('clock'), 'pop');
     if (!loud) return; // Focus was in the background and Android already rang the bell
     const s = soundName(), rep = BELLS[s] ? BELLS[s].repeat : [0, 4500];
@@ -1523,13 +1647,19 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     buzz('end');
   }
   let lastTick = 0;
+  let liveMin = -1;
   function tick() {
+    tick0(); paintInline(); paintRunBar();
+    const m = runningMin();
+    if (m !== liveMin) { liveMin = m; render(); } // Today and the total grow minute by minute while the sit runs
+  }
+  function tick0() {
     const r = S.running;
     if (!r) return;
-    if (runMin) setTimeout(paintRunBar, 0); // after this tick has updated the clock
-    const now = Date.now();
-    const late = ANDROID && now - lastTick > 1500; // back from the background, where Android rang the bells itself
-    lastTick = now;
+    const real = Date.now();
+    const late = ANDROID && real - lastTick > 1500; // back from the background, where Android rang the bells itself
+    lastTick = real;
+    const now = r.pausedAt || real; // paused: the time stands still
     if (now < r.startAt) { // 10-second settle
       const sv = fmtClock(Math.ceil((r.startAt - now) / 1000));
       if ($('clock').textContent !== sv) { $('clock').textContent = sv; replay($('clock'), 'pop'); }
@@ -1558,9 +1688,9 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const r = S.running;
     if (!r) return;
     S.running = null;
-    runMin = false; $('runBar').hidden = true; paintStartBtn();
+    runMin = true; $('runBar').hidden = true; paintStartBtn(); paintInline();
     liveEnded = r.startAt; // linked devices end it too, without logging it again
-    const elapsed = Math.floor((Date.now() - r.startAt) / 60000);
+    const elapsed = Math.floor(((r.pausedAt || Date.now()) - r.startAt) / 60000);
     const extra = early ? 0 : extraCounted(r);
     const min = early ? elapsed : r.planned + extra;
     if (min >= 1) S.sessions.push(Object.assign({ d: dkey(r.startAt), start: r.startAt, min }, r.label ? { label: r.label } : {}));
@@ -1575,8 +1705,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       : extra > 0 ? 'Session complete · ' + extra + ' min extra' : 'Session complete');
     render(); paintLabelChip();
     $('doneCap').textContent = todayLine(stats());
-    newWisdom();
-    $('done').hidden = false;
+    $('done').hidden = false; replay($('done'), 'glow');
   }
 
   // change a running sit by 5 minutes without stopping it
@@ -1592,9 +1721,10 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       } else { r.planned += 5; r.endAt += 5 * 60000; }
     } else {
       if (r.over || r.planned <= 5) return;
+      if (r.pausedAt && r.endAt - 5 * 60000 <= r.pausedAt) return; // paused: never end the sit while it stands still
       r.planned -= 5; r.endAt -= 5 * 60000; // if that is already past, the bell rings now
     }
-    save(); overUI(!!r.over); tick(); paintAdj(); paintMini(); wake();
+    save(); overUI(!!r.over); paintAdj(); tick(); paintMini(); wake();
   }
   function paintAdj() {
     const r = S.running;
@@ -1612,7 +1742,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (label) labelColor(label, true);
     S.running = { startAt: now + SETTLE, endAt: now + SETTLE + S.pick * 60000, planned: S.pick, up: !!S.countUp };
     if (label) S.running.label = label;
-    save(); openRun();
+    save(); resumeSit();
   }
   $('startBtn').addEventListener('click', () => (S.running ? openRun() : startSit()));
 
@@ -1720,34 +1850,16 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   // ---- wisdom: Qur'an verses fetched live (official text + Sahih International), plus a built-in set
   const AYAHS = ['2:45', '2:152', '2:153', '3:139', '3:200', '8:46', '12:87', '13:28', '16:128', '20:25', '20:114', '25:63',
     '29:69', '33:41', '39:53', '40:60', '50:16', '53:39', '89:27', '94:5', '94:6', '103:2'];
-  const LOCAL = [
-    { ar: 'إنما الأعمال بالنيات', en: 'Actions are only by intentions.', src: 'Hadith · Bukhari & Muslim' },
-    { ar: 'أحبُّ الأعمال إلى الله أدومُها وإن قلّ', en: 'The deeds most loved by Allah are those done consistently, even if small.', src: 'Hadith · Bukhari & Muslim' },
-    { ar: 'من حُسنِ إسلامِ المرءِ تركُه ما لا يعنيه', en: 'Part of the excellence of a person’s Islam is leaving what does not concern him.', src: 'Hadith · Tirmidhi' },
-    { ar: 'احرص على ما ينفعك، واستعن بالله، ولا تعجز', en: 'Strive for what benefits you, seek Allah’s help, and do not give up.', src: 'Hadith · Muslim' },
-    { ar: 'نعمتان مغبونٌ فيهما كثيرٌ من الناس: الصحة والفراغ', en: 'Two blessings many people waste: health and free time.', src: 'Hadith · Bukhari' },
-    { ar: 'ليس الشديدُ بالصُّرَعة، إنما الشديدُ الذي يملك نفسه عند الغضب', en: 'The strong one is not the one who wrestles others down, but the one who controls himself when angry.', src: 'Hadith · Bukhari & Muslim' },
-    { ar: 'الكلمة الطيبة صدقة', en: 'A good word is charity.', src: 'Hadith · Bukhari & Muslim' },
-    { ar: 'اغتنم خمسًا قبل خمس: شبابك قبل هرمك، وصحتك قبل سقمك، وغناك قبل فقرك، وفراغك قبل شغلك، وحياتك قبل موتك', en: 'Take advantage of five before five: your youth before old age, your health before sickness, your wealth before poverty, your free time before you are busy, and your life before your death.', src: 'Hadith · al-Hakim' },
-    { ar: 'تبسُّمك في وجه أخيك لك صدقة', en: 'Your smile in your brother’s face is charity.', src: 'Hadith · Tirmidhi' },
-    { ar: 'شكوتُ إلى وكيعٍ سوءَ حفظي ... فأرشدني إلى تركِ المعاصي\nوأخبرني بأنّ العلمَ نورٌ ... ونورُ اللهِ لا يُهدى لعاصي', en: 'I complained to Waki‘ about my weak memory; he guided me to leave sins, and told me that knowledge is light, and the light of Allah is not given to a sinner.', src: 'Imam al-Shafi‘i' },
-    { ar: 'يا ابنَ آدم، إنما أنت أيام، فإذا ذهب يومٌ ذهب بعضُك', en: 'Son of Adam, you are only days; whenever a day passes, part of you is gone.', src: 'al-Hasan al-Basri' },
-    { ar: 'من جدَّ وجد، ومن زرع حصد', en: 'Whoever strives finds; whoever plants harvests.', src: 'Arabic proverb' },
-    { ar: 'الصبر مفتاح الفرج', en: 'Patience is the key to relief.', src: 'Arabic proverb' },
-    { ar: 'الوقت كالسيف، إن لم تقطعه قطعك', en: 'Time is like a sword: if you don’t cut it, it cuts you.', src: 'Arabic proverb' },
-    { ar: 'العلم في الصغر كالنقش على الحجر', en: 'Learning when young is like engraving on stone.', src: 'Arabic proverb' },
-    { ar: 'خيرُ الكلام ما قلَّ ودلَّ', en: 'The best speech is short and to the point.', src: 'Arabic proverb' },
-    { en: 'The impediment to action advances action. What stands in the way becomes the way.', src: 'Marcus Aurelius · Meditations' },
-    { en: 'It is not that we have a short time to live, but that we waste a lot of it.', src: 'Seneca · On the Shortness of Life' },
-    { en: 'A journey of a thousand miles begins with a single step.', src: 'Laozi · Tao Te Ching' },
-    { en: 'Almost everything will work again if you unplug it for a few minutes, including you.', src: 'Anne Lamott' },
-    { en: 'Wherever you go, there you are.', src: 'Jon Kabat-Zinn' },
-    { en: 'He who has a why to live can bear almost any how.', src: 'Friedrich Nietzsche' },
-    { en: 'The best time to plant a tree was twenty years ago. The second best time is now.', src: 'Proverb' },
-    { en: 'Do every act of your life as though it were the very last act of your life.', src: 'Marcus Aurelius · Meditations' }
-  ];
+  // the words on the Sit page: Arabic only, in full, each with its source
+  const LOCAL = [["واستعينوا بالصبر والصلاة وإنها لكبيرة إلا على الخاشعين", "القرآن الكريم · البقرة 45"], ["فاذكروني أذكركم واشكروا لي ولا تكفرون", "القرآن الكريم · البقرة 152"], ["يا أيها الذين آمنوا استعينوا بالصبر والصلاة إن الله مع الصابرين", "القرآن الكريم · البقرة 153"], ["وإذا سألك عبادي عني فإني قريب أجيب دعوة الداع إذا دعان", "القرآن الكريم · البقرة 186"], ["وتزودوا فإن خير الزاد التقوى", "القرآن الكريم · البقرة 197"], ["وعسى أن تكرهوا شيئا وهو خير لكم وعسى أن تحبوا شيئا وهو شر لكم والله يعلم وأنتم لا تعلمون", "القرآن الكريم · البقرة 216"], ["لا يكلف الله نفسا إلا وسعها", "القرآن الكريم · البقرة 286"], ["ولا تهنوا ولا تحزنوا وأنتم الأعلون إن كنتم مؤمنين", "القرآن الكريم · آل عمران 139"], ["والله يحب الصابرين", "القرآن الكريم · آل عمران 146"], ["فإذا عزمت فتوكل على الله إن الله يحب المتوكلين", "القرآن الكريم · آل عمران 159"], ["حسبنا الله ونعم الوكيل", "القرآن الكريم · آل عمران 173"], ["يا أيها الذين آمنوا اصبروا وصابروا ورابطوا واتقوا الله لعلكم تفلحون", "القرآن الكريم · آل عمران 200"], ["وأطيعوا الله ورسوله ولا تنازعوا فتفشلوا وتذهب ريحكم واصبروا إن الله مع الصابرين", "القرآن الكريم · الأنفال 46"], ["وقل اعملوا فسيرى الله عملكم ورسوله والمؤمنون", "القرآن الكريم · التوبة 105"], ["وما توفيقي إلا بالله عليه توكلت وإليه أنيب", "القرآن الكريم · هود 88"], ["فاستقم كما أمرت", "القرآن الكريم · هود 112"], ["إن الحسنات يذهبن السيئات ذلك ذكرى للذاكرين", "القرآن الكريم · هود 114"], ["فصبر جميل والله المستعان على ما تصفون", "القرآن الكريم · يوسف 18"], ["ولا تيأسوا من روح الله إنه لا ييأس من روح الله إلا القوم الكافرون", "القرآن الكريم · يوسف 87"], ["إنه من يتق ويصبر فإن الله لا يضيع أجر المحسنين", "القرآن الكريم · يوسف 90"], ["إن الله لا يغير ما بقوم حتى يغيروا ما بأنفسهم", "القرآن الكريم · الرعد 11"], ["الذين آمنوا وتطمئن قلوبهم بذكر الله ألا بذكر الله تطمئن القلوب", "القرآن الكريم · الرعد 28"], ["لئن شكرتم لأزيدنكم", "القرآن الكريم · إبراهيم 7"], ["واصبر وما صبرك إلا بالله", "القرآن الكريم · النحل 127"], ["إن الله مع الذين اتقوا والذين هم محسنون", "القرآن الكريم · النحل 128"], ["ولا تقف ما ليس لك به علم إن السمع والبصر والفؤاد كل أولئك كان عنه مسؤولا", "القرآن الكريم · الإسراء 36"], ["إنا لا نضيع أجر من أحسن عملا", "القرآن الكريم · الكهف 30"], ["رب اشرح لي صدري ويسر لي أمري", "القرآن الكريم · طه 25–26"], ["وقل رب زدني علما", "القرآن الكريم · طه 114"], ["أفحسبتم أنما خلقناكم عبثا وأنكم إلينا لا ترجعون", "القرآن الكريم · المؤمنون 115"], ["وعباد الرحمن الذين يمشون على الأرض هونا وإذا خاطبهم الجاهلون قالوا سلاما", "القرآن الكريم · الفرقان 63"], ["والذين جاهدوا فينا لنهدينهم سبلنا وإن الله لمع المحسنين", "القرآن الكريم · العنكبوت 69"], ["فاصبر إن وعد الله حق", "القرآن الكريم · الروم 60"], ["ولا تمش في الأرض مرحا إن الله لا يحب كل مختال فخور", "القرآن الكريم · لقمان 18"], ["واقصد في مشيك واغضض من صوتك", "القرآن الكريم · لقمان 19"], ["يا أيها الذين آمنوا اذكروا الله ذكرا كثيرا وسبحوه بكرة وأصيلا", "القرآن الكريم · الأحزاب 41–42"], ["قل هل يستوي الذين يعلمون والذين لا يعلمون إنما يتذكر أولو الألباب", "القرآن الكريم · الزمر 9"], ["إنما يوفى الصابرون أجرهم بغير حساب", "القرآن الكريم · الزمر 10"], ["قل يا عبادي الذين أسرفوا على أنفسهم لا تقنطوا من رحمة الله إن الله يغفر الذنوب جميعا", "القرآن الكريم · الزمر 53"], ["وقال ربكم ادعوني أستجب لكم", "القرآن الكريم · غافر 60"], ["ادفع بالتي هي أحسن فإذا الذي بينك وبينه عداوة كأنه ولي حميم", "القرآن الكريم · فصلت 34"], ["ونحن أقرب إليه من حبل الوريد", "القرآن الكريم · ق 16"], ["وما خلقت الجن والإنس إلا ليعبدون", "القرآن الكريم · الذاريات 56"], ["وأن ليس للإنسان إلا ما سعى وأن سعيه سوف يرى", "القرآن الكريم · النجم 39–40"], ["هل جزاء الإحسان إلا الإحسان", "القرآن الكريم · الرحمن 60"], ["ألم يأن للذين آمنوا أن تخشع قلوبهم لذكر الله", "القرآن الكريم · الحديد 16"], ["يرفع الله الذين آمنوا منكم والذين أوتوا العلم درجات", "القرآن الكريم · المجادلة 11"], ["ومن يتق الله يجعل له مخرجا ويرزقه من حيث لا يحتسب ومن يتوكل على الله فهو حسبه", "القرآن الكريم · الطلاق 2–3"], ["سيجعل الله بعد عسر يسرا", "القرآن الكريم · الطلاق 7"], ["يا أيتها النفس المطمئنة ارجعي إلى ربك راضية مرضية", "القرآن الكريم · الفجر 27–28"], ["ما ودعك ربك وما قلى وللآخرة خير لك من الأولى ولسوف يعطيك ربك فترضى", "القرآن الكريم · الضحى 3–5"], ["فإن مع العسر يسرا إن مع العسر يسرا", "القرآن الكريم · الشرح 5–6"], ["فإذا فرغت فانصب وإلى ربك فارغب", "القرآن الكريم · الشرح 7–8"], ["اقرأ باسم ربك الذي خلق", "القرآن الكريم · العلق 1"], ["والعصر إن الإنسان لفي خسر إلا الذين آمنوا وعملوا الصالحات وتواصوا بالحق وتواصوا بالصبر", "القرآن الكريم · العصر"], ["إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى", "حديث · متفق عليه"], ["أحب الأعمال إلى الله أدومها وإن قل", "حديث · متفق عليه"], ["من حسن إسلام المرء تركه ما لا يعنيه", "حديث · رواه الترمذي"], ["المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كل خير. احرص على ما ينفعك، واستعن بالله ولا تعجز", "حديث · رواه مسلم"], ["نعمتان مغبون فيهما كثير من الناس: الصحة والفراغ", "حديث · رواه البخاري"], ["اغتنم خمسا قبل خمس: شبابك قبل هرمك، وصحتك قبل سقمك، وغناك قبل فقرك، وفراغك قبل شغلك، وحياتك قبل موتك", "حديث · رواه الحاكم"], ["لا تزول قدما عبد يوم القيامة حتى يسأل عن عمره فيم أفناه، وعن علمه فيم فعل، وعن ماله من أين اكتسبه وفيم أنفقه، وعن جسمه فيم أبلاه", "حديث · رواه الترمذي"], ["كن في الدنيا كأنك غريب أو عابر سبيل", "حديث · رواه البخاري"], ["من سلك طريقا يلتمس فيه علما سهل الله له به طريقا إلى الجنة", "حديث · رواه مسلم"], ["خيركم من تعلم القرآن وعلمه", "حديث · رواه البخاري"], ["إنما العلم بالتعلم", "حديث · رواه البخاري تعليقًا"], ["إن الله يحب إذا عمل أحدكم عملا أن يتقنه", "حديث · رواه الطبراني"], ["إن هذا الدين يسر، ولن يشاد الدين أحد إلا غلبه، فسددوا وقاربوا وأبشروا", "حديث · رواه البخاري"], ["يسروا ولا تعسروا، وبشروا ولا تنفروا", "حديث · متفق عليه"], ["إن الرفق لا يكون في شيء إلا زانه، ولا ينزع من شيء إلا شانه", "حديث · رواه مسلم"], ["ليس الشديد بالصرعة، إنما الشديد الذي يملك نفسه عند الغضب", "حديث · متفق عليه"], ["قال رجل: أوصني. قال: لا تغضب", "حديث · رواه البخاري"], ["من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت", "حديث · متفق عليه"], ["الكلمة الطيبة صدقة", "حديث · متفق عليه"], ["تبسمك في وجه أخيك لك صدقة", "حديث · رواه الترمذي"], ["لا تحقرن من المعروف شيئا ولو أن تلقى أخاك بوجه طلق", "حديث · رواه مسلم"], ["عجبا لأمر المؤمن إن أمره كله خير، إن أصابته سراء شكر فكان خيرا له، وإن أصابته ضراء صبر فكان خيرا له", "حديث · رواه مسلم"], ["وما أعطي أحد عطاء خيرا وأوسع من الصبر", "حديث · متفق عليه"], ["واعلم أن النصر مع الصبر، وأن الفرج مع الكرب، وأن مع العسر يسرا", "حديث · رواه أحمد"], ["احفظ الله يحفظك، احفظ الله تجده تجاهك، إذا سألت فاسأل الله، وإذا استعنت فاستعن بالله", "حديث · رواه الترمذي"], ["لو أنكم تتوكلون على الله حق توكله لرزقكم كما يرزق الطير، تغدو خماصا وتروح بطانا", "حديث · رواه الترمذي"], ["اعقلها وتوكل", "حديث · رواه الترمذي"], ["اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها، وخالق الناس بخلق حسن", "حديث · رواه الترمذي"], ["قل آمنت بالله ثم استقم", "حديث · رواه مسلم"], ["إن الله لا ينظر إلى صوركم وأموالكم، ولكن ينظر إلى قلوبكم وأعمالكم", "حديث · رواه مسلم"], ["لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه", "حديث · متفق عليه"], ["المسلم من سلم المسلمون من لسانه ويده", "حديث · متفق عليه"], ["إن من أحبكم إلي أحسنكم أخلاقا", "حديث · رواه البخاري"], ["الدين النصيحة", "حديث · رواه مسلم"], ["ما نقصت صدقة من مال، وما زاد الله عبدا بعفو إلا عزا، وما تواضع أحد لله إلا رفعه الله", "حديث · رواه مسلم"], ["من لا يشكر الناس لا يشكر الله", "حديث · رواه الترمذي"], ["الحياء لا يأتي إلا بخير", "حديث · متفق عليه"], ["إن الصدق يهدي إلى البر، وإن البر يهدي إلى الجنة", "حديث · متفق عليه"], ["دع ما يريبك إلى ما لا يريبك", "حديث · رواه الترمذي"], ["لا يلدغ المؤمن من جحر واحد مرتين", "حديث · متفق عليه"], ["إنما الأعمال بالخواتيم", "حديث · رواه البخاري"], ["إذا لم تستح فاصنع ما شئت", "حديث · رواه البخاري"], ["أقرب ما يكون العبد من ربه وهو ساجد، فأكثروا الدعاء", "حديث · رواه مسلم"], ["مثل الذي يذكر ربه والذي لا يذكر ربه مثل الحي والميت", "حديث · رواه البخاري"], ["كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم", "حديث · متفق عليه"], ["لا حول ولا قوة إلا بالله كنز من كنوز الجنة", "حديث · متفق عليه"], ["اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل", "حديث · رواه البخاري"], ["ما يصيب المسلم من نصب ولا وصب ولا هم ولا حزن ولا أذى ولا غم، حتى الشوكة يشاكها، إلا كفر الله بها من خطاياه", "حديث · متفق عليه"], ["الطهور شطر الإيمان", "حديث · رواه مسلم"], ["بادروا بالأعمال", "حديث · رواه مسلم"], ["حاسبوا أنفسكم قبل أن تحاسبوا، وزنوها قبل أن توزنوا", "عمر بن الخطاب"], ["إني لأكره أن أرى أحدكم سبهللا، لا في عمل دنيا ولا في عمل آخرة", "عمر بن الخطاب"], ["ما ندمت على شيء ندمي على يوم غربت شمسه، نقص فيه أجلي ولم يزد فيه عملي", "عبد الله بن مسعود"], ["قيمة كل امرئ ما يحسنه", "علي بن أبي طالب"], ["العلم خير من المال؛ العلم يحرسك وأنت تحرس المال، والمال تنقصه النفقة والعلم يزكو على الإنفاق", "علي بن أبي طالب"], ["الصبر صبران: صبر على ما تكره، وصبر عما تحب", "علي بن أبي طالب"], ["لا تكن عبد غيرك وقد جعلك الله حرا", "علي بن أبي طالب"], ["الناس نيام، فإذا ماتوا انتبهوا", "يُنسب إلى علي بن أبي طالب"], ["يا ابن آدم، إنما أنت أيام، فإذا ذهب يوم ذهب بعضك", "الحسن البصري"], ["أدركت أقواما كانوا على أوقاتهم أشد منكم حرصا على دراهمكم ودنانيركم", "الحسن البصري"], ["إن المؤمن قوام على نفسه، يحاسب نفسه لله", "الحسن البصري"], ["ما عالجت شيئا أشد علي من نيتي، لأنها تتقلب علي", "سفيان الثوري"], ["رب عمل صغير تعظمه النية، ورب عمل كبير تصغره النية", "عبد الله بن المبارك"], ["إن هذا العلم دين، فانظروا عمن تأخذون دينكم", "محمد بن سيرين"], ["مع المحبرة إلى المقبرة", "الإمام أحمد بن حنبل"], ["الوقت سيف، فإن قطعته وإلا قطعك، ونفسك إن لم تشغلها بالحق شغلتك بالباطل", "الإمام الشافعي"], ["إضاعة الوقت أشد من الموت؛ لأن إضاعة الوقت تقطعك عن الله والدار الآخرة، والموت يقطعك عن الدنيا وأهلها", "ابن القيم · الفوائد"], ["السنة شجرة، والشهور فروعها، والأيام أغصانها، والساعات أوراقها، والأنفاس ثمرها", "ابن القيم"], ["في القلب شعث لا يلمه إلا الإقبال على الله", "ابن القيم · مدارج السالكين"], ["ما يصنع أعدائي بي؟ أنا جنتي وبستاني في صدري، أين رحت فهي معي لا تفارقني", "ابن تيمية"], ["المحبوس من حبس قلبه عن ربه، والمأسور من أسره هواه", "ابن تيمية"], ["ينبغي للإنسان أن يعرف شرف زمانه وقدر وقته، فلا يضيع منه لحظة في غير قربة", "ابن الجوزي · صيد الخاطر"], ["إحالتك الأعمال على وجود الفراغ من رعونات النفس", "ابن عطاء الله السكندري · الحكم"], ["ما بسقت أغصان ذل إلا على بذر طمع", "ابن عطاء الله السكندري · الحكم"], ["ادفن وجودك في أرض الخمول، فما نبت مما لم يدفن لا يتم نتاجه", "ابن عطاء الله السكندري · الحكم"], ["لا تترك الذكر لعدم حضورك مع الله فيه، لأن غفلتك عن وجود ذكره أشد من غفلتك في وجود ذكره", "ابن عطاء الله السكندري · الحكم"], ["إذا لم تزد شيئا على الدنيا كنت أنت زائدا عليها", "مصطفى صادق الرافعي"], ["لا يأس مع الحياة، ولا حياة مع اليأس", "مصطفى كامل"], ["على قدر أهل العزم تأتي العزائم ۝ وتأتي على قدر الكرام المكارم\nوتعظم في عين الصغير صغارها ۝ وتصغر في عين العظيم العظائم", "المتنبي"], ["إذا غامرت في شرف مروم ۝ فلا تقنع بما دون النجوم", "المتنبي"], ["ما كل ما يتمنى المرء يدركه ۝ تجري الرياح بما لا تشتهي السفن", "المتنبي"], ["أعز مكان في الدنى سرج سابح ۝ وخير جليس في الزمان كتاب", "المتنبي"], ["ولم أر في عيوب الناس شيئا ۝ كنقص القادرين على التمام", "المتنبي"], ["وإذا كانت النفوس كبارا ۝ تعبت في مرادها الأجسام", "المتنبي"], ["لولا المشقة ساد الناس كلهم ۝ الجود يفقر والإقدام قتال", "المتنبي"], ["ذو العقل يشقى في النعيم بعقله ۝ وأخو الجهالة في الشقاوة ينعم", "المتنبي"], ["دع الأيام تفعل ما تشاء ۝ وطب نفسا إذا حكم القضاء", "الإمام الشافعي"], ["بقدر الكد تكتسب المعالي ۝ ومن طلب العلا سهر الليالي", "الإمام الشافعي"], ["ولرب نازلة يضيق لها الفتى ۝ ذرعا وعند الله منها المخرج\nضاقت فلما استحكمت حلقاتها ۝ فرجت وكنت أظنها لا تفرج", "الإمام الشافعي"], ["أخي لن تنال العلم إلا بستة ۝ سأنبيك عن تفصيلها ببيان\nذكاء وحرص واجتهاد وبلغة ۝ وصحبة أستاذ وطول زمان", "الإمام الشافعي"], ["نعيب زماننا والعيب فينا ۝ وما لزماننا عيب سوانا", "الإمام الشافعي"], ["إني رأيت وقوف الماء يفسده ۝ إن ساح طاب وإن لم يجر لم يطب", "الإمام الشافعي"], ["العلم صيد والكتابة قيده ۝ قيد صيودك بالحبال الواثقة", "الإمام الشافعي"], ["ومن لم يذق مر التعلم ساعة ۝ تجرع ذل الجهل طول حياته", "الإمام الشافعي"], ["شكوت إلى وكيع سوء حفظي ۝ فأرشدني إلى ترك المعاصي\nوأخبرني بأن العلم نور ۝ ونور الله لا يهدى لعاصي", "الإمام الشافعي"], ["وما نيل المطالب بالتمني ۝ ولكن تؤخذ الدنيا غلابا", "أحمد شوقي"], ["دقات قلب المرء قائلة له ۝ إن الحياة دقائق وثوان", "أحمد شوقي"], ["وإنما الأمم الأخلاق ما بقيت ۝ فإن هم ذهبت أخلاقهم ذهبوا", "أحمد شوقي"], ["قم للمعلم وفه التبجيلا ۝ كاد المعلم أن يكون رسولا", "أحمد شوقي"], ["الأم مدرسة إذا أعددتها ۝ أعددت شعبا طيب الأعراق", "حافظ إبراهيم"], ["ومن لا يحب صعود الجبال ۝ يعش أبد الدهر بين الحفر", "أبو القاسم الشابي"], ["إذا الشعب يوما أراد الحياة ۝ فلا بد أن يستجيب القدر", "أبو القاسم الشابي"], ["أيهذا الشاكي وما بك داء ۝ كيف تغدو إذا غدوت عليلا", "إيليا أبو ماضي"], ["والذي نفسه بغير جمال ۝ لا يرى في الوجود شيئا جميلا", "إيليا أبو ماضي"], ["ستبدي لك الأيام ما كنت جاهلا ۝ ويأتيك بالأخبار من لم تزود", "طرفة بن العبد"], ["ومهما تكن عند امرئ من خليقة ۝ وإن خالها تخفى على الناس تعلم", "زهير بن أبي سلمى"], ["السيف أصدق أنباء من الكتب ۝ في حده الحد بين الجد واللعب", "أبو تمام"], ["وإني وإن كنت الأخير زمانه ۝ لآت بما لم تستطعه الأوائل", "أبو العلاء المعري"], ["سيذكرني قومي إذا جد جدهم ۝ وفي الليلة الظلماء يفتقد البدر", "أبو فراس الحمداني"], ["لا يحمل الحقد من تعلو به الرتب ۝ ولا ينال العلا من طبعه الغضب", "عنترة بن شداد"], ["أعلل النفس بالآمال أرقبها ۝ ما أضيق العيش لولا فسحة الأمل", "الطغرائي · لامية العجم"], ["اطلب العلم ولا تكسل فما ۝ أبعد الخير على أهل الكسل", "ابن الوردي · اللامية"], ["لا تقل أصلي وفصلي أبدا ۝ إنما أصل الفتى ما قد حصل", "ابن الوردي · اللامية"], ["ليس اليتيم الذي قد مات والده ۝ إن اليتيم يتيم العلم والأدب", "يُنسب إلى الإمام علي"], ["ليس الفتى من يقول كان أبي ۝ إن الفتى من يقول ها أنا ذا", "يُنسب إلى الإمام علي"], ["دواؤك فيك وما تشعر ۝ وداؤك منك وما تبصر", "يُنسب إلى الإمام علي"], ["ألا ليت الشباب يعود يوما ۝ فأخبره بما فعل المشيب", "أبو العتاهية"], ["من جد وجد، ومن زرع حصد", "مثل عربي"], ["الصبر مفتاح الفرج", "مثل عربي"], ["الوقت كالسيف، إن لم تقطعه قطعك", "مثل عربي"], ["العلم في الصغر كالنقش على الحجر", "مثل عربي"], ["خير الكلام ما قل ودل", "مثل عربي"], ["من سار على الدرب وصل", "مثل عربي"], ["لا تؤجل عمل اليوم إلى الغد", "مثل عربي"], ["في التأني السلامة، وفي العجلة الندامة", "مثل عربي"], ["لكل مجتهد نصيب", "مثل عربي"], ["خير الأمور أوسطها", "مثل عربي"], ["إذا كان الكلام من فضة فالسكوت من ذهب", "مثل عربي"], ["درهم وقاية خير من قنطار علاج", "مثل عربي"], ["اليد الواحدة لا تصفق", "مثل عربي"], ["عند الامتحان يكرم المرء أو يهان", "مثل عربي"], ["ما ضاع حق وراءه مطالب", "مثل عربي"], ["الصديق وقت الضيق", "مثل عربي"], ["رب أخ لك لم تلده أمك", "مثل عربي"], ["الحركة بركة", "مثل عربي"], ["قليل دائم خير من كثير منقطع", "مثل عربي"], ["كل إناء بما فيه ينضح", "مثل عربي"], ["إن غدا لناظره قريب", "مثل عربي"], ["أول الغيث قطرة", "مثل عربي"], ["من شب على شيء شاب عليه", "مثل عربي"], ["لكل جواد كبوة", "مثل عربي"], ["من صبر ظفر", "مثل عربي"], ["من عرف ما يطلب هان عليه ما يبذل", "حكمة عربية"], ["القناعة كنز لا يفنى", "حكمة عربية"], ["آفة العلم النسيان", "حكمة عربية"], ["العقل زينة", "مثل عربي"], ["الحاجة أم الاختراع", "مثل عربي"], ["ما كل ما يلمع ذهبا", "مثل عربي"], ["من أمن العقوبة أساء الأدب", "مثل عربي"], ["اطلب العلم من المهد إلى اللحد", "حكمة مأثورة"], ["العلم نور والجهل ظلام", "مثل عربي"], ["إن الطيور على أشكالها تقع", "مثل عربي"]].map(([ar, src]) => ({ ar, src }));
   let bag = [], wBusy = false;
+  S.wisFav = Array.isArray(S.wisFav) ? S.wisFav.filter(q => q && q.ar) : [];
+  const favMode = () => S.wisMode === 'fav' && S.wisFav.length > 0;
   function nextLocal() {
+    if (favMode()) { // only your favourites, never the same one twice in a row
+      const cur = S.wis && S.wis.q ? S.wis.q.ar : '', pool = S.wisFav.filter(q => q.ar !== cur);
+      return (pool.length ? pool : S.wisFav)[Math.floor(Math.random() * (pool.length || S.wisFav.length))];
+    }
     if (!bag.length) bag = LOCAL.map((_, i) => i).sort(() => Math.random() - .5);
     return LOCAL[bag.pop()];
   }
@@ -1755,28 +1867,51 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const ref = AYAHS[Math.floor(Math.random() * AYAHS.length)];
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
     try {
-      const res = await fetch('https://api.alquran.cloud/v1/ayah/' + ref + '/editions/quran-uthmani,en.sahih', { signal: ctl.signal });
-      const [a, e] = (await res.json()).data;
-      if (a.text.length > 150 || e.text.length > 220) throw new Error('too long for the card');
-      return { ar: a.text, en: e.text, src: 'Qur’an · ' + (a.surah.englishName ? a.surah.englishName + ' ' : '') + a.surah.number + ':' + a.numberInSurah };
+      const res = await fetch('https://api.alquran.cloud/v1/ayah/' + ref + '/quran-uthmani', { signal: ctl.signal });
+      const a = (await res.json()).data;
+      return { ar: a.text, src: 'القرآن الكريم · ' + String(a.surah.name || '').replace(/^سُورَةُ\s*/, '') + ' ' + a.numberInSurah };
     } finally { clearTimeout(t); }
   }
   function paintWisdom(q) {
-    [['wAr', 'wEn', 'wSrc'], ['dAr', 'dEn', 'dSrc']].forEach(([a, e, s]) => {
-      $(a).textContent = q.ar || ''; $(a).hidden = !q.ar;
-      $(e).textContent = q.en; $(s).textContent = q.src;
-    });
+    [['wAr', 'wSrc'], ['dAr', 'dSrc']].forEach(([a, s]) => { $(a).textContent = q.ar || ''; $(s).textContent = q.src || ''; });
     replay($('wisdom'), 'swap'); replay($('dWisdom'), 'swap');
+    paintWisFav(q);
+  }
+  function paintWisFav(q) {
+    const on = !!q && S.wisFav.some(x => x.ar === q.ar);
+    $('wHeart').setAttribute('aria-pressed', on); $('wHeart').setAttribute('aria-label', on ? 'Remove from favorites' : 'Add to favorites');
+    $('wMode').textContent = favMode() ? 'Favorites' : 'Random'; $('wMode').setAttribute('aria-pressed', favMode());
   }
   async function newWisdom() {
     if (wBusy) return;
     wBusy = true;
     let q = null;
-    if (navigator.onLine && Math.random() < .5) { try { q = await fetchAyah(); } catch (e) { q = null; } }
-    paintWisdom(q || nextLocal());
+    if (!favMode() && navigator.onLine && Math.random() < .25) { try { q = await fetchAyah(); } catch (e) { q = null; } }
+    q = q || nextLocal();
+    paintWisdom(q);
+    S.wis = { q, at: Date.now() }; save(); // the same words stay until you tap, or 10 minutes pass
     wBusy = false;
   }
-  $('wisdom').addEventListener('click', newWisdom);
+  $('wisdom').addEventListener('click', e => { if (!e.target.closest('.w-act')) newWisdom(); });
+  $('wisdom').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === $('wisdom')) { e.preventDefault(); newWisdom(); } });
+  $('wHeart').addEventListener('click', () => { // keep the words you love
+    const q = S.wis && S.wis.q;
+    if (!q || !q.ar) return;
+    const i = S.wisFav.findIndex(x => x.ar === q.ar);
+    if (i >= 0) S.wisFav.splice(i, 1); else S.wisFav.unshift({ ar: q.ar, src: q.src });
+    if (!S.wisFav.length) S.wisMode = 'all';
+    save(); paintWisFav(q); replay($('wHeart'), 'pop');
+  });
+  $('wMode').addEventListener('click', () => { // all the sayings at random, or only your favourites
+    if (S.wisMode !== 'fav' && !S.wisFav.length) { toast('Tap the heart on words you love first'); return; }
+    S.wisMode = S.wisMode === 'fav' ? 'all' : 'fav'; save();
+    newWisdom();
+  });
+  const WIS_EVERY = 10 * 60000;
+  function keepWisdom() { // on start: show the words from before if they're under 10 minutes old
+    if (S.wis && S.wis.q && S.wis.q.ar && !S.wis.q.en && Date.now() - S.wis.at < WIS_EVERY) paintWisdom(S.wis.q); else newWisdom(); // older saved words came with English: get new ones
+  }
+  setInterval(() => { if (!document.hidden && (!S.wis || Date.now() - S.wis.at >= WIS_EVERY)) newWisdom(); }, 30000);
 
   // ---- dhikr counter: each session (goal -> Start fresh) becomes one history entry
   const RING = 2 * Math.PI * 47;
@@ -1793,35 +1928,144 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   }
   S.dhikr = dhikrInit();
   const DZ = S.dhikr;
+  let dzApplying = false; // true while a change from your other device is being applied
+  // rounds: the big number goes up to the goal and starts again; each full goal is one round
+  if (DZ.cur && DZ.cur.rounds == null) { const c = DZ.cur; c.rounds = c.goal ? Math.floor(c.count / c.goal) : 0; c.count = c.goal ? c.count % c.goal : c.count; }
+  // only full rounds count in your totals, so a few taps by mistake never add up
+  const eCount = e => e.rounds != null ? e.rounds * e.goal : e.count;
+  const dzEntry = c => Object.assign({ start: c.start, end: Date.now(), goal: c.goal, rounds: c.rounds, count: c.rounds * c.goal }, c.type && c.type !== 'other' ? { type: c.type } : {});
+  // the dhikr you count: each sets its goal, and you can count past it as always. Colours: [dark theme, light theme]
+  const DZ_TYPES = [
+    { id: 'istighfar', name: 'أستغفر الله', text: 'أستغفر الله العظيم وأتوب إليه', goal: 300, c: ['#86b6e0', '#2f6fa8'] },
+    { id: 'basmala', name: 'بسم الله', text: 'بسم الله الرحمن الرحيم', goal: 100, c: ['#e6c27a', '#9a7424'] },
+    { id: 'latif', name: 'يا لطيف', text: 'يا لطيف', goal: 129, c: ['#7fd0d6', '#23838b'] },
+    { id: 'salat', name: 'الصلاة على النبي', text: 'اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه بقدر عظمة ذاتك يا أحد', goal: 100, c: ['#7ccf8a', '#2b8640'] },
+    { id: 'qayyum', name: 'يا حي يا قيوم', text: 'يا حي يا قيوم', goal: 174, c: ['#c4a8ea', '#7449b0'], hizb: true }, // once a day, then the hizb
+    { id: 'tahlil', name: 'لا إله إلا الله', text: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير', goal: 100, c: ['#f0a58a', '#b2502f'] },
+    { id: 'other', name: 'أخرى', text: '', goal: 0, c: ['#8b8b90', '#76767c'] }];
+  const dzType = id => DZ_TYPES.find(t => t.id === id) || DZ_TYPES[DZ_TYPES.length - 1];
+  const curType = () => dzType(DZ.cur ? DZ.cur.type : DZ.type);
+  // the hizb read once a day after 174 يا حي يا قيوم, in 3 parts (مجموع الأوراد الكبير، ص ١٠١)
+  const HIZB = [
+    ['بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ، بِاسْمِ الإِلَهِ الحَيِّ القَيُّومِ، ذِي الجَلَالِ وَالإِكْرَامِ، الجَلِيلِ، الجَمِيلِ، النُّورِ السَّاطِعِ، الكَبِيرِ البَادِعِ،',
+     'خَاضِعٌ لَهُ كُلُّ شَيْءٍ، ذَلِيلٍ، مُتَوَاضِعٍ، مُطِيعٍ، سَامِعٍ، حَوَّطْتُ عَلَى نَفْسِي، وَوَلَدِي، وَمَالِي، وَأَهْلِي، وَأَصْحَابِي، دَارِي سَاسَهُ اللهُ، قُفْلُهُ لَا إِلَهَ إِلَّا اللهُ، مِفْتَاحُهُ مُحَمَّدٌ رَسُولُ اللهِ، مِنْ كُلِّ هَابٍّ وَدَابٍّ، وَمَاشٍ عَلَى التُّرَابِ.'],
+    ['اَللَّهُمَّ رَبَّ الكُرْسِيِّ البَسِيطِ، وَالعَرْشِ المُحِيطِ، أَنْ تَكْفِيَنِي شَرَّ مَنْ يُؤْذِينِي،',
+     'اَللَّهُمَّ اجْعَلْ بَيْنِي وَبَيْنَ أَعْدَائِي مِنَ الجِنِّ وَالإِنْسِ، وَالمَرَدَةِ وَالشَّيَاطِينِ وَالعَفَارِيتِ، ذَرْباً حَابِساً، وَلَيْلاً دَامِساً، وَمَوْجاً عَامِساً، وَبَحْراً طَامِساً، وَسَبْعِينَ أَلْفاً مِنَ المَلَائِكَةِ، حَارِساً،',
+     'اَللَّهُمَّ مَنْ أَرَادَنِي بِسُوءٍ، أَوْ مَكْرُوهٍ، أَوْ خَدِيعَةٍ، فَاضْرِبْ صَدْرَهُ، وَحُطَّ مَكْرَهُ، وَارْدُدْ كَيْدَهُ فِي نَحْرِهِ، إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.'],
+    ['اَللَّهُمَّ اغْفُلْ عَلَى أَعْيُنِهِمْ فَلَا تَلْمَعُ، وَأَرْجُلِهِمْ فَلَا تَتْبَعُ، وَآذَانِهِمْ فَلَا تَسْمَعُ، وَأَيْدِيهِمْ وَحَدَايِدِهِمْ فَلَا تَقْطَعُ، وَنِيرَانِهِمْ فَلَا تَشْعَلُ، إِنْ قَدِمُوا بَرِقُوا، وَتَأَخَّرُوا وَحُرِقُوا، وَفِي الأَرْضِ السُّفْلَى غَرِقُوا،',
+     'قَصُرَتْ آجَالُهُمْ، وَقَرُبَتْ أَعْمَارُهُمْ، فَلَا قَمَرَ يُضِيءُ لَهُمْ وَلَا سِرَاجَ، كَأَنَّهُمْ فِي ظُلُمَاتِ البَحْرِ الكَبِيرِ إِذَا هَاجَ، ﴿أَوْ كَظُلُمَاتٍ فِي بَحْرٍ لُّجِّيٍّ يَغْشَاهُ مَوْجٌ مِّنْ فَوْقِهِ مَوْجٌ مِّنْ فَوْقِهِ سَحَابٌ ظُلُمَاتٌ بَعْضُهَا فَوْقَ بَعْضٍ إِذَا أَخْرَجَ يَدَهُ لَمْ يَكَدْ يَرَاهَا وَمَنْ لَّمْ يَجْعَلِ اللَّهُ لَهُ نُوراً فَمَا لَهُ مِنْ نُّورٍ﴾.',
+     'تَرَكْتُ أَعْيُنَهُمْ تَدُورُ، وَصُدُورَهُمْ تَمُورُ، وَقُلُوبَهُمْ تَطِيرُ، كَمَا تَطِيرُ الطُّيُورُ مِنَ الأَوْكَارِ، فَتَحَفَّظْتُ بِالإِلَهِ الحَيِّ القَيُّومِ، ذِي الجَلَالِ وَالإِكْرَامِ، بِأَلْفِ أَلْفِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ، العَلِيِّ العَظِيمِ، وَصَلَّى اللهُ عَلَى سَيِّدِنَا مُحَمَّدٍ، وَعَلَى آلِهِ وَصَحْبِهِ وَسَلَّمْ.']];
+  // Next opens after about the time it takes to read the part aloud (0.3 s a word), then needs a short hold
+  const hzWait = i => Math.max(8000, HIZB[i].join(' ').split(/\s+/).length * 300), HZ_HOLD = 800;
+  // the hizb's place lives in the current session, so your other device is on the same part:
+  // hz -1 = 174 reached, waiting for you; 0..2 = the part open; 3 = read. hzMax = the furthest part opened, hzAt = when.
+  const hzReading = c => !!c && c.hz != null && c.hz >= 0 && c.hz < HIZB.length;
+  const hzFinished = c => !!c && c.hz != null && c.hz >= HIZB.length;
+  const dzColor = t => t.c[S.theme === 'light' ? 1 : 0];
+  if (S.dzText === undefined) S.dzText = true;
+  let dzTextShown = '';
+  // what's done today: a set dhikr gets a check once its goal is reached. The day turns at 7 pm, right after Maghrib.
+  function dzDayStart() { const d = new Date(); if (d.getHours() < 19) d.setDate(d.getDate() - 1); d.setHours(19, 0, 0, 0); return d.getTime(); }
+  function dzDone(t) {
+    if (t.id === 'other') return false; // أخرى has no set number, so it never gets a check
+    const from = dzDayStart(), c = DZ.cur;
+    let n = DZ.log.filter(e => e.type === t.id && (e.end || e.start) >= from).reduce((a, e) => a + eCount(e), 0);
+    if (c && c.type === t.id && c.start >= from && !t.hizb) n += (c.rounds || 0) * c.goal; // يا حي يا قيوم: only once the hizb is read
+    return n >= t.goal;
+  }
+  function paintType() {
+    const t = curType(), col = dzColor(t);
+    document.body.style.setProperty('--dzc', col);
+    $('dzTypes').innerHTML = DZ_TYPES.map((x, i) => { const done = dzDone(x);
+      return '<button role="option" data-type="' + x.id + '" aria-selected="' + (x === t) + '" style="--c:' + dzColor(x) + ';--i:' + i + '"' + (done ? ' aria-description="Done today"' : '') + '><i></i><span lang="ar">' + x.name + '</span>' +
+        (done ? '<svg class="dz-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</button>'; }).join('');
+    $('dzShowText').checked = !!S.dzText; $('dzRemindSw').checked = S.dzRemind !== false; $('dzRemindRow').hidden = !(window.FocusAndroid && FocusAndroid.dhikrReminder);
+    const txt = S.dzText && DZ.cur && DZ.cur.hz == null && t.text ? t.text : '';
+    if (txt !== dzTextShown) { dzTextShown = txt; $('dzText').textContent = txt; $('dzText').hidden = !txt; if (txt) replay($('dzText'), 'in'); }
+  }
+  function dzPanel(open) {
+    $('dzPanel').hidden = !open; $('dzType').setAttribute('aria-expanded', open); $('dzNote').hidden = true;
+  }
+  $('dzType').addEventListener('click', e => { e.stopPropagation(); if ($('dzPanel').hidden) paintType(); dzPanel($('dzPanel').hidden); });
+  document.addEventListener('click', e => { if (!$('dzPanel').hidden && !e.target.closest('#dzPanel, #dzType')) dzPanel(false); });
+  $('dzShowText').addEventListener('change', e => { S.dzText = e.target.checked; save(); paintType(); });
+  // the phone app: a note every day at 7 pm that the new day has started (on unless you turn it off)
+  $('dzRemindSw').addEventListener('change', e => { S.dzRemind = e.target.checked; save(); try { FocusAndroid.dhikrReminder(S.dzRemind); } catch (x) {} });
+  try { if (window.FocusAndroid && FocusAndroid.dhikrReminder) FocusAndroid.dhikrReminder(S.dzRemind !== false); } catch (x) {}
+  $('dzTypes').addEventListener('click', e => {
+    const b = e.target.closest('[data-type]');
+    if (!b) return;
+    const id = b.dataset.type, t = dzType(id), c = DZ.cur, was = c ? c.type || 'other' : DZ.type || 'other';
+    if (c && c.hz != null && !hzFinished(c) && id !== was) { $('dzNote').hidden = false; replay($('dzNote'), 'in'); return; } // 174 is done: the hizb comes first
+    dzPanel(false);
+    if (c && was === id) return; // already counting this one
+    if (c && c.rounds > 0 && !hzFinished(c)) DZ.log.push(dzEntry(c)); // your full rounds are kept (a read hizb is already kept)
+    DZ.type = id;
+    DZ.cur = id === 'other' || (t.hizb && dzDone(t)) ? null : { goal: t.goal, count: 0, rounds: 0, start: Date.now(), type: id }; // يا حي يا قيوم: once a day
+    save(); paintDhikr();
+    if (id === 'other') { $('dzGoalIn').value = DZ.lastGoal || ''; $('dzGoalIn').focus(); }
+  });
   $('dzRing').style.strokeDasharray = RING;
   const dzDate = t => new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' +
     new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
   function paintDhikr() {
-    const c = DZ.cur, k = dkey(Date.now());
-    $('dzSet').hidden = !!c; $('counter').hidden = !c; $('dzCtl').hidden = !c;
-    if (c) {
-      const done = c.count >= c.goal;
-      const extra = c.count - c.goal; // past the goal, the big number shows the extra count: +1, +2…
-      $('dzNum').textContent = extra > 0 ? '+' + extra : c.count;
-      $('dzOf').textContent = !done ? 'of ' + c.goal
-        : extra > 0 ? 'Goal ' + c.goal + ' reached · total ' + c.count : 'Goal reached · keep going or Start fresh';
+    let c = DZ.cur;
+    const k = dkey(Date.now()), ty = curType();
+    if (c && ty.hizb && c.hz == null && c.rounds >= 1) { c.hz = -1; c.rounds = 1; c.count = c.goal; } // 174 was already reached before this update
+    if (ty.hizb && !dzApplying && DZ.type === ty.id && (hzFinished(c) ? c.start < dzDayStart() : !c && !dzDone(ty))) { // a new day (7 pm): يا حي يا قيوم opens again
+      c = DZ.cur = { goal: ty.goal, count: 0, rounds: 0, start: Date.now(), type: ty.id }; save();
+    }
+    const dayDone = ty.hizb && (hzFinished(c) || (!c && DZ.type === ty.id));
+    paintType();
+    $('dzSet').hidden = !!c || dayDone; $('counter').hidden = !c || dayDone || hzReading(c); $('dzCtl').hidden = !c || c.hz != null;
+    $('hzGo').hidden = !(c && c.hz === -1); $('hz').hidden = !hzReading(c); $('hzDone').hidden = !dayDone;
+    $('dzRounds').hidden = !!ty.hizb; // once a day: no rounds to show
+    if (dayDone) $('hzDoneSub').textContent = ty.goal + ' counted · ' + HIZB.length + ' parts read';
+    if (c && !dayDone) {
+      $('dzNum').textContent = c.count;
+      $('dzOf').textContent = 'of ' + c.goal;
       $('dzRing').style.strokeDashoffset = RING * (1 - Math.min(1, c.count / c.goal));
-      $('counter').classList.toggle('done', done);
+      $('counter').classList.remove('done');
+      $('dzRounds').textContent = c.rounds || 0; $('dzRounds').classList.toggle('on', c.rounds > 0);
       $('dzHint').hidden = true; // while counting, the screen is only the counter
+    } else if (dayDone) {
+      $('dzHint').hidden = true;
     } else {
       $('dzHint').hidden = false;
-      $('dzHint').textContent = 'Type how many you want to count, then press Begin.';
+      $('dzHint').textContent = 'Pick a dhikr from the circle at the top, or type how many you want to count.';
     }
     const todays = DZ.log.filter(e => dkey(e.start) === k);
-    const n = todays.reduce((a, e) => a + e.count, 0) + (c && dkey(c.start) === k ? c.count : 0);
-    const sessions = todays.length + (c ? 1 : 0);
-    $('dzToday').textContent = 'Today ' + n + ' counted · ' + sessions + (sessions === 1 ? ' session' : ' sessions');
+    const n = todays.reduce((a, e) => a + eCount(e), 0) + (c && dkey(c.start) === k && !hzFinished(c) ? (c.rounds || 0) * c.goal : 0);
+    const sessions = todays.length + (c && !hzFinished(c) ? 1 : 0);
+    const all = DZ_TYPES.filter(t => t.id !== 'other').every(dzDone);
+    if (all) $('dzToday').innerHTML = '<span class="dz-dots">' + DZ_TYPES.filter(t => t.id !== 'other').map((t, i) => '<i style="--c:' + dzColor(t) + ';--i:' + i + '"></i>').join('') + '</span><span>Today’s goal done</span>';
+    else $('dzToday').textContent = 'Today ' + n + ' counted · ' + sessions + (sessions === 1 ? ' session' : ' sessions');
+    $('dzType').classList.toggle('all', all);
+    if (all && dzAll === false) { replay($('dzToday'), 'celebrate'); replay($('dzType'), 'pulse'); } // the sixth one just finished
+    dzAll = all;
     paintHist();
     paintHit();
+    paintHz();
+    dzKeep();
   }
+  let dzAll = null;
+  // counting on screen: the screen stays on, and on the phone the volume buttons count too
+  let dzLock = null, dzOn = false;
+  function dzKeep(force) {
+    const on = !$('dhikr').hidden && !!DZ.cur && document.visibilityState === 'visible';
+    if (on === dzOn && !force) return;
+    dzOn = on;
+    if (ANDROID) { try { FocusAndroid.dhikrMode(on); } catch (e) {} return; }
+    try { if (dzLock) dzLock.release(); } catch (e) {} dzLock = null;
+    if (on) { try { navigator.wakeLock.request('screen').then(l => { dzLock = l; }).catch(() => {}); } catch (e) {} }
+  }
+  document.addEventListener('visibilitychange', () => dzKeep(true)); // the browser drops the screen lock when you leave
+  window.focusVolumeCount = () => { if (!$('dhikr').hidden && DZ.cur && $('run').hidden && $('done').hidden && $('dzPanel').hidden) countOne(); };
   // White screen while a Dhikr goal is reached and the Dhikr tab is open
+  let dzFlash = 0;
   function paintHit() {
-    const c = DZ.cur, hit = !!c && c.count >= c.goal && !$('dhikr').hidden;
+    const hit = (Date.now() < dzFlash || (DZ.cur && DZ.cur.hz === -1)) && !$('dhikr').hidden; // and it stays while 174 waits for the hizb // a round is done: the screen glows in the dhikr's colour for a moment
+    document.body.style.setProperty('--dzhit', curType().c[0]);
     if (document.body.classList.contains('dz-hit') === hit) return;
     document.body.classList.toggle('dz-hit', hit);
     barColor();
@@ -1829,7 +2073,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   // the phone's status bar takes the page's color: the theme's, flipped while a Dhikr goal is reached
   function barColor() {
     const light = S.theme === 'light', hit = document.body.classList.contains('dz-hit');
-    const col = (light !== hit) ? '#eceae4' : '#09090b';
+    const col = hit ? curType().c[0] : light ? '#eceae4' : '#09090b';
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', col);
     try { if (window.FocusAndroid && FocusAndroid.barColor) FocusAndroid.barColor(col); } catch (e) {}
@@ -1841,22 +2085,34 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (sig === histSig) return; // only redraw when history changed, so rows don't re-animate on every count
     histSig = sig;
     $('dzHist').innerHTML = rows.length ? rows.map(e => {
-      const what = e.goal ? e.count + ' of ' + e.goal + ' · ' + (e.count >= e.goal ? 'complete' : 'unfinished') : e.count + ' counted';
-      return '<li><span>' + dzDate(e.start) + '</span><span class="dz-r"><span>' + what +
+      const what = e.rounds != null ? e.rounds + ' × ' + e.goal + ' · ' + e.rounds * e.goal + ' counted'
+        : e.goal ? e.count + ' of ' + e.goal + ' · ' + (e.count >= e.goal ? 'complete' : 'unfinished') : e.count + ' counted';
+      const ty = e.type && e.type !== 'other' ? dzType(e.type) : null;
+      return '<li><span>' + dzDate(e.start) + '</span><span class="dz-r">' + (ty ? '<b class="dz-n" lang="ar" style="--c:' + dzColor(ty) + '"><i></i>' + ty.name + '</b>' : '') + '<span>' + what +
         '</span><button class="del" data-at="' + e.start + '">Delete</button></span></li>';
     }).join('') : '<li class="empty">No sessions yet. Each time you press Start fresh, the session is saved here.</li>';
   }
   function countOne(x, y) {
     const c = DZ.cur;
-    if (!c) return;
+    if (!c || c.hz != null) return; // after 174 nothing counts: not the screen, not the volume buttons
     c.count++;
+    const round = c.count >= c.goal; // the goal: one more round, and the big number starts again
+    if (round) { c.rounds = (c.rounds || 0) + 1; c.count = 0; }
+    if (round && dzType(c.type).hizb) { c.rounds = 1; c.count = c.goal; c.hz = -1; } // يا حي يا قيوم: 174 stays on screen, then the hizb
     if (x == null) { const rc = $('counter').getBoundingClientRect(); x = rc.left + rc.width / 2; y = rc.top + rc.height / 2; }
     ripple(x, y);
-    if (c.count === c.goal) {
-      replay($('counter'), 'burst');
-      ensureAudio(); bell(.4);
-      buzz('goal');
-    } else if (c.count > c.goal - 10 && c.count < c.goal) { // the last 10 before the goal: a short tap you can feel
+    if (round || c.count % 100 === 0) replay($('counter'), 'glow'); // the ring glows once at every hundred and at the goal
+    // Dhikr is silent: you feel where you are. The goal: a strong buzz. The last 10: a light tap each.
+    // Halfway (rounded down): a double buzz. Every hundred: one tap.
+    if (round) {
+      replay($('counter'), 'burst'); buzz('goal');
+      dzFlash = Date.now() + 1600; setTimeout(paintHit, 1650);
+      setTimeout(() => replay($('dzRounds'), 'bump'), 0);
+    } else if (c.count > c.goal - 10 && c.count < c.goal) {
+      buzz('tap');
+    } else if (c.goal >= 20 && c.count === Math.floor(c.goal / 2)) {
+      buzz('half');
+    } else if (c.count % 100 === 0) {
       buzz('tap');
     }
     save(); paintDhikr();
@@ -1867,17 +2123,26 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const n = Math.round(+$('dzGoalIn').value);
     if (!(n >= 1 && n <= 100000)) { $('dzErr').hidden = false; $('dzGoalIn').focus(); return; }
     $('dzErr').hidden = true;
-    DZ.cur = { goal: n, count: 0, start: Date.now() };
-    DZ.lastGoal = n;
+    DZ.cur = { goal: n, count: 0, rounds: 0, start: Date.now(), type: 'other' };
+    DZ.type = 'other'; DZ.lastGoal = n;
     save(); paintDhikr();
   });
-  // the whole screen above the tabs counts while a session is running, except real controls
-  document.addEventListener('click', e => {
-    if ($('dhikr').hidden || !$('run').hidden || !$('done').hidden || !DZ.cur) return;
-    const t = e.target;
-    if (t.closest && t.closest('.tabs, input, form, #fsBtn, .sheet')) return;
-    if (t.closest && t.closest('button') && !t.closest('#counter')) return;
-    countOne(e.clientX || null, e.clientY || null);
+  // the whole screen above the tabs counts while a session is running, except real controls.
+  // It counts when the finger lifts, so a quick tap and a long hold both count exactly one.
+  const dzCounts = t => !($('dhikr').hidden || !$('run').hidden || !$('done').hidden || !DZ.cur || DZ.cur.hz != null || !$('dzPanel').hidden) &&
+    $('moreMenu').hidden && !(t.closest && (t.closest('.tabs, input, form, #moreMenu, .sheet') || (t.closest('button') && !t.closest('#counter'))));
+  let dzDown = null;
+  document.addEventListener('pointerdown', e => { dzDown = e.isPrimary && dzCounts(e.target) ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null; });
+  document.addEventListener('pointerup', e => {
+    const d = dzDown; dzDown = null;
+    if (!d || e.pointerId !== d.id || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 40 || !dzCounts(e.target)) return;
+    countOne(e.clientX, e.clientY);
+  });
+  document.addEventListener('pointercancel', () => { dzDown = null; });
+  // a long press anywhere (text, photos, buttons) opens no menu and selects nothing; typing fields still work as usual
+  document.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault(); });
+  document.addEventListener('click', e => { // Enter on the counter (keyboard): no pointer involved
+    if (e.detail === 0 && e.target.closest && e.target.closest('#counter') && dzCounts(e.target)) countOne();
   });
   document.addEventListener('keydown', e => {
     if (e.code !== 'Space' || e.repeat || $('dhikr').hidden || !$('run').hidden || !DZ.cur) return;
@@ -1895,10 +2160,11 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       return;
     }
     rsArm = false; b.textContent = 'Start fresh';
-    if (c.count > 0) DZ.log.push({ start: c.start, end: Date.now(), goal: c.goal, count: c.count });
-    DZ.cur = null;
+    if (c.rounds > 0) DZ.log.push(dzEntry(c)); // full rounds are kept; a part round is let go
+    const t = dzType(c.type);
+    DZ.cur = t.id === 'other' ? null : { goal: t.goal, count: 0, rounds: 0, start: Date.now(), type: t.id }; // a set dhikr starts again by itself
     save(); paintDhikr();
-    $('dzGoalIn').value = DZ.lastGoal || ''; $('dzGoalIn').focus(); $('dzGoalIn').select();
+    if (!DZ.cur) { $('dzGoalIn').value = DZ.lastGoal || ''; $('dzGoalIn').focus(); $('dzGoalIn').select(); }
   });
   let delArm = null, delT;
   $('dzHist').addEventListener('click', e => {
@@ -1915,8 +2181,75 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     delArm = null;
     const i = DZ.log.findIndex(x => String(x.start) === at);
     if (i >= 0) DZ.log.splice(i, 1);
+    DZ.del = (DZ.del || []).concat(+at).slice(-500); // gone on your other devices too
     save(); paintDhikr();
   });
+  // ---- the hizb
+  let hzTick = 0, hzHoldT = 0, hzWarn = 0;
+  const hzSince = c => Math.max(0, Date.now() - Math.min(c.hzAt || 0, Date.now())); // a clock ahead on the other device never locks it
+  const hzReady = c => c.hz < (c.hzMax || 0) || hzSince(c) >= hzWait(c.hz);
+  function hzLabel(c) {
+    const r = c.hz < (c.hzMax || 0) ? 1 : Math.min(1, hzSince(c) / hzWait(c.hz));
+    $('hzF').style.width = r * 100 + '%';
+    $('hzNext').classList.toggle('wait', r < 1);
+    const l = Date.now() < hzWarn ? 'Read it first' : r < 1 ? 'Reading…' : c.hz === HIZB.length - 1 ? 'Hold to finish' : 'Hold for next';
+    if ($('hzNextL').dataset.k !== l) { $('hzNextL').dataset.k = l; $('hzNextL').textContent = l; }
+  }
+  function paintHz() {
+    clearInterval(hzTick);
+    const c = DZ.cur;
+    if (!hzReading(c)) return;
+    const i = c.hz, el = $('hzText');
+    if (el.dataset.i !== String(i)) { el.dataset.i = i; el.innerHTML = HIZB[i].map(x => '<p>' + x + '</p>').join(''); el.scrollTop = 0; replay(el, 'in'); }
+    $('hzStep').textContent = 'Part ' + (i + 1) + ' of ' + HIZB.length;
+    $('hzBars').innerHTML = HIZB.map((_, n) => '<i class="' + (n < i ? 'on' : n === i ? 'now' : '') + '"></i>').join('');
+    $('hzBack').classList.toggle('dim', i === 0);
+    hzLabel(c);
+    hzTick = setInterval(() => { if (hzReading(DZ.cur)) hzLabel(DZ.cur); else clearInterval(hzTick); }, 250);
+  }
+  function hzStep() {
+    const c = DZ.cur;
+    if (!hzReading(c) || !hzReady(c)) return;
+    if (c.hz === (c.hzMax || 0)) { c.hzMax = c.hz + 1; c.hzAt = Date.now(); }
+    c.hz++;
+    if (hzFinished(c)) { // all 3 parts: now it counts, and gets today's check
+      DZ.log.push(Object.assign(dzEntry(c), { hizb: 1 }));
+      buzz('goal'); dzFlash = Date.now() + 1600; setTimeout(paintHit, 1650);
+      save(); paintDhikr(); replay($('hzDone'), 'celebrate');
+      return;
+    }
+    buzz('tap'); save(); paintDhikr();
+  }
+  $('hzStart').addEventListener('click', () => {
+    const c = DZ.cur;
+    if (!c || c.hz !== -1) return;
+    c.hz = 0; c.hzMax = 0; c.hzAt = Date.now();
+    save(); paintDhikr();
+  });
+  $('hzBack').addEventListener('click', () => {
+    const c = DZ.cur;
+    if (!hzReading(c) || c.hz === 0) return;
+    c.hz--; save(); paintDhikr(); // parts you've read open with no wait
+  });
+  const hzStop = () => { clearInterval(hzHoldT); $('hzH').style.width = '0'; };
+  $('hzNext').addEventListener('pointerdown', e => {
+    const c = DZ.cur;
+    if (!hzReading(c) || !e.isPrimary) return;
+    e.preventDefault();
+    if (!hzReady(c)) { hzWarn = Date.now() + 1500; hzLabel(c); replay($('hzNext'), 'shake'); return; } // too soon: nothing moves
+    const t0 = Date.now(); clearInterval(hzHoldT);
+    hzHoldT = setInterval(() => {
+      const r = (Date.now() - t0) / HZ_HOLD;
+      $('hzH').style.width = Math.min(100, r * 100) + '%';
+      if (r >= 1) { hzStop(); hzStep(); }
+    }, 16);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => $('hzNext').addEventListener(n, hzStop));
+  // 7 pm while Focus is open: the checks clear and يا حي يا قيوم opens again
+  let dzDay = dzDayStart();
+  setInterval(() => { if (dzDayStart() !== dzDay) { dzDay = dzDayStart(); paintDhikr(); } }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && dzDayStart() !== dzDay) { dzDay = dzDayStart(); paintDhikr(); } });
+  $('hzNext').addEventListener('click', e => { if (e.detail === 0 && hzReading(DZ.cur)) { if (hzReady(DZ.cur)) hzStep(); else { hzWarn = Date.now() + 1500; hzLabel(DZ.cur); } } }); // keyboard
   paintDhikr();
 
   // ---- backup
@@ -1973,23 +2306,38 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   $('doneBtn').addEventListener('click', () => { $('done').hidden = true; });
   $('run').addEventListener('pointerdown', wake);
 
-  let holdT;
-  const holdStart = e => {
-    e.preventDefault(); wake();
-    if (S.running && S.running.over) { finish(false); return; }
-    hold.classList.add('on');
-    holdT = setTimeout(() => { hold.classList.remove('on'); finish(true); }, 1500);
-  };
-  const holdEnd = () => { clearTimeout(holdT); hold.classList.remove('on'); };
-  hold.addEventListener('pointerdown', holdStart);
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => hold.addEventListener(t, holdEnd));
-  hold.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) holdStart(e); });
-  hold.addEventListener('keyup', holdEnd);
-  hold.addEventListener('contextmenu', e => e.preventDefault());
+  let holdT, holdAt = 0;
+  [hold, $('srEnd')].forEach(h => {
+    const holdStart = e => {
+      e.preventDefault(); if (h === hold) wake();
+      if (!S.running || holdAt) return;
+      if (S.running.over) { finish(false); return; }
+      holdAt = Date.now(); h.classList.add('on');
+      holdT = setTimeout(() => { holdAt = 0; h.classList.remove('on'); finish(true); }, 1500);
+    };
+    const holdEnd = e => {
+      if (!holdAt) return;
+      clearTimeout(holdT); h.classList.remove('on');
+      const tap = Date.now() - holdAt < 450 && (e.type === 'pointerup' || e.type === 'keyup');
+      holdAt = 0;
+      if (tap) togglePause();
+    };
+    h.addEventListener('pointerdown', holdStart);
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => h.addEventListener(t, holdEnd));
+    h.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) holdStart(e); });
+    h.addEventListener('keyup', holdEnd);
+    h.addEventListener('contextmenu', e => e.preventDefault());
+  });
+  $('srPlus').addEventListener('click', () => adjustSit(1));
+  $('srMinus').addEventListener('click', () => adjustSit(-1));
 
 
   // ---- remove a sit from the History list (two taps, like Dhikr); its time still counts everywhere else
   let sitArm = null, sitT;
+  // History folds away; Focus remembers whether you keep it open
+  function paintFold() { const open = !!S.logOpen; $('logFold').setAttribute('aria-expanded', open); $('log').hidden = !open; }
+  $('logFold').addEventListener('click', () => { S.logOpen = !S.logOpen; save(); paintFold(); });
+  paintFold();
   $('log').addEventListener('click', e => {
     const b = e.target.closest('.del');
     if (!b) return;
@@ -2004,6 +2352,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     sitArm = null;
     const x = S.sessions.find(x => String(x.start) === st);
     if (x) x.hid = true; // off the list only: totals, charts and the leaderboard keep the time
+    else S.hidPeer = (S.hidPeer || []).concat(+st); // a sit from your other device: hidden on all of them
     save(); render();
   });
 
@@ -2022,17 +2371,23 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     ind.style.width = a.offsetWidth + 'px'; ind.style.height = a.offsetHeight + 'px';
     ind.style.transform = 'translate(' + a.offsetLeft + 'px,' + a.offsetTop + 'px)';
   }
+  const TAB_ORDER = ['sit', 'dhikr', 'progress', 'apptime'];
   function showTab(t) {
+    const prev = curTab();
     ['sit', 'dhikr', 'progress', 'apptime'].forEach(id => { $(id).hidden = id !== t; });
+    $(t).classList.remove('from-l', 'from-r');
+    if (prev !== t) $(t).classList.add(TAB_ORDER.indexOf(t) > TAB_ORDER.indexOf(prev) ? 'from-r' : 'from-l');
+    dzPanel(false); setTimeout(() => dzKeep(), 0);
     document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
     replay($(t), 'enter'); moveInd();
     if (t === 'progress') countUp($('pTotalBig'), stats().total, fmtTotal, 1100);
     if (t === 'sit') requestAnimationFrame(sizeRuler);
     if (t === 'progress') requestAnimationFrame(() => drawCharts());
-    if (t === 'dhikr' && !S.dhikr.cur) requestAnimationFrame(() => $('dzGoalIn').focus());
+    if (t === 'dhikr') paintDhikr(); // fresh: the day may have turned at 7 pm
+    if (t === 'dhikr' && !$('dzSet').hidden) requestAnimationFrame(() => $('dzGoalIn').focus());
     if (t === 'apptime') paintAppTime();
     $('dzHistBtn').hidden = t !== 'dhikr';
-    paintHit();
+    paintHit(); paintRunBar();
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
@@ -2178,8 +2533,67 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     S.link = { key, name: s }; save();
     return 'ok';
   }
-  const liveSnap = r => r ? JSON.stringify({ startAt: r.startAt, endAt: r.endAt, planned: r.planned, up: !!r.up, label: r.label || '' }) : 'null';
+  const liveSnap = r => r ? JSON.stringify({ startAt: r.startAt, endAt: r.endAt, planned: r.planned, up: !!r.up, label: r.label || '', p: r.pausedAt || r.p || 0 }) : 'null';
+  // each linked device keeps its own sits at live/<key>/log/<device>; the others read them all
+  let logPushed = '', logES = null, logT = 0;
+  function logPush() {
+    if (!liveOn || !S.link) return;
+    const v = JSON.stringify({ s: S.sessions.map(x => [x.start, x.min, x.label || '', x.hid ? 1 : 0]), x: S.hidPeer || [] });
+    if (v === logPushed) return;
+    logPushed = v;
+    jput('/live/' + S.link.key + '/log/' + deviceId, Object.assign(JSON.parse(v), { at: Date.now() })).catch(() => { logPushed = ''; });
+  }
+  function logPull() {
+    if (!liveOn || !S.link) return;
+    jget('/live/' + S.link.key + '/log').then(all => {
+      const peers = {};
+      Object.keys(all || {}).forEach(id => { if (id !== deviceId && all[id]) peers[id] = { s: [].concat(all[id].s || []), x: [].concat(all[id].x || []) }; });
+      if (JSON.stringify(peers) === JSON.stringify(S.peers || {})) return;
+      S.peers = peers; save(); render();
+    }).catch(() => {});
+  }
+  // Dhikr, live on all your devices: the count you're on (small, sent as you count) and the history (merged, nothing lost)
+  let dzES = null, dzLogES = null, dzCurSent = '', dzLogSent = '', dzT = 0, dzGot = false, dzLogGot = false;
+  // the database sorts keys and drops empty values, so things are compared in that same form
+  const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)
+    ? Object.keys(x).sort().reduce((o, n) => { if (x[n] != null) o[n] = x[n]; return o; }, {}) : x);
+  const dzCurSnap = () => stable({ cur: DZ.cur || null, type: DZ.type || 'other' });
+  const dzLogSnap = () => stable({ log: DZ.log.slice(-300), del: (DZ.del || []).slice(-500) });
+  function dzPush(now) {
+    if (!liveOn || !S.link || dzApplying) return;
+    clearTimeout(dzT);
+    dzT = setTimeout(() => {
+      const key = S.link.key, c = dzCurSnap(), l = dzLogSnap();
+      if (c !== dzCurSent) { dzCurSent = c; DZ.at = Date.now(); jput('/live/' + key + '/dzcur', { cur: DZ.cur || null, type: DZ.type || 'other', by: deviceId, at: DZ.at }).catch(() => { dzCurSent = ''; }); }
+      if (l !== dzLogSent) { dzLogSent = l; jput('/live/' + key + '/dzlog', { log: DZ.log.slice(-300), del: (DZ.del || []).slice(-500), by: deviceId, at: Date.now() }).catch(() => { dzLogSent = ''; }); }
+    }, now ? 0 : 90);
+  }
+  function dzApplyCur(d) {
+    const first = !dzGot; dzGot = true;
+    if (!d) { if (first) dzPush(true); return; }
+    if (d.by === deviceId) return;
+    if (first && (DZ.at || 0) > (d.at || 0)) { dzCurSent = ''; return dzPush(true); } // this device changed last, while they were apart
+    const remote = stable({ cur: d.cur || null, type: d.type || 'other' });
+    if (remote === dzCurSnap()) { dzCurSent = remote; return; }
+    dzApplying = true;
+    DZ.cur = d.cur || null; if (DZ.cur && DZ.cur.rounds == null) DZ.cur.rounds = 0;
+    DZ.type = d.type || 'other'; DZ.at = d.at || Date.now();
+    dzCurSent = dzCurSnap();
+    save(); paintDhikr();
+    dzApplying = false;
+  }
+  function dzMergeLog(d) {
+    dzLogGot = true;
+    const del = new Set((DZ.del || []).concat((d && d.del) || []).map(Number)), all = new Map();
+    DZ.log.concat((d && d.log) || []).forEach(e => { if (e && e.start && !del.has(+e.start)) all.set(e.start + '|' + (e.type || ''), e); });
+    const log = [...all.values()].sort((a, b) => a.start - b.start), before = stable(DZ.log);
+    DZ.del = [...del].slice(-500);
+    if (stable(log) !== before) { dzApplying = true; DZ.log = log; save(); paintDhikr(); dzApplying = false; }
+    if (!d || stable({ log: (d.log || []).slice(-300), del: (d.del || []).slice(-500) }) !== dzLogSnap()) { dzLogSent = ''; dzPush(true); } // they lack something of ours
+    else dzLogSent = dzLogSnap();
+  }
   function livePush() { // called from save(): sends a sit started, changed or ended on this device
+    logPush(); dzPush();
     if (!liveOn || liveApplying || !S.link) return;
     const sn = liveSnap(S.running);
     if (sn === livePushed && !liveEnded) return;
@@ -2192,23 +2606,24 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (!st || (!force && st.by === deviceId)) return;
     if (st.sit) {
       if (liveSnap(st.sit) === liveSnap(S.running)) return;
-      const keep = S.running && S.running.startAt === st.sit.startAt ? S.running : null, now = Date.now();
+      const keep = S.running && S.running.startAt === st.sit.startAt ? S.running : null, now = st.sit.p || Date.now();
       liveApplying = true;
       S.running = { startAt: st.sit.startAt, endAt: st.sit.endAt, planned: st.sit.planned, up: !!st.sit.up,
         begun: keep ? keep.begun : now >= st.sit.startAt, over: now >= st.sit.endAt ? (keep ? !!keep.over : true) : false };
       if (keep && keep.iv) S.running.iv = keep.iv;
       if (st.sit.label) S.running.label = st.sit.label;
+      if (st.sit.p) S.running.pausedAt = st.sit.p;
       livePushed = liveSnap(S.running);
       save();
       $('done').hidden = true;
-      if ($('run').hidden && !runMin) openRun(); else { overUI(!!S.running.over); tick(); paintAdj(); paintRunBar(); }
+      if (!keep) resumeSit(); else { overUI(!!S.running.over); paintAdj(); tick(); }
       liveApplying = false;
     } else if (S.running && (!st.ended || st.ended === S.running.startAt)) {
       liveApplying = true;
       S.running = null; livePushed = 'null';
       save(); releaseLock();
       document.body.classList.remove('calm'); $('run').hidden = true; render();
-      runMin = false; $('runBar').hidden = true; paintStartBtn();
+      runMin = true; $('runBar').hidden = true; paintStartBtn(); paintInline();
       toast('Ended on your other device');
       liveApplying = false;
     }
@@ -2233,19 +2648,57 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       if (m && m.path === '/') liveFirst(m.data); else reload();
     });
     liveES.addEventListener('patch', reload);
+    logPush();
+    logES = new EventSource(LDB + '/live/' + S.link.key + '/log.json'); // a sit logged or hidden on another device
+    const soon = () => { clearTimeout(logT); logT = setTimeout(logPull, 400); };
+    logES.addEventListener('put', soon); logES.addEventListener('patch', soon);
+    dzGot = false; dzLogGot = false;
+    const key = S.link.key, whole = (es, path, fn) => {
+      es.addEventListener('put', e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m && m.path === '/') fn(m.data); else jget(path).then(fn).catch(() => {}); });
+      es.addEventListener('patch', () => jget(path).then(fn).catch(() => {}));
+    };
+    dzES = new EventSource(LDB + '/live/' + key + '/dzcur.json'); whole(dzES, '/live/' + key + '/dzcur', dzApplyCur);
+    dzLogES = new EventSource(LDB + '/live/' + key + '/dzlog.json'); whole(dzLogES, '/live/' + key + '/dzlog', dzMergeLog);
   }
+  // back to Focus, or back online: open the live lines again at once, so nothing waits on a stream that went quiet
+  function liveRestart() { if (!S.link || !liveOn) return; liveStop(false); liveStart(); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) liveRestart(); });
+  window.addEventListener('online', liveRestart);
+  setInterval(logPull, 120000); // the live stream can drop in the background
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { logPush(); logPull(); } });
   function liveStop(unlink) {
     if (liveES) { liveES.close(); liveES = null; }
+    if (logES) { logES.close(); logES = null; }
+    if (dzES) { dzES.close(); dzES = null; }
+    if (dzLogES) { dzLogES.close(); dzLogES = null; }
     liveOn = false;
-    if (unlink && S.link) { jdel('/live/' + S.link.key + '/devices/' + deviceId); S.link = null; save(); }
+    if (unlink && S.link) { jdel('/live/' + S.link.key + '/devices/' + deviceId); jdel('/live/' + S.link.key + '/log/' + deviceId); S.link = null; S.peers = null; logPushed = ''; save(); render(); }
   }
+  // your linked devices, each with when it was last open; ones you don't use any more can be removed
+  let devArm = null;
+  const ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 2 ? 'Open now' : m < 60 ? 'Seen ' + m + ' min ago' : m < 1440 ? 'Seen ' + Math.floor(m / 60) + ' h ago' : 'Seen ' + Math.floor(m / 1440) + ' days ago'; };
   function paintLinked() {
-    if (!S.link) { $('bDevs').textContent = 'Your devices with this name share one live timer'; return; }
+    if (!S.link) { $('bDevs').textContent = 'Your devices with this name share one live timer'; $('bDevList').innerHTML = ''; return; }
     jget('/live/' + S.link.key + '/devices').then(d => {
-      const n = Object.keys(d || {}).length;
-      $('bDevs').textContent = n > 1 ? n + ' devices linked · one live timer' : 'Only this device so far';
+      const ids = Object.keys(d || {}).sort((a, b) => (a === deviceId ? -1 : b === deviceId ? 1 : (d[b].at || 0) - (d[a].at || 0)));
+      $('bDevs').textContent = ids.length > 1 ? ids.length + ' devices linked · one live timer' : 'Only this device so far';
+      $('bDevList').innerHTML = ids.length > 1 ? ids.map(id => '<li><span><b>' + esc(d[id].label || 'Device') + '</b><small>' + (id === deviceId ? 'This device' : ago(d[id].at || 0)) + '</small></span>' +
+        (id === deviceId ? '<span></span>' : '<button class="del' + (devArm === id ? ' arm' : '') + '" data-dev="' + esc(id) + '">' + (devArm === id ? 'Sure?' : 'Remove') + '</button>') + '</li>').join('') : '';
     }).catch(() => {});
   }
+  $('bDevList').addEventListener('click', e => {
+    const b = e.target.closest('[data-dev]');
+    if (!b || !S.link) return;
+    const id = b.dataset.dev;
+    if (devArm !== id) { devArm = id; paintLinked(); setTimeout(() => { if (devArm === id) { devArm = null; paintLinked(); } }, 3000); return; }
+    devArm = null;
+    Promise.all([jdel('/live/' + S.link.key + '/devices/' + id), jdel('/live/' + S.link.key + '/log/' + id)]).then(() => { logPull(); paintLinked(); });
+  });
+  let seenAt = 0;
+  document.addEventListener('visibilitychange', () => { // tells your other devices this one is still in use
+    if (document.hidden || !liveOn || !S.link || Date.now() - seenAt < 10 * 60000) return;
+    seenAt = Date.now(); jput('/live/' + S.link.key + '/devices/' + deviceId, { label: devLabel(), at: seenAt }).catch(() => {});
+  });
   let pairT = 0, pairCode = '';
   function pairEnd() { clearInterval(pairT); if (pairCode) jdel('/pair/' + pairCode); pairCode = ''; $('bAddBox').hidden = true; $('bAdd').hidden = false; }
   $('bAdd').addEventListener('click', async () => {
@@ -2346,6 +2799,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (m === 'sit') {
       label = S.running.label || 'Sitting'; big = $('clock').textContent; sub = $('runSub').textContent;
       row = (S.running.over ? '' : '<button data-act="minus"' + (S.running.planned <= 5 ? ' disabled' : '') + '>− 5</button>') +
+        (S.running.over ? '' : '<button data-act="pause">' + (S.running.pausedAt ? 'Go on' : 'Pause') + '</button>') +
         '<button data-act="plus">+ 5</button>' + (S.running.over ? '<button class="primary" data-act="done">Done</button>' : '');
     } else if (m === 'dhikr') {
       const c = S.dhikr.cur;
@@ -2468,6 +2922,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     else if (a === 'done') finish(false);
     else if (a === 'plus') adjustSit(1);
     else if (a === 'minus') adjustSit(-1);
+    else if (a === 'pause') togglePause();
     paintMini();
   }
   // in the desktop app, Windows itself turns this window into a small always-on-top mini window
@@ -2509,11 +2964,11 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   const SPK_ON = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>', SPK_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   let muteSig = '';
   function paintMute() {
-    const sig = !!S.running + '' + !!S.muted;
+    const sig = !!S.running + '' + !!S.muted + $('run').hidden;
     if (sig === muteSig) return;
     muteSig = sig;
     [$('muteBtn'), $('cMute')].forEach(b => {
-      b.hidden = !S.running;
+      b.hidden = !S.running || (b.id === 'muteBtn' && $('run').hidden); // on the Sit page the sound is in Timer settings
       b.innerHTML = S.muted ? SPK_OFF : SPK_ON;
       b.setAttribute('aria-label', S.muted ? 'Sound off' : 'Sound on');
       b.title = S.muted ? 'Turn the sound back on' : 'Silence the sound';
@@ -2530,59 +2985,146 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   // Backgrounds are real photos from free libraries: Wikimedia Commons' featured pictures, searched by topic,
   // with Picsum (Unsplash photos) as a backup. Each one you pick or download is kept on the device for offline use.
   const BG_TOPICS = [['nature', 'Nature', 'landscape'], ['animals', 'Animals', 'mammals'], ['birds', 'Birds', 'birds'], ['flowers', 'Flowers', 'flowers'],
-    ['sea', 'Sea', 'sea coast'], ['night', 'Night sky', 'night sky stars'], ['forest', 'Forest', 'forest trees']];
+    ['sea', 'Sea', 'sea coast'], ['night', 'Night sky', 'night sky stars'], ['forest', 'Forest', 'forest trees'], ['islamic', 'Islamic', 'intitle:mosque']];
+  // Mecca, Medina and Al-Aqsa: hand-picked, since hardly any of them are among the featured pictures. They're mixed in
+  // now and then; most Islamic photos stay the featured mosques (domes, courtyards, interiors).
+  const HOLY = [['b/b3/The_Kaaba_during_Hajj_-_edited.jpg', 4151, 2911, 'Adli Wahid', 'CC BY-SA 4.0'], ['2/22/Kaaba%2C_Masjid_Al-Haram%2C_Mecca%2C_Saudi_Arabia_-_panoramio.jpg', 5616, 3744, 'GusJuned', 'CC BY-SA 3.0'],
+    ['0/0d/Masjid_al_Haram_Exterior.jpg', 4323, 3239, 'King Eliot', 'CC BY-SA 4.0'], ['5/51/Masjid_al-Haram_2022.jpg', 5264, 3509, 'مريم محمد الغلبان', 'CC0'],
+    ['b/bd/Kaaba%2C_Makkah5.jpg', 5184, 3456, 'معتز توفيق اغبارية', 'CC BY-SA 3.0'], ['3/3d/Kaaba_Al-Musharrafah.jpg', 4096, 2510, 'LaachirDeeper', 'CC0'],
+    ['b/b3/Masjid_Nabawi_%28Umroh_Ramadhan_2023%29-34.jpg', 4000, 3000, 'Indonesiagood', 'CC BY 4.0'],
+    ['4/44/Wide_shot_of_the_Green_Dome_at_The_Prophet%27s_Mosque_%28Al_Masjid-e-Nabawi%29.jpg', 5184, 3456, 'TheHadiRahim', 'CC0'],
+    ['b/bc/Medium_shot_of_the_Green_Dome_at_The_Prophet%27s_Mosque_%28Al_Masjid-e-Nabawi%29.jpg', 5184, 3456, 'TheHadiRahim', 'CC0'],
+    ['b/ba/Jerusalem-2013-Temple_Mount-Al-Aqsa_Mosque_01.jpg', 8500, 5007, 'Godot13', 'CC BY-SA 4.0'], ['6/64/Jerusalem-2013-Al-Aqsa_Mosque_04.jpg', 7592, 4833, 'Godot13', 'CC BY-SA 4.0'],
+    ['4/44/Exterior_of_the_Dome_of_the_Rock%2C_Jerusalem2.jpg', 3784, 2523, 'Diego Delso', 'CC BY-SA 3.0'], ['7/73/Jerusalem_Dome_of_the_rock_BW_3.JPG', 3865, 2435, 'Berthold Werner', 'Public domain'],
+    ['1/1c/Jerusalem_Dome_of_the_rock_BW_2010-09-21_07-01-06.JPG', 3631, 2419, 'Berthold Werner', 'CC BY-SA 3.0'],
+    ['6/66/Jerusalem-2013-Temple_Mount-Dome_of_the_Rock_%26_Chain_02.jpg', 5000, 7039, 'Godot13', 'CC BY-SA 4.0']];
   S.bg = S.bg && S.bg.type === 'photo' ? S.bg : { type: 'none' };
-  S.bgPhotos = (S.bgPhotos || []).filter(p => p.url);
-  let bgTopic = 'nature';
+  // Wikimedia only serves its standard sizes now (1440 and 360 stopped working): move saved photos to 1920 and 500
+  S.bgPhotos = (S.bgPhotos || []).filter(p => p.url).map(p => Object.assign(p, { url: p.url.replace('/1440px-', '/1920px-'), thumb: p.thumb && p.thumb.replace('/360px-', '/500px-') }));
+  if (S.bg.url) S.bg.url = S.bg.url.replace('/1440px-', '/1920px-');
+  delete S.bgShape;
+  let bgTopic = 'nature', bgFavs = false;
   const stripTags = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60); };
+  const shapeOf = (w, h) => !w || !h ? '' : h / w >= 1.2 ? 'tall' : w / h >= 1.2 ? 'wide' : 'square';
+  const screenShape = () => shapeOf(innerWidth, innerHeight);
+  // Wikimedia picture addresses: a standard width (250, 330, 500, 960, 1280, 1920, 3840), or the original when it's smaller
+  const wmFile = u => { const m = String(u).split('?')[0].match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?(\w\/\w\w)\/([^/]+)/); return m ? { dir: m[1], name: m[2] } : null; };
+  const wmUrl = (u, w, ow) => { const f = wmFile(u); if (!f) return u; const orig = 'https://upload.wikimedia.org/wikipedia/commons/' + f.dir + '/' + f.name;
+    return ow && ow <= w ? orig : 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + f.dir + '/' + f.name + '/' + w + 'px-' + f.name; };
+  function photoFrom(orig, w, h, author, license, topic) {
+    // a wide photo on a phone is cropped to its middle, so it gets the bigger copy to stay sharp
+    const big = screenShape() === 'tall' && shapeOf(w, h) !== 'tall' ? 3840 : 1920;
+    return { url: wmUrl(orig, big, w), thumb: wmUrl(orig, 500, w), orig: wmUrl(orig, 3840, w), w, h, author: author || 'Wikimedia Commons', license: license || '', source: 'Wikimedia Commons', topic };
+  }
+  const shownPhoto = () => S.bg.type === 'photo' && S.bgPhotos.find(x => x.url === S.bg.url) || null;
+  // always sharp: the copy that covers this screen pixel for pixel (phones have 2-3 pixels per point)
+  function hdUrl(p) {
+    if (!wmFile(p.url)) return p.url;
+    const dpr = Math.min(devicePixelRatio || 1, 3), ar = p.w && p.h ? p.w / p.h : 1.5;
+    const need = Math.max(innerWidth * dpr, innerHeight * dpr * ar);
+    return wmUrl(p.url, [1920, 3840].find(x => x >= need) || 3840, p.w);
+  }
+  const tileUrl = p => wmFile(p.url) ? wmUrl(p.url, innerWidth > 700 ? 1280 : 500, p.w) : p.url;
+  let hdShown = '';
   function applyLook() {
     document.body.classList.toggle('theme-light', S.theme === 'light');
     $('themeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === (S.theme || 'dark')));
-    const ph = S.bg.type === 'photo' && S.bgPhotos.find(x => x.url === S.bg.url);
-    $('bg').style.backgroundImage = ph ? 'url("' + ph.url + '")' : '';
+    const ph = shownPhoto();
+    if (!ph) { $('bg').style.backgroundImage = ''; hdShown = ''; }
+    else { // the saved copy at once (it works offline), then the sharpest one once it has loaded
+      const hd = hdUrl(ph);
+      if (hdShown !== hd) $('bg').style.backgroundImage = 'url("' + ph.url + '")';
+      if (hd !== ph.url && hdShown !== hd) { const im = new Image(); im.onload = () => { if (shownPhoto() === ph) { $('bg').style.backgroundImage = 'url("' + hd + '")'; hdShown = hd; } }; im.src = hd; }
+    }
     document.body.classList.toggle('has-bg', !!ph);
     $('bgName').textContent = ph ? (ph.topic || 'Photo') + ' · ' + ph.author : 'Plain';
     barColor();
+    if (typeof paintType === 'function' && DZ) paintType();
   }
   function paintBgSheet() {
+    const shown = shownPhoto(), favs = S.bgPhotos.filter(p => p.fav).length;
     $('bgTopics').innerHTML = BG_TOPICS.map(([id, name]) => '<button data-topic="' + id + '" aria-pressed="' + (id === bgTopic) + '">' + name + '</button>').join('');
-    $('bgPhotos').innerHTML = '<button class="bg-tile" data-plain="1" aria-pressed="' + (S.bg.type !== 'photo') + '"><span>Plain</span></button>' +
-      S.bgPhotos.map((p, i) => '<button class="bg-tile" data-i="' + i + '" style="background-image:url(\'' + esc(p.thumb || p.url) + '\')" aria-pressed="' +
-        (S.bg.type === 'photo' && S.bg.url === p.url) + '"><span>' + esc(p.topic || '') + '</span><i class="x" data-del="' + i + '">✕</i></button>').join('');
-    const ph = S.bg.type === 'photo' && S.bgPhotos.find(x => x.url === S.bg.url);
-    $('bgCredit').textContent = ph ? 'Photo: ' + ph.author + (ph.license ? ' · ' + ph.license : '') + ' · ' + ph.source
-      : 'Pick a topic, then get one photo or download a pack of 8. Downloaded photos stay on this device and work offline.';
+    $('bgView').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 'fav') === bgFavs));
+    $('bgFavN').textContent = favs ? ' ' + favs : '';
+    $('bgPhotos').className = 'bg-grid ' + screenShape(); // the tiles show each photo the way this screen will
+    const tiles = S.bgPhotos.map((p, i) => !bgFavs || p.fav ? '<button class="bg-tile" data-i="' + i + '" style="background-image:url(\'' + esc(tileUrl(p)) + '\')" aria-pressed="' +
+      (shown === p) + '"><span>' + esc(p.topic || '') + '</span><i class="x" data-del="' + i + '" aria-label="Delete">✕</i><i class="heart' + (p.fav ? ' on' : '') + '" data-fav="' + i + '" aria-label="' +
+      (p.fav ? 'Remove from favorites' : 'Add to favorites') + '"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></i></button>' : '').join('');
+    $('bgPhotos').innerHTML = (bgFavs ? '' : '<button class="bg-tile" data-plain="1" aria-pressed="' + (S.bg.type !== 'photo') + '"><span>Plain</span></button>') + tiles +
+      (bgFavs && !favs ? '<p class="bg-empty">Tap the heart on a photo you love and it waits for you here.</p>' : '');
+    $('bgSave').hidden = !shown;
+    $('bgCredit').textContent = shown ? 'Photo: ' + shown.author + (shown.license ? ' · ' + shown.license : '') + ' · ' + shown.source
+      : 'Only featured pictures, the best rated on Wikimedia Commons. Pick a topic and download a pack of up to 8. Downloaded photos work offline.';
   }
-  async function findPhotos(topic, n) {
+  async function findPhotos(topic, n) { // Wikimedia Commons' featured pictures only: the photos its community rates best
     const t = BG_TOPICS.find(x => x[0] === topic), name = t[1];
-    try { // Wikimedia Commons: featured pictures, searched by topic
-      const q = 'incategory:Featured_pictures_on_Wikimedia_Commons filetype:bitmap ' + t[2];
-      for (const offset of [Math.floor(Math.random() * 120), 0]) {
-        const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=40&gsroffset=' + offset +
-          '&gsrsearch=' + encodeURIComponent(q) + '&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1440&iiextmetadatafilter=Artist|LicenseShortName';
+    let got = [];
+    for (const offset of [Math.floor(Math.random() * 100), 0]) {
+      const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=50&gsroffset=' + offset +
+        '&gsrsearch=' + encodeURIComponent('incategory:Featured_pictures_on_Wikimedia_Commons filetype:bitmap ' + t[2]) + '&prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=Artist|LicenseShortName';
+      try {
         const data = await (await fetch(u)).json();
-        const pages = Object.values((data.query && data.query.pages) || {}).filter(p => p.imageinfo && p.imageinfo[0].thumburl);
-        if (!pages.length) continue;
-        return pages.sort(() => Math.random() - .5).slice(0, n).map(p => {
+        got = Object.values((data.query && data.query.pages) || {}).filter(p => p.imageinfo && /\.(jpe?g|png)$/i.test(p.title) && Math.max(p.imageinfo[0].width, p.imageinfo[0].height) >= 3000 && Math.min(p.imageinfo[0].width, p.imageinfo[0].height) >= 1600).map(p => {
           const ii = p.imageinfo[0], m = ii.extmetadata || {};
-          return { url: ii.thumburl, thumb: ii.thumburl.replace(/\/1440px-/, '/360px-'), author: stripTags(m.Artist && m.Artist.value) || 'Wikimedia Commons',
-            license: m.LicenseShortName ? m.LicenseShortName.value : '', source: 'Wikimedia Commons', topic: name };
+          return photoFrom(ii.url, ii.width, ii.height, stripTags(m.Artist && m.Artist.value), m.LicenseShortName ? m.LicenseShortName.value : '', name);
         });
-      }
-    } catch (e) {}
+      } catch (e) {}
+      if (got.length) break;
+    }
+    got.sort(() => Math.random() - .5);
+    if (topic === 'islamic') { // now and then one of Mecca, Medina or Al-Aqsa: one in a pack, or one time in four for a single photo
+      const holy = HOLY.slice().sort(() => Math.random() - .5).map(h => photoFrom('https://upload.wikimedia.org/wikipedia/commons/' + h[0], h[1], h[2], h[3], h[4], name))
+        .filter(p => !S.bgPhotos.some(x => x.url === p.url));
+      if (holy.length && (n > 1 || Math.random() < .25)) got.splice(n > 1 ? 1 + Math.floor(Math.random() * (n - 1)) : 0, 0, holy[0]);
+      if (!got.length) throw new Error('no mosque photos'); // never random photos here
+      return got.slice(0, n);
+    }
+    if (got.length) return got.slice(0, n);
     // backup: Picsum, free Unsplash photos (no topics there)
     const res = await fetch('https://picsum.photos/v2/list?limit=40&page=' + (1 + Math.floor(Math.random() * 20)));
     return (await res.json()).sort(() => Math.random() - .5).slice(0, n).map(p => ({
-      url: 'https://picsum.photos/id/' + p.id + '/1080/1920', thumb: 'https://picsum.photos/id/' + p.id + '/300/400', author: p.author, license: 'Unsplash licence',
-      source: 'Unsplash via Picsum', topic: name }));
+      url: 'https://picsum.photos/id/' + p.id + '/1080/1920', thumb: 'https://picsum.photos/id/' + p.id + '/300/400', orig: 'https://picsum.photos/id/' + p.id + '/' + p.width + '/' + p.height,
+      author: p.author, license: 'Unsplash licence', source: 'Unsplash via Picsum', topic: name }));
   }
   function keepPhoto(p) {
     if (S.bgPhotos.some(x => x.url === p.url)) return false;
     S.bgPhotos.unshift(p);
-    S.bgPhotos = S.bgPhotos.slice(0, 40);
+    let room = 60 - S.bgPhotos.filter(x => x.fav).length; // favourites are never pushed out
+    S.bgPhotos = S.bgPhotos.filter(x => x.fav || room-- > 0);
     [p.url, p.thumb].forEach(u => fetch(u, { mode: 'no-cors' }).catch(() => {})); // the app keeps a copy for offline use
     return true;
   }
+  $('bgView').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (b) { bgFavs = b.dataset.v === 'fav'; paintBgSheet(); }
+  });
+  // save the photo you see, in full quality: the phone puts it in the gallery, the laptop in Downloads
+  $('bgSave').addEventListener('click', async e => {
+    const p = shownPhoto();
+    if (!p) return;
+    const f = wmFile(p.url), urls = [p.orig, f ? wmUrl(p.url, 3840) : '', f ? wmUrl(p.url, 1, 1) : '', p.url].filter((u, i, a) => u && a.indexOf(u) === i);
+    const name = 'focus-' + String((f && decodeURIComponent(f.name)) || p.topic || 'photo').replace(/\.[a-z]+$/i, '').replace(/[^\w-]+/g, '-').slice(0, 60);
+    if (ANDROID) {
+      if (window.FocusAndroid && FocusAndroid.savePhoto) { FocusAndroid.savePhoto(urls.join('\n'), name); toast('Saving the photo…'); }
+      else toast('Update the Focus app to save photos'); // the app updates itself; this needs the newest version
+      return;
+    }
+    const btn = e.currentTarget, was = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      let blob = null;
+      for (const u of urls) { try { const r = await fetch(u); if (r.ok && /^image\//.test(r.headers.get('content-type') || '')) { blob = await r.blob(); break; } } catch (x) {} }
+      if (!blob) throw new Error('none');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name + (blob.type.includes('png') ? '.png' : '.jpg');
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      toast('Saved to your Downloads folder');
+    } catch (x) { toast('Couldn’t save the photo. Check your internet.'); }
+    btn.disabled = false; btn.textContent = was;
+  });
+  let bgRT;
+  window.addEventListener('resize', () => { clearTimeout(bgRT); bgRT = setTimeout(() => { applyLook(); if (!$('bgSheet').hidden) paintBgSheet(); }, 400); });
   $('themeSeg').addEventListener('click', e => {
     const b = e.target.closest('button[data-theme]');
     if (!b) return;
@@ -2595,8 +3137,9 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (b) { bgTopic = b.dataset.topic; paintBgSheet(); }
   });
   $('bgPhotos').addEventListener('click', e => {
-    const del = e.target.closest('[data-del]'), t = e.target.closest('.bg-tile');
-    if (del) {
+    const del = e.target.closest('[data-del]'), fav = e.target.closest('[data-fav]'), t = e.target.closest('.bg-tile');
+    if (fav) { const p = S.bgPhotos[+fav.dataset.fav]; p.fav = !p.fav; if (!p.fav) delete p.fav; }
+    else if (del) {
       const p = S.bgPhotos.splice(+del.dataset.del, 1)[0];
       if (p && S.bg.url === p.url) S.bg = { type: 'none' };
     } else if (t && t.dataset.plain) S.bg = { type: 'none' };
@@ -2606,24 +3149,31 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   });
   async function getPhotos(n, btn) {
     if (!navigator.onLine) { toast('Connect to the internet for new photos'); return; }
-    const was = btn.textContent;
-    btn.disabled = true; btn.textContent = 'Getting photos…';
+    const lab = btn.querySelector('span') || btn, was = lab.textContent;
+    btn.disabled = true; lab.textContent = 'Getting photos…';
     try {
       const got = (await findPhotos(bgTopic, n + 4)).filter(p => !S.bgPhotos.some(x => x.url === p.url)).slice(0, n);
       if (!got.length) throw new Error('none');
       got.slice().reverse().forEach(keepPhoto);
-      if (n === 1) S.bg = { type: 'photo', url: got[0].url };
+      if (!shownPhoto()) S.bg = { type: 'photo', url: got[0].url }; // no photo yet: show the first one
       save(); applyLook(); paintBgSheet();
-      if (n > 1) toast(got.length + ' photos downloaded. They work offline now.');
+      if (n > 1) toast(got.length === 1 ? '1 photo downloaded. It works offline now.' : got.length + ' photos downloaded. They work offline now.');
     } catch (e) { toast('Could not reach the photo libraries, try again'); }
-    btn.disabled = false; btn.textContent = was;
+    btn.disabled = false; lab.textContent = was;
   }
-  $('bgRandom').addEventListener('click', e => getPhotos(1, e.currentTarget));
   $('bgPack').addEventListener('click', e => getPhotos(8, e.currentTarget));
   applyLook();
 
   // ---- Dhikr history lives in its own sheet, so the Dhikr screen is only the counter
   $('dzHistBtn').addEventListener('click', () => { $('dzSheet').hidden = false; });
+  // the dots: open and close the list; it only shows when there's something in it
+  function moreMenu(open) { $('moreMenu').hidden = !open; $('moreBtn').setAttribute('aria-expanded', open); }
+  function paintMore() { $('moreBtn').hidden = ![...$('moreMenu').children].some(b => !b.hidden); }
+  $('moreBtn').addEventListener('click', e => { e.stopPropagation(); moreMenu($('moreMenu').hidden); });
+  $('moreMenu').addEventListener('click', e => { if (e.target.closest('button')) moreMenu(false); });
+  document.addEventListener('click', e => { if (!$('moreMenu').hidden && !e.target.closest('#moreMenu, #moreBtn')) moreMenu(false); });
+  new MutationObserver(paintMore).observe($('moreMenu'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  paintMore();
   $('dzSheetDone').addEventListener('click', () => { $('dzSheet').hidden = true; });
 
   // ---- App Time (Android): how long and how often each app was used today
@@ -3024,8 +3574,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     location.reload(); // simplest way back to a clean page in the other language
   });
   if (S.lang === 'ar') {
-    const AR = {"Seneca · On the Shortness of Life":"سينيكا · في قِصَر الحياة","Marcus Aurelius · Meditations":"ماركوس أوريليوس · التأملات","Laozi · Tao Te Ching":"لاو تزو · كتاب الطريق والفضيلة","Anne Lamott":"آن لاموت","Jon Kabat-Zinn":"جون كابات زين","Friedrich Nietzsche":"فريدريش نيتشه","Hadith · Bukhari & Muslim":"حديث · البخاري ومسلم","Hadith · Tirmidhi":"حديث · الترمذي","Hadith · Muslim":"حديث · مسلم","Hadith · Bukhari":"حديث · البخاري","English":"English","Use the app":"استخدم التطبيق","Back to timer":"العودة للمؤقّت","Back to the timer":"العودة للمؤقّت","This name is already used by other devices. To add this one, open Focus on one of them: Progress › Leaderboard ›":"هذا الاسم مستخدم على أجهزة أخرى. لإضافة هذا الجهاز، افتح Focus على أحدها: التقدّم › لوحة المتصدّرين ›","Add a device":"أضف جهازًا",", then type the code it shows here.":"، ثم اكتب الرمز الذي يظهر هنا.","Code, like ABCD-EFGH":"الرمز، مثل ABCD-EFGH","Link":"ربط","Your devices with this name share one live timer":"أجهزتك بهذا الاسم تتشارك مؤقّتًا واحدًا مباشرًا","Type this code on your other device":"اكتب هذا الرمز على جهازك الآخر","Start, change or end a sit on any of your linked devices and the others follow. A new device can only use your name with a code from one of them. Everyone using Focus can see the board.":"ابدأ جلسة أو غيّرها أو أنهِها على أي جهاز مربوط وستتبعه الأجهزة الأخرى. لا يستطيع جهاز جديد استخدام اسمك إلا برمز من أحدها. كل مستخدمي Focus يرون اللوحة.","Ended on your other device":"انتهت على جهازك الآخر","That code isn’t right, or it has expired":"الرمز غير صحيح أو انتهت صلاحيته","Only this device so far":"هذا الجهاز فقط حتى الآن","Fajr time":"وقت الفجر","Dhuhr time":"وقت الظهر","Asr time":"وقت العصر","Maghrib time":"وقت المغرب","Isha time":"وقت العشاء","Language":"اللغة","Sit":"جلسة","Dhikr":"ذِكر","Progress":"التقدّم","App Time":"وقت التطبيقات","Focus":"Focus","Start":"ابدأ","Begin":"ابدأ","Cancel":"إلغاء","Done":"تم","Delete":"حذف","Remove":"إزالة","Watch":"راقب","Change":"تغيير","Restore":"استعادة","Set up":"إعداد","Turn on":"تشغيل","turn on":"شغّل","Off":"إيقاف","On":"تشغيل","Not now":"ليس الآن","Open settings":"فتح الإعدادات","Settings":"الإعدادات","Find":"ابحث","Timer":"المؤقّت","Session length":"مدة الجلسة","Timer settings":"إعدادات المؤقّت","Bell, interval and timer":"الجرس والفاصل والمؤقّت","Bell sound":"صوت الجرس","Interval bell":"جرس الفاصل","Timer direction":"اتجاه المؤقّت","Count down":"عدّ تنازلي","Count up from 0":"عدّ تصاعدي من 0","Every 5m":"كل 5 د","Bowl":"وعاء","Ring":"رنين","Hand bell":"جرس يدوي","Temple":"معبد","Tingsha":"تينغشا","Tick":"تكتكة","Silence the sound":"أسكت الصوت","Sound on":"الصوت يعمل","Sound off":"الصوت مغلق","Turn the sound back on":"أعد تشغيل الصوت","Silent: no bells or ticking":"صامت: بلا أجراس ولا تكتكة","5 minutes less":"5 دقائق أقل","5 minutes more":"5 دقائق أكثر","+ 5 min":"+ 5 د","− 5 min":"− 5 د","Scroll or drag the time to change it, 5 minutes per step. You get 10 seconds to settle, then a bell starts your sit.":"مرّر أو اسحب الوقت لتغييره، 5 دقائق في كل خطوة. لديك 10 ثوانٍ لتستقر، ثم يبدأ الجرس جلستك.","Hold to end":"اضغط مطوّلًا للإنهاء","Session complete":"اكتملت الجلسة","Start fresh":"ابدأ من جديد","Get settled · the bell starts your sit":"استقر · الجرس يبدأ جلستك","Ended early · logged":"انتهت مبكرًا · سُجّلت","Ended early · under a minute, not logged":"انتهت مبكرًا · أقل من دقيقة، لم تُسجّل","· tap Done when ready":"· اضغط تم عندما تكون جاهزًا","· counts up":"· عدّ تصاعدي","· scroll to change":"· مرّر للتغيير","extra counts every 5 min":"الإضافي يُحسب كل 5 د","counting up to":"العدّ حتى","min extra":"د إضافية","Mini window":"نافذة صغيرة","Mini window, stays on top":"نافذة صغيرة تبقى في الأعلى","Full screen":"ملء الشاشة","Full screen (or double-click the background)":"ملء الشاشة (أو انقر مرتين على الخلفية)","Exit full screen":"الخروج من ملء الشاشة","Exit full screen (Esc)":"الخروج من ملء الشاشة (Esc)","Back to full view":"العودة للعرض الكامل","This browser can't keep the screen on. Set Auto-Lock to Never while you sit.":"هذا المتصفح لا يُبقي الشاشة مضاءة. اضبط القفل التلقائي على أبدًا أثناء الجلسة.","This browser can’t make a mini window. Update Chrome or Edge.":"هذا المتصفح لا يدعم النافذة الصغيرة. حدّث Chrome أو Edge.","Label":"التصنيف","Labels":"التصنيفات","Add a label":"أضف تصنيفًا","Add label":"أضف تصنيفًا","Label color":"لون التصنيف","New label name":"اسم تصنيف جديد","New label, e.g. Study":"تصنيف جديد، مثل دراسة","Study":"دراسة","Work":"عمل","Reading":"قراءة","Show another wisdom":"حكمة أخرى","Tap for another":"اضغط لأخرى","Wherever you go, there you are.":"أينما ذهبت، فأنت هناك.","It is not that we have a short time to live, but that we waste a lot of it.":"ليس لأن وقتنا في الحياة قصير، بل لأننا نضيع الكثير منه.","A journey of a thousand miles begins with a single step.":"رحلة الألف ميل تبدأ بخطوة واحدة.","Almost everything will work again if you unplug it for a few minutes, including you.":"كل شيء تقريبًا يعود للعمل إذا فصلته بضع دقائق، وأنت كذلك.","He who has a why to live can bear almost any how.":"من يملك سببًا ليعيش يستطيع أن يتحمّل أي كيف تقريبًا.","The best time to plant a tree was twenty years ago. The second best time is now.":"أفضل وقت لزراعة شجرة كان قبل عشرين عامًا، وثاني أفضل وقت هو الآن.","Do every act of your life as though it were the very last act of your life.":"افعل كل عمل في حياتك كأنه آخر عمل فيها.","The impediment to action advances action. What stands in the way becomes the way.":"ما يعيق الفعل يدفعه. وما يقف في الطريق يصبح هو الطريق.","Arabic proverb":"مثل عربي","Proverb":"مثل","al-Hasan al-Basri":"الحسن البصري","Imam al-Shafi‘i":"الإمام الشافعي","Dhikr history":"سجل الذِّكر","History":"السجل","Count one":"عُدّ واحدة","Goal":"الهدف","Your goal":"هدفك","Type how many you want to count, then press Begin.":"اكتب العدد الذي تريده، ثم اضغط ابدأ.","Type a number from 1 to 100,000.":"اكتب رقمًا من 1 إلى 100,000.","· tap anywhere to count":"· اضغط في أي مكان للعدّ","· click anywhere to count":"· انقر في أي مكان للعدّ","Goal reached · keep going or Start fresh":"بلغت الهدف · استمر أو ابدأ من جديد","Tap again to save and start fresh":"اضغط مجددًا للحفظ والبدء من جديد","No sessions yet. Each time you press Start fresh, the session is saved here.":"لا جلسات بعد. كلما ضغطت ابدأ من جديد تُحفظ الجلسة هنا.","My progress":"تقدّمي","Leaderboard":"لوحة المتصدّرين","Progress view":"عرض التقدّم","Daily minutes":"الدقائق اليومية","Minutes each day, last 14 days":"الدقائق كل يوم، آخر 14 يومًا","Last 14 days":"آخر 14 يومًا","last 14 days":"آخر 14 يومًا","Total time":"الوقت الكلي","Total time, last 30 days":"الوقت الكلي، آخر 30 يومًا","Last 30 days":"آخر 30 يومًا","Daily goal":"الهدف اليومي","Goal met":"تحقّق الهدف","Under goal":"دون الهدف","Current streak":"السلسلة الحالية","Best streak":"أفضل سلسلة","Daily average":"المتوسط اليومي","Today":"اليوم","Finish a sit to see your minutes":"أنهِ جلسة لترى دقائقك","Your total grows here with every sit":"يكبر مجموعك هنا مع كل جلسة","No sits yet. Each one you finish shows up here.":"لا جلسات بعد. كل جلسة تنهيها تظهر هنا.","History cleared. Your total time still counts every sit.":"مُسح السجل. وقتك الكلي ما زال يحسب كل جلسة.","Tap again to delete":"اضغط مجددًا للحذف","no streak yet":"لا سلسلة بعد","Theme":"المظهر","Dark or light":"داكن أو فاتح","Dark":"داكن","Light":"فاتح","Background":"الخلفية","Plain":"سادة","Language":"اللغة","English or Arabic":"الإنجليزية أو العربية","Backup":"النسخ الاحتياطي","Save backup file":"احفظ ملف نسخة","Restore from file":"استعد من ملف","Replace my progress":"استبدل تقدّمي","Your progress lives on this device only.":"تقدّمك محفوظ على هذا الجهاز فقط.","Your progress lives on this laptop only. Save a backup file every week or so.":"تقدّمك محفوظ على هذا الحاسوب فقط. احفظ نسخة كل أسبوع تقريبًا.","Backed up automatically to Download › Focus backups (last 30 days kept).":"يُنسخ تلقائيًا إلى التنزيلات › Focus backups (تُحفظ آخر 30 يومًا).","Restore cancelled. Nothing changed.":"أُلغيت الاستعادة. لم يتغيّر شيء.","Found your backup":"وُجدت نسختك الاحتياطية","Backup saved to Download › Focus backups.":"حُفظت النسخة في التنزيلات › Focus backups.","That file isn’t a Focus backup. Choose a file named focus-backup-….json (older still-backup files work too).":"هذا الملف ليس نسخة من Focus. اختر ملفًا باسم focus-backup-….json.","App Time page":"صفحة وقت التطبيقات","See how long you spend in your apps":"اعرف كم تقضي في تطبيقاتك","Line at the top of the screen":"خط أعلى الشاشة","Needs Accessibility to draw over the status bar":"يحتاج إمكانية الوصول ليُرسم فوق شريط الحالة","On · shows your time left over other apps":"يعمل · يُظهر وقتك المتبقي فوق التطبيقات الأخرى","Needs \"Display over other apps\"":"يحتاج «الظهور فوق التطبيقات الأخرى»","Shows your time left over other apps":"يُظهر وقتك المتبقي فوق التطبيقات الأخرى","Shows your time left on the home screen and the apps you watch":"يُظهر وقتك المتبقي على الشاشة الرئيسية والتطبيقات التي تراقبها","Needs Accessibility to see which app is open":"يحتاج إمكانية الوصول ليعرف التطبيق المفتوح","Focus only acts on these apps. Banking and every app you don't add are left alone.":"لا يعمل Focus إلا على هذه التطبيقات. تطبيقات البنوك وكل ما لا تضيفه لا يقترب منها.","Photo topic":"موضوع الصورة","New photo":"صورة جديدة","Download 8":"نزّل 8","Getting photos…":"جارٍ جلب الصور…","Connect to the internet for new photos":"اتصل بالإنترنت لصور جديدة","Could not reach the photo libraries, try again":"تعذّر الوصول لمكتبات الصور، حاول مجددًا","Pick a topic, then get one photo or download a pack of 8. Downloaded photos stay on this device and work offline.":"اختر موضوعًا، ثم اجلب صورة أو نزّل حزمة من 8. الصور المنزّلة تبقى على الجهاز وتعمل دون إنترنت.","nature":"طبيعة","animals":"حيوانات","birds":"طيور","flowers":"زهور","sea":"بحر","night":"ليل","forest":"غابة","Who focuses more?":"من يركّز أكثر؟","Your name":"اسمك","For example Gasim":"مثلًا قاسم","Join the leaderboard":"انضم للوحة المتصدّرين","Everyone who uses Focus, ranked by focus time. Only your name and your daily focus minutes are shown, nothing else. Type the same name on all your devices and they add up as one.":"كل مستخدمي Focus مرتّبين حسب وقت التركيز. يظهر اسمك ودقائق تركيزك اليومية فقط، لا شيء غيرها. اكتب الاسم نفسه على كل أجهزتك لتُجمع كشخص واحد.","This week":"هذا الأسبوع","This month":"هذا الشهر","Range":"المدى","You":"أنت","you":"أنت","Same name on each of your devices":"الاسم نفسه على كل أجهزتك","Everyone using Focus can see this board. Same name = same person, so pick one nobody else uses.":"كل مستخدمي Focus يرون هذه اللوحة. الاسم نفسه = الشخص نفسه، فاختر اسمًا لا يستخدمه غيرك.","Leave the leaderboard":"غادر لوحة المتصدّرين","Tap again to leave":"اضغط مجددًا للمغادرة","no streak":"لا سلسلة","Loading the board…":"جارٍ تحميل اللوحة…","Can’t reach the board. Check your internet.":"تعذّر الوصول للوحة. تحقّق من الإنترنت.","Just you so far. Tell your friend to join with his name.":"أنت وحدك حتى الآن. اطلب من صديقك الانضمام باسمه.","Type your name first":"اكتب اسمك أولًا","The leaderboard isn’t connected yet":"لوحة المتصدّرين غير متصلة بعد","Needs one permission first":"يحتاج إذنًا واحدًا أولًا","Let Focus see your app time":"اسمح لـ Focus برؤية وقت تطبيقاتك","Tap":"اضغط",", tap":"، اضغط","in the list and tap it.":"في القائمة واضغط عليه.","Permit usage access":"السماح بالوصول للاستخدام",", then come back.":"، ثم عُد.","Your app time stays on this device. Focus only reads which apps were open and for how long.":"وقت تطبيقاتك يبقى على هذا الجهاز. يقرأ Focus فقط أي التطبيقات فُتحت وكم من الوقت.","Limits need Accessibility":"الحدود تحتاج إمكانية الوصول","Without it, Focus can't notice when you open an app whose time is up, so nothing gets blocked.":"بدونها لا يلاحظ Focus فتحك لتطبيق انتهى وقته، فلا يُحظر شيء.","Watching":"تحت المراقبة","Tap an app to give it a daily limit or open hours.":"اضغط على تطبيق لتضع له حدًا يوميًا أو ساعات فتح.","Add an app to watch":"أضف تطبيقًا للمراقبة","Everything else today":"كل ما سواها اليوم","Nothing else used today.":"لم يُستخدم شيء آخر اليوم.","Apps to watch":"تطبيقات للمراقبة","Search apps":"ابحث في التطبيقات","No app matches.":"لا تطبيق مطابق.","Watching ":"تحت المراقبة","Track only":"تتبّع فقط","No limits and nothing blocked, just the numbers":"بلا حدود ولا حظر، الأرقام فقط","When an app's time is up":"عندما ينتهي وقت تطبيق","Unlock 5 more minutes":"افتح 5 دقائق إضافية","What it takes to get a little more time":"ما يلزم للحصول على وقت إضافي قليل","Not allowed":"غير مسموح","Wait 30 s":"انتظر 30 ث","Type a sentence":"اكتب جملة","Emergency unlocks":"فتح الطوارئ","15 minutes, no questions, a few per week":"15 دقيقة دون أسئلة، مرات قليلة في الأسبوع","1 a week":"1 أسبوعيًا","Break before reopening":"استراحة قبل إعادة الفتح","After you leave a limited app, it stays closed for a while":"بعد مغادرتك تطبيقًا محدودًا يبقى مغلقًا لفترة","Delay before loosening":"تأخير قبل التخفيف","Turning limits down or off only takes effect after this":"تخفيف الحدود أو إيقافها لا يسري إلا بعد هذا","Shrink limits every week":"صغّر الحدود كل أسبوع","Each limit gets a little smaller every 7 days, never below 10 minutes":"يصغر كل حد قليلًا كل 7 أيام، ولا يقل عن 10 دقائق","Quiet times":"أوقات الهدوء","Closes every app you watch.":"يغلق كل تطبيق تراقبه.","Bedtime":"وقت النوم","Watched apps stay closed overnight":"تبقى التطبيقات المراقبة مغلقة ليلًا","Bedtime starts":"يبدأ وقت النوم","Bedtime ends":"ينتهي وقت النوم","to":"إلى","Websites":"المواقع","Closed in every browser, so the app (with its limits) is the only way in.":"مغلقة في كل متصفح، فيبقى التطبيق (بحدوده) الطريق الوحيد.","Block Facebook website":"احظر موقع فيسبوك","Block Instagram website":"احظر موقع إنستغرام","Block TikTok website":"احظر موقع تيك توك","Gray screen":"شاشة رمادية","One-time setup from your laptop":"إعداد لمرة واحدة من حاسوبك","On the phone:":"على الهاتف:","Settings → About phone":"الإعدادات ← حول الهاتف","7 times. Then in":"7 مرات. ثم في","OS version":"إصدار النظام","Additional settings → Developer options":"إعدادات إضافية ← خيارات المطوّر","USB debugging":"تصحيح USB","and":"و","USB debugging (Security settings)":"تصحيح USB (إعدادات الأمان)","Plug the phone into the laptop and allow it when the phone asks.":"صِل الهاتف بالحاسوب واسمح عندما يسأل الهاتف.","On the laptop, double-click":"على الحاسوب، انقر مرتين على","Gray screen setup":"إعداد الشاشة الرمادية","in the Focus folder on your Desktop.":"في مجلد Focus على سطح المكتب.","Android only lets a computer give this permission. You can turn USB debugging off again afterwards.":"أندرويد لا يمنح هذا الإذن إلا من حاسوب. يمكنك إيقاف تصحيح USB بعدها.","At bedtime":"وقت النوم","The apps you watch turn black and white":"تصبح التطبيقات التي تراقبها بالأبيض والأسود","Gray starts":"يبدأ الرمادي","Gray ends":"ينتهي الرمادي","After half a limit":"بعد نصف الحد","Gray while you're in an app that has used half its time today":"رمادي أثناء استخدامك تطبيقًا استهلك نصف وقته اليوم","Gray screen at bedtime":"شاشة رمادية وقت النوم","Gray screen after half a limit":"شاشة رمادية بعد نصف الحد","Reports":"التقارير","Nightly summary":"الملخص الليلي","One quiet notification: today's time, limits kept, time saved":"إشعار هادئ واحد: وقت اليوم، والحدود الملتزم بها، والوقت الموفّر","At":"الساعة","Summary time":"وقت الملخص","Prayer":"الصلاة","Prayer reminder":"تذكير الصلاة","At each adhan, the apps you watch stop until you tap “I understand”":"عند كل أذان تتوقف التطبيقات التي تراقبها حتى تضغط «فهمت»","Not matching your mosque? Change a time and Focus keeps that difference every day.":"لا يطابق مسجدك؟ غيّر الوقت وسيحفظ Focus الفرق كل يوم.","Use my location":"استخدم موقعي","Update my location":"حدّث موقعي","Calculated":"محسوب","That is over 2 hours from the calculated time":"هذا يبعد أكثر من ساعتين عن الوقت المحسوب","Daily limit":"الحد اليومي","When the time is up, the app shows a block screen until tomorrow.":"عند انتهاء الوقت يُظهر التطبيق شاشة حظر حتى الغد.","No limit":"بلا حد","Open only at":"يُفتح فقط في","Outside these hours the app stays closed. No hours set means any time.":"خارج هذه الساعات يبقى التطبيق مغلقًا. بلا ساعات يعني أي وقت.","Add hours":"أضف ساعات","Opens":"يفتح","Closes":"يغلق","Remove these hours":"احذف هذه الساعات","saved in the last 7 days, against your usual use":"وفّرتها في آخر 7 أيام مقارنة باستخدامك المعتاد","Time saved shows once Focus knows your usual use":"يظهر الوقت الموفّر بعدما يعرف Focus استخدامك المعتاد","in a row inside all your limits":"متتالية ضمن كل حدودك","Set a limit to start a streak":"ضع حدًا لتبدأ سلسلة","On all apps · pick the ones to watch":"على كل التطبيقات · اختر ما تراقبه","time's up":"انتهى الوقت"};
-    const PAT = [[/^Today (\S.*?) · (\d+) days? streak$/,"اليوم $1 · سلسلة $2 يوم"],[/^Today (\d+) counted · (\d+) sessions?$/,"اليوم $1 عدّة · $2 جلسة"],[/^Today ([\dhm ]+)$/,"اليوم $1"],[/^([\dhm ]+) focused$/,"$1 تركيز"],[/^([\dhm ]+) watched$/,"$1 مراقَب"],[/^([\dhm ]+) today$/,"$1 اليوم"],[/^Today · (\d+) opens? · ([\dhm ]+) on all apps$/,"اليوم · $1 فتح · $2 على كل التطبيقات"],[/^([\dhm ]+) of ([\dhm ]+) · time's up · (\d+) opens?(.*)$/,"$1 من $2 · انتهى الوقت · $3 فتح$4"],[/^([\dhm ]+) of ([\dhm ]+) · (\d+) opens?(.*)$/,"$1 من $2 · $3 فتح$4"],[/^([\dhm ]+) · (\d+) opens?(.*)$/,"$1 · $2 فتح$3"],[/^(\d+) days? in a row$/,"$1 يوم متتالٍ"],[/^(\d+) days?$/,"$1 يوم"],[/^(\d+) min$/,"$1 د"],[/^(\d+) min counted$/,"$1 د محسوبة"],[/^Your looser settings take effect at (.+)\.$/,"تسري إعداداتك الأخف الساعة $1."],[/^Updated (.+)$/,"آخر تحديث $1"],[/^Offline · last updated (.+)$/,"دون اتصال · آخر تحديث $1"],[/^Last 7 days: (.+?), (.+?) less than the week before(.*)\.$/,"آخر 7 أيام: $1، أقل بـ $2 من الأسبوع الذي قبله$3."],[/^Last 7 days: (.+?), (.+?) more than the week before(.*)\.$/,"آخر 7 أيام: $1، أكثر بـ $2 من الأسبوع الذي قبله$3."],[/^Last 7 days: (.+?), the same as the week before\.$/,"آخر 7 أيام: $1، مثل الأسبوع الذي قبله."],[/^Last 7 days: (.+?) on watched apps\.$/,"آخر 7 أيام: $1 على التطبيقات المراقبة."],[/^After weekly shrinking, it is (.+) a day now\.$/,"بعد التصغير الأسبوعي أصبح $1 يوميًا."],[/^Yours · ([+−]\d+) min$/,"وقتك · $1 د"],[/^Your location, near (.+)$/,"موقعك، قرب $1"],[/^(.+) \(from your time zone; allow location for exact times\)$/,"$1 (حسب منطقتك الزمنية؛ اسمح بالموقع لأوقات أدق)"],[/^(?:Fajr|Dhuhr|Asr|Maghrib|Isha) · (.+)$/,"$1"],[/^(\d+) photos downloaded\. They work offline now\.$/,"نُزّلت $1 صور. تعمل الآن دون إنترنت."],[/^Session complete · (.+)$/,"اكتملت الجلسة · $1"],[/^Goal (.+) reached · total (.+)$/,"بلغت الهدف $1 · المجموع $2"],[/^Backup saved as (.+)$/,"حُفظت النسخة باسم $1"],[/^of (.+)$/,"من $1"],[/^(\d+) devices linked · one live timer$/,"$1 أجهزة مربوطة · مؤقّت واحد مباشر"],[/^Works once, for (\d+:\d\d) more$/,"يعمل مرة واحدة، لمدة $1 أخرى"]];
+    const AR = {"Seneca · On the Shortness of Life":"سينيكا · في قِصَر الحياة","Marcus Aurelius · Meditations":"ماركوس أوريليوس · التأملات","Laozi · Tao Te Ching":"لاو تزو · كتاب الطريق والفضيلة","Anne Lamott":"آن لاموت","Jon Kabat-Zinn":"جون كابات زين","Friedrich Nietzsche":"فريدريش نيتشه","Hadith · Bukhari & Muslim":"حديث · البخاري ومسلم","Hadith · Tirmidhi":"حديث · الترمذي","Hadith · Muslim":"حديث · مسلم","Hadith · Bukhari":"حديث · البخاري","English":"English","Deep focus":"تركيز عميق","More":"المزيد","Mini window":"نافذة صغيرة","Rounds done":"الجولات المكتملة","Goal reached":"بلغت الهدف","Counting is closed for today":"العدّ مغلق لهذا اليوم","Read the hizb · 3 parts":"اقرأ الحزب · 3 أجزاء","Back":"رجوع","Reading…":"تقرأ…","Read it first":"اقرأه أولًا","Hold for next":"اضغط مطوّلًا للتالي","Hold to finish":"اضغط مطوّلًا للإنهاء","Back at 7 pm":"يعود الساعة 7 مساءً","Finish the hizb first":"أكمل الحزب أولًا","Reminder at 7 pm":"تذكير الساعة 7 مساءً","Today’s goal done":"هدف اليوم مكتمل","Random":"عشوائي","Tap the heart on words you love first":"اضغط القلب على الكلمات التي تحبها أولًا","Show text":"إظهار النص","Tap sound":"صوت النقر","Dhikr type":"نوع الذِّكر","This week":"هذا الأسبوع","No sits yet this week":"لا جلسات بعد هذا الأسبوع","Pick a dhikr from the circle at the top, or type how many you want to count.":"اختر ذِكرًا من الدائرة في الأعلى، أو اكتب العدد الذي تريده.","Save photo in HD":"احفظ الصورة بدقة عالية","Saving…":"جارٍ الحفظ…","Saving the photo…":"جارٍ حفظ الصورة…","Saved to your Downloads folder":"حُفظت في مجلد التنزيلات","Couldn’t save the photo. Check your internet.":"تعذّر حفظ الصورة. تحقّق من الإنترنت.","Update the Focus app to save photos":"حدّث تطبيق Focus لحفظ الصور","Pick a topic, then get one photo or download a pack of 8. Each device only shows photos that fit its screen, and downloaded photos work offline.":"اختر موضوعًا، ثم اجلب صورة أو نزّل حزمة من 8. كل جهاز يعرض فقط الصور المناسبة لشاشته، والصور المنزّلة تعمل دون إنترنت.","Paused":"متوقّف مؤقتًا","Pause":"إيقاف مؤقت","Resume":"متابعة","Go on":"تابع","Tap to pause · hold to end":"اضغط للإيقاف المؤقت · اضغط مطوّلًا للإنهاء","Paused · hold to end":"متوقّف مؤقتًا · اضغط مطوّلًا للإنهاء","Tap the check when you’re ready":"اضغط علامة الصح عندما تكون جاهزًا","Laptop":"الحاسوب","Android":"أندرويد","Browser":"متصفح","Device":"جهاز","This device":"هذا الجهاز","Open now":"مفتوح الآن","Sure?":"متأكد؟","Leave deep focus":"الخروج من التركيز العميق","Hide photo":"إخفاء الصورة","Show photo":"إظهار الصورة","Back to the timer":"العودة للمؤقّت","This name is already used by other devices. To add this one, open Focus on one of them: Progress › Leaderboard ›":"هذا الاسم مستخدم على أجهزة أخرى. لإضافة هذا الجهاز، افتح Focus على أحدها: التقدّم › لوحة المتصدّرين ›","Add a device":"أضف جهازًا",", then type the code it shows here.":"، ثم اكتب الرمز الذي يظهر هنا.","Code, like ABCD-EFGH":"الرمز، مثل ABCD-EFGH","Link":"ربط","Your devices with this name share one live timer":"أجهزتك بهذا الاسم تتشارك مؤقّتًا واحدًا مباشرًا","Type this code on your other device":"اكتب هذا الرمز على جهازك الآخر","Start, change or end a sit on any of your linked devices and the others follow. A new device can only use your name with a code from one of them. Everyone using Focus can see the board.":"ابدأ جلسة أو غيّرها أو أنهِها على أي جهاز مربوط وستتبعه الأجهزة الأخرى. لا يستطيع جهاز جديد استخدام اسمك إلا برمز من أحدها. كل مستخدمي Focus يرون اللوحة.","Ended on your other device":"انتهت على جهازك الآخر","That code isn’t right, or it has expired":"الرمز غير صحيح أو انتهت صلاحيته","Only this device so far":"هذا الجهاز فقط حتى الآن","Fajr time":"وقت الفجر","Dhuhr time":"وقت الظهر","Asr time":"وقت العصر","Maghrib time":"وقت المغرب","Isha time":"وقت العشاء","Language":"اللغة","Sit":"جلسة","Dhikr":"ذِكر","Progress":"التقدّم","App Time":"وقت التطبيقات","Focus":"Focus","Start":"ابدأ","Begin":"ابدأ","Cancel":"إلغاء","Done":"تم","Delete":"حذف","Remove":"إزالة","Watch":"راقب","Change":"تغيير","Restore":"استعادة","Set up":"إعداد","Turn on":"تشغيل","turn on":"شغّل","Off":"إيقاف","On":"تشغيل","Not now":"ليس الآن","Open settings":"فتح الإعدادات","Settings":"الإعدادات","Find":"ابحث","Timer":"المؤقّت","Session length":"مدة الجلسة","Timer settings":"إعدادات المؤقّت","Bell, interval and timer":"الجرس والفاصل والمؤقّت","Bell sound":"صوت الجرس","Interval bell":"جرس الفاصل","Timer direction":"اتجاه المؤقّت","Count down":"عدّ تنازلي","Count up from 0":"عدّ تصاعدي من 0","Every 5m":"كل 5 د","Bowl":"وعاء","Ring":"رنين","Hand bell":"جرس يدوي","Temple":"معبد","Tingsha":"تينغشا","Tick":"تكتكة","Silence the sound":"أسكت الصوت","Sound on":"الصوت يعمل","Sound off":"الصوت مغلق","Turn the sound back on":"أعد تشغيل الصوت","Silent: no bells or ticking":"صامت: بلا أجراس ولا تكتكة","5 minutes less":"5 دقائق أقل","5 minutes more":"5 دقائق أكثر","+ 5 min":"+ 5 د","− 5 min":"− 5 د","Scroll or drag the time to change it, 5 minutes per step. You get 10 seconds to settle, then a bell starts your sit.":"مرّر أو اسحب الوقت لتغييره، 5 دقائق في كل خطوة. لديك 10 ثوانٍ لتستقر، ثم يبدأ الجرس جلستك.","Hold to end":"اضغط مطوّلًا للإنهاء","Session complete":"اكتملت الجلسة","Start fresh":"ابدأ من جديد","Get settled · the bell starts your sit":"استقر · الجرس يبدأ جلستك","Ended early · logged":"انتهت مبكرًا · سُجّلت","Ended early · under a minute, not logged":"انتهت مبكرًا · أقل من دقيقة، لم تُسجّل","· tap Done when ready":"· اضغط تم عندما تكون جاهزًا","· counts up":"· عدّ تصاعدي","· scroll to change":"· مرّر للتغيير","extra counts every 5 min":"الإضافي يُحسب كل 5 د","counting up to":"العدّ حتى","min extra":"د إضافية","Mini window":"نافذة صغيرة","Mini window, stays on top":"نافذة صغيرة تبقى في الأعلى","Full screen":"ملء الشاشة","Full screen (or double-click the background)":"ملء الشاشة (أو انقر مرتين على الخلفية)","Exit full screen":"الخروج من ملء الشاشة","Exit full screen (Esc)":"الخروج من ملء الشاشة (Esc)","Back to full view":"العودة للعرض الكامل","This browser can't keep the screen on. Set Auto-Lock to Never while you sit.":"هذا المتصفح لا يُبقي الشاشة مضاءة. اضبط القفل التلقائي على أبدًا أثناء الجلسة.","This browser can’t make a mini window. Update Chrome or Edge.":"هذا المتصفح لا يدعم النافذة الصغيرة. حدّث Chrome أو Edge.","Label":"التصنيف","Labels":"التصنيفات","Add a label":"أضف تصنيفًا","Add label":"أضف تصنيفًا","Label color":"لون التصنيف","New label name":"اسم تصنيف جديد","New label, e.g. Study":"تصنيف جديد، مثل دراسة","Study":"دراسة","Work":"عمل","Reading":"قراءة","Show another wisdom":"حكمة أخرى","Tap for another":"اضغط لأخرى","Wherever you go, there you are.":"أينما ذهبت، فأنت هناك.","It is not that we have a short time to live, but that we waste a lot of it.":"ليس لأن وقتنا في الحياة قصير، بل لأننا نضيع الكثير منه.","A journey of a thousand miles begins with a single step.":"رحلة الألف ميل تبدأ بخطوة واحدة.","Almost everything will work again if you unplug it for a few minutes, including you.":"كل شيء تقريبًا يعود للعمل إذا فصلته بضع دقائق، وأنت كذلك.","He who has a why to live can bear almost any how.":"من يملك سببًا ليعيش يستطيع أن يتحمّل أي كيف تقريبًا.","The best time to plant a tree was twenty years ago. The second best time is now.":"أفضل وقت لزراعة شجرة كان قبل عشرين عامًا، وثاني أفضل وقت هو الآن.","Do every act of your life as though it were the very last act of your life.":"افعل كل عمل في حياتك كأنه آخر عمل فيها.","The impediment to action advances action. What stands in the way becomes the way.":"ما يعيق الفعل يدفعه. وما يقف في الطريق يصبح هو الطريق.","Arabic proverb":"مثل عربي","Proverb":"مثل","al-Hasan al-Basri":"الحسن البصري","Imam al-Shafi‘i":"الإمام الشافعي","Dhikr history":"سجل الذِّكر","History":"السجل","Count one":"عُدّ واحدة","Goal":"الهدف","Your goal":"هدفك","Type how many you want to count, then press Begin.":"اكتب العدد الذي تريده، ثم اضغط ابدأ.","Type a number from 1 to 100,000.":"اكتب رقمًا من 1 إلى 100,000.","· tap anywhere to count":"· اضغط في أي مكان للعدّ","· click anywhere to count":"· انقر في أي مكان للعدّ","Goal reached · keep going or Start fresh":"بلغت الهدف · استمر أو ابدأ من جديد","Tap again to save and start fresh":"اضغط مجددًا للحفظ والبدء من جديد","No sessions yet. Each time you press Start fresh, the session is saved here.":"لا جلسات بعد. كلما ضغطت ابدأ من جديد تُحفظ الجلسة هنا.","My progress":"تقدّمي","Leaderboard":"لوحة المتصدّرين","Progress view":"عرض التقدّم","Daily minutes":"الدقائق اليومية","Minutes each day, last 14 days":"الدقائق كل يوم، آخر 14 يومًا","Last 14 days":"آخر 14 يومًا","last 14 days":"آخر 14 يومًا","Total time":"الوقت الكلي","Total time, last 30 days":"الوقت الكلي، آخر 30 يومًا","Last 30 days":"آخر 30 يومًا","Daily goal":"الهدف اليومي","Goal met":"تحقّق الهدف","Under goal":"دون الهدف","Current streak":"السلسلة الحالية","Best streak":"أفضل سلسلة","Daily average":"المتوسط اليومي","Today":"اليوم","Finish a sit to see your minutes":"أنهِ جلسة لترى دقائقك","Your total grows here with every sit":"يكبر مجموعك هنا مع كل جلسة","No sits yet. Each one you finish shows up here.":"لا جلسات بعد. كل جلسة تنهيها تظهر هنا.","History cleared. Your total time still counts every sit.":"مُسح السجل. وقتك الكلي ما زال يحسب كل جلسة.","Tap again to delete":"اضغط مجددًا للحذف","no streak yet":"لا سلسلة بعد","Theme":"المظهر","Dark or light":"داكن أو فاتح","Dark":"داكن","Light":"فاتح","Background":"الخلفية","Plain":"سادة","Language":"اللغة","English or Arabic":"الإنجليزية أو العربية","Backup":"النسخ الاحتياطي","Save backup file":"احفظ ملف نسخة","Restore from file":"استعد من ملف","Replace my progress":"استبدل تقدّمي","Your progress lives on this device only.":"تقدّمك محفوظ على هذا الجهاز فقط.","Your progress lives on this laptop only. Save a backup file every week or so.":"تقدّمك محفوظ على هذا الحاسوب فقط. احفظ نسخة كل أسبوع تقريبًا.","Backed up automatically to Download › Focus backups (last 30 days kept).":"يُنسخ تلقائيًا إلى التنزيلات › Focus backups (تُحفظ آخر 30 يومًا).","Restore cancelled. Nothing changed.":"أُلغيت الاستعادة. لم يتغيّر شيء.","Found your backup":"وُجدت نسختك الاحتياطية","Backup saved to Download › Focus backups.":"حُفظت النسخة في التنزيلات › Focus backups.","That file isn’t a Focus backup. Choose a file named focus-backup-….json (older still-backup files work too).":"هذا الملف ليس نسخة من Focus. اختر ملفًا باسم focus-backup-….json.","App Time page":"صفحة وقت التطبيقات","See how long you spend in your apps":"اعرف كم تقضي في تطبيقاتك","Line at the top of the screen":"خط أعلى الشاشة","Needs Accessibility to draw over the status bar":"يحتاج إمكانية الوصول ليُرسم فوق شريط الحالة","On · shows your time left over other apps":"يعمل · يُظهر وقتك المتبقي فوق التطبيقات الأخرى","Needs \"Display over other apps\"":"يحتاج «الظهور فوق التطبيقات الأخرى»","Shows your time left over other apps":"يُظهر وقتك المتبقي فوق التطبيقات الأخرى","Shows your time left on the home screen and the apps you watch":"يُظهر وقتك المتبقي على الشاشة الرئيسية والتطبيقات التي تراقبها","Needs Accessibility to see which app is open":"يحتاج إمكانية الوصول ليعرف التطبيق المفتوح","Focus only acts on these apps. Banking and every app you don't add are left alone.":"لا يعمل Focus إلا على هذه التطبيقات. تطبيقات البنوك وكل ما لا تضيفه لا يقترب منها.","Photo topic":"موضوع الصورة","New photo":"صورة جديدة","Download 8":"نزّل 8","Download pack":"نزّل حزمة","Nature":"طبيعة","Animals":"حيوانات","Birds":"طيور","Flowers":"زهور","Sea":"بحر","Night sky":"سماء الليل","Forest":"غابة","Saved":"المحفوظة","Favorites":"المفضّلة","Add to favorites":"أضف للمفضّلة","Remove from favorites":"أزل من المفضّلة","Tap the heart on a photo you love and it waits for you here.":"اضغط القلب على صورة تحبها وستجدها هنا.","Only featured pictures, the best rated on Wikimedia Commons. Pick a topic and download a pack of up to 8. Downloaded photos work offline.":"صور مميّزة فقط، الأعلى تقييمًا في ويكيميديا كومنز. اختر موضوعًا ونزّل حزمة حتى 8. الصور المنزّلة تعمل دون إنترنت.","1 photo downloaded. It works offline now.":"نُزّلت صورة واحدة. تعمل الآن دون إنترنت.","Getting photos…":"جارٍ جلب الصور…","Connect to the internet for new photos":"اتصل بالإنترنت لصور جديدة","Could not reach the photo libraries, try again":"تعذّر الوصول لمكتبات الصور، حاول مجددًا","Pick a topic, then get one photo or download a pack of 8. Downloaded photos stay on this device and work offline.":"اختر موضوعًا، ثم اجلب صورة أو نزّل حزمة من 8. الصور المنزّلة تبقى على الجهاز وتعمل دون إنترنت.","nature":"طبيعة","animals":"حيوانات","birds":"طيور","flowers":"زهور","sea":"بحر","night":"ليل","forest":"غابة","islamic":"إسلامية","Islamic":"إسلامية","Who focuses more?":"من يركّز أكثر؟","Your name":"اسمك","For example Gasim":"مثلًا قاسم","Join the leaderboard":"انضم للوحة المتصدّرين","Everyone who uses Focus, ranked by focus time. Only your name and your daily focus minutes are shown, nothing else. Type the same name on all your devices and they add up as one.":"كل مستخدمي Focus مرتّبين حسب وقت التركيز. يظهر اسمك ودقائق تركيزك اليومية فقط، لا شيء غيرها. اكتب الاسم نفسه على كل أجهزتك لتُجمع كشخص واحد.","This week":"هذا الأسبوع","This month":"هذا الشهر","Range":"المدى","You":"أنت","you":"أنت","Same name on each of your devices":"الاسم نفسه على كل أجهزتك","Everyone using Focus can see this board. Same name = same person, so pick one nobody else uses.":"كل مستخدمي Focus يرون هذه اللوحة. الاسم نفسه = الشخص نفسه، فاختر اسمًا لا يستخدمه غيرك.","Leave the leaderboard":"غادر لوحة المتصدّرين","Tap again to leave":"اضغط مجددًا للمغادرة","no streak":"لا سلسلة","Loading the board…":"جارٍ تحميل اللوحة…","Can’t reach the board. Check your internet.":"تعذّر الوصول للوحة. تحقّق من الإنترنت.","Just you so far. Tell your friend to join with his name.":"أنت وحدك حتى الآن. اطلب من صديقك الانضمام باسمه.","Type your name first":"اكتب اسمك أولًا","The leaderboard isn’t connected yet":"لوحة المتصدّرين غير متصلة بعد","Needs one permission first":"يحتاج إذنًا واحدًا أولًا","Let Focus see your app time":"اسمح لـ Focus برؤية وقت تطبيقاتك","Tap":"اضغط",", tap":"، اضغط","in the list and tap it.":"في القائمة واضغط عليه.","Permit usage access":"السماح بالوصول للاستخدام",", then come back.":"، ثم عُد.","Your app time stays on this device. Focus only reads which apps were open and for how long.":"وقت تطبيقاتك يبقى على هذا الجهاز. يقرأ Focus فقط أي التطبيقات فُتحت وكم من الوقت.","Limits need Accessibility":"الحدود تحتاج إمكانية الوصول","Without it, Focus can't notice when you open an app whose time is up, so nothing gets blocked.":"بدونها لا يلاحظ Focus فتحك لتطبيق انتهى وقته، فلا يُحظر شيء.","Watching":"تحت المراقبة","Tap an app to give it a daily limit or open hours.":"اضغط على تطبيق لتضع له حدًا يوميًا أو ساعات فتح.","Add an app to watch":"أضف تطبيقًا للمراقبة","Everything else today":"كل ما سواها اليوم","Nothing else used today.":"لم يُستخدم شيء آخر اليوم.","Apps to watch":"تطبيقات للمراقبة","Search apps":"ابحث في التطبيقات","No app matches.":"لا تطبيق مطابق.","Watching ":"تحت المراقبة","Track only":"تتبّع فقط","No limits and nothing blocked, just the numbers":"بلا حدود ولا حظر، الأرقام فقط","When an app's time is up":"عندما ينتهي وقت تطبيق","Unlock 5 more minutes":"افتح 5 دقائق إضافية","What it takes to get a little more time":"ما يلزم للحصول على وقت إضافي قليل","Not allowed":"غير مسموح","Wait 30 s":"انتظر 30 ث","Type a sentence":"اكتب جملة","Emergency unlocks":"فتح الطوارئ","15 minutes, no questions, a few per week":"15 دقيقة دون أسئلة، مرات قليلة في الأسبوع","1 a week":"1 أسبوعيًا","Break before reopening":"استراحة قبل إعادة الفتح","After you leave a limited app, it stays closed for a while":"بعد مغادرتك تطبيقًا محدودًا يبقى مغلقًا لفترة","Delay before loosening":"تأخير قبل التخفيف","Turning limits down or off only takes effect after this":"تخفيف الحدود أو إيقافها لا يسري إلا بعد هذا","Shrink limits every week":"صغّر الحدود كل أسبوع","Each limit gets a little smaller every 7 days, never below 10 minutes":"يصغر كل حد قليلًا كل 7 أيام، ولا يقل عن 10 دقائق","Quiet times":"أوقات الهدوء","Closes every app you watch.":"يغلق كل تطبيق تراقبه.","Bedtime":"وقت النوم","Watched apps stay closed overnight":"تبقى التطبيقات المراقبة مغلقة ليلًا","Bedtime starts":"يبدأ وقت النوم","Bedtime ends":"ينتهي وقت النوم","to":"إلى","Websites":"المواقع","Closed in every browser, so the app (with its limits) is the only way in.":"مغلقة في كل متصفح، فيبقى التطبيق (بحدوده) الطريق الوحيد.","Block Facebook website":"احظر موقع فيسبوك","Block Instagram website":"احظر موقع إنستغرام","Block TikTok website":"احظر موقع تيك توك","Gray screen":"شاشة رمادية","One-time setup from your laptop":"إعداد لمرة واحدة من حاسوبك","On the phone:":"على الهاتف:","Settings → About phone":"الإعدادات ← حول الهاتف","7 times. Then in":"7 مرات. ثم في","OS version":"إصدار النظام","Additional settings → Developer options":"إعدادات إضافية ← خيارات المطوّر","USB debugging":"تصحيح USB","and":"و","USB debugging (Security settings)":"تصحيح USB (إعدادات الأمان)","Plug the phone into the laptop and allow it when the phone asks.":"صِل الهاتف بالحاسوب واسمح عندما يسأل الهاتف.","On the laptop, double-click":"على الحاسوب، انقر مرتين على","Gray screen setup":"إعداد الشاشة الرمادية","in the Focus folder on your Desktop.":"في مجلد Focus على سطح المكتب.","Android only lets a computer give this permission. You can turn USB debugging off again afterwards.":"أندرويد لا يمنح هذا الإذن إلا من حاسوب. يمكنك إيقاف تصحيح USB بعدها.","At bedtime":"وقت النوم","The apps you watch turn black and white":"تصبح التطبيقات التي تراقبها بالأبيض والأسود","Gray starts":"يبدأ الرمادي","Gray ends":"ينتهي الرمادي","After half a limit":"بعد نصف الحد","Gray while you're in an app that has used half its time today":"رمادي أثناء استخدامك تطبيقًا استهلك نصف وقته اليوم","Gray screen at bedtime":"شاشة رمادية وقت النوم","Gray screen after half a limit":"شاشة رمادية بعد نصف الحد","Reports":"التقارير","Nightly summary":"الملخص الليلي","One quiet notification: today's time, limits kept, time saved":"إشعار هادئ واحد: وقت اليوم، والحدود الملتزم بها، والوقت الموفّر","At":"الساعة","Summary time":"وقت الملخص","Prayer":"الصلاة","Prayer reminder":"تذكير الصلاة","At each adhan, the apps you watch stop until you tap “I understand”":"عند كل أذان تتوقف التطبيقات التي تراقبها حتى تضغط «فهمت»","Not matching your mosque? Change a time and Focus keeps that difference every day.":"لا يطابق مسجدك؟ غيّر الوقت وسيحفظ Focus الفرق كل يوم.","Use my location":"استخدم موقعي","Update my location":"حدّث موقعي","Calculated":"محسوب","That is over 2 hours from the calculated time":"هذا يبعد أكثر من ساعتين عن الوقت المحسوب","Daily limit":"الحد اليومي","When the time is up, the app shows a block screen until tomorrow.":"عند انتهاء الوقت يُظهر التطبيق شاشة حظر حتى الغد.","No limit":"بلا حد","Open only at":"يُفتح فقط في","Outside these hours the app stays closed. No hours set means any time.":"خارج هذه الساعات يبقى التطبيق مغلقًا. بلا ساعات يعني أي وقت.","Add hours":"أضف ساعات","Opens":"يفتح","Closes":"يغلق","Remove these hours":"احذف هذه الساعات","saved in the last 7 days, against your usual use":"وفّرتها في آخر 7 أيام مقارنة باستخدامك المعتاد","Time saved shows once Focus knows your usual use":"يظهر الوقت الموفّر بعدما يعرف Focus استخدامك المعتاد","in a row inside all your limits":"متتالية ضمن كل حدودك","Set a limit to start a streak":"ضع حدًا لتبدأ سلسلة","On all apps · pick the ones to watch":"على كل التطبيقات · اختر ما تراقبه","time's up":"انتهى الوقت"};
+    const PAT = [[/^Part (\d+) of (\d+)$/,"الجزء $1 من $2"],[/^(\d+) counted · (\d+) parts read$/,"$1 عدّة · $2 أجزاء قُرئت"],[/^Today (\S.*?) · (\d+) days? streak$/,"اليوم $1 · سلسلة $2 يوم"],[/^Today (\d+) counted · (\d+) sessions?$/,"اليوم $1 عدّة · $2 جلسة"],[/^Today ([\dhm ]+)$/,"اليوم $1"],[/^([\dhm ]+) focused$/,"$1 تركيز"],[/^([\dhm ]+) watched$/,"$1 مراقَب"],[/^([\dhm ]+) today$/,"$1 اليوم"],[/^Today · (\d+) opens? · ([\dhm ]+) on all apps$/,"اليوم · $1 فتح · $2 على كل التطبيقات"],[/^([\dhm ]+) of ([\dhm ]+) · time's up · (\d+) opens?(.*)$/,"$1 من $2 · انتهى الوقت · $3 فتح$4"],[/^([\dhm ]+) of ([\dhm ]+) · (\d+) opens?(.*)$/,"$1 من $2 · $3 فتح$4"],[/^([\dhm ]+) · (\d+) opens?(.*)$/,"$1 · $2 فتح$3"],[/^(\d+) days? in a row$/,"$1 يوم متتالٍ"],[/^(\d+) days?$/,"$1 يوم"],[/^(\d+) min$/,"$1 د"],[/^(\d+) min counted$/,"$1 د محسوبة"],[/^Your looser settings take effect at (.+)\.$/,"تسري إعداداتك الأخف الساعة $1."],[/^Updated (.+)$/,"آخر تحديث $1"],[/^Offline · last updated (.+)$/,"دون اتصال · آخر تحديث $1"],[/^Last 7 days: (.+?), (.+?) less than the week before(.*)\.$/,"آخر 7 أيام: $1، أقل بـ $2 من الأسبوع الذي قبله$3."],[/^Last 7 days: (.+?), (.+?) more than the week before(.*)\.$/,"آخر 7 أيام: $1، أكثر بـ $2 من الأسبوع الذي قبله$3."],[/^Last 7 days: (.+?), the same as the week before\.$/,"آخر 7 أيام: $1، مثل الأسبوع الذي قبله."],[/^Last 7 days: (.+?) on watched apps\.$/,"آخر 7 أيام: $1 على التطبيقات المراقبة."],[/^After weekly shrinking, it is (.+) a day now\.$/,"بعد التصغير الأسبوعي أصبح $1 يوميًا."],[/^Yours · ([+−]\d+) min$/,"وقتك · $1 د"],[/^Your location, near (.+)$/,"موقعك، قرب $1"],[/^(.+) \(from your time zone; allow location for exact times\)$/,"$1 (حسب منطقتك الزمنية؛ اسمح بالموقع لأوقات أدق)"],[/^(?:Fajr|Dhuhr|Asr|Maghrib|Isha) · (.+)$/,"$1"],[/^(\d+) photos downloaded\. They work offline now\.$/,"نُزّلت $1 صور. تعمل الآن دون إنترنت."],[/^Session complete · (.+)$/,"اكتملت الجلسة · $1"],[/^Goal (.+) reached · total (.+)$/,"بلغت الهدف $1 · المجموع $2"],[/^Backup saved as (.+)$/,"حُفظت النسخة باسم $1"],[/^of (.+)$/,"من $1"],[/^(\d+) devices linked · one live timer$/,"$1 أجهزة مربوطة · مؤقّت واحد مباشر"],[/^Works once, for (\d+:\d\d) more$/,"يعمل مرة واحدة، لمدة $1 أخرى"],[/^Seen (\d+) min ago$/,"قبل $1 د"],[/^Ends at (\d+:\d\d) am$/,"ينتهي $1 ص"],[/^Best day (.+)$/,"أفضل يوم $1"],[/^(\d+) × (\d+) · (\d+) counted$/,"$1 × $2 · $3 عدّة"],[/^Ends at (\d+:\d\d) pm$/,"ينتهي $1 م"],[/^Seen (\d+) h ago$/,"قبل $1 س"],[/^Seen (\d+) days ago$/,"قبل $1 يوم"]];
     const MON = { Jan: 'يناير', Feb: 'فبراير', Mar: 'مارس', Apr: 'أبريل', May: 'مايو', Jun: 'يونيو', Jul: 'يوليو', Aug: 'أغسطس', Sep: 'سبتمبر', Oct: 'أكتوبر', Nov: 'نوفمبر', Dec: 'ديسمبر' };
     const WD = { Sun: 'الأحد', Mon: 'الاثنين', Tue: 'الثلاثاء', Wed: 'الأربعاء', Thu: 'الخميس', Fri: 'الجمعة', Sat: 'السبت' };
     const dates = s => s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, m => MON[m]).replace(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat),/g, (m, d) => WD[d] + '،');
@@ -3061,17 +3611,36 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     })).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'] });
   }
 
+  // ---- self-update: when a newer Focus is online, switch to it, but never during a sit. It switches when you
+  // open Focus again or leave it, so it doesn't jump while you're using it.
+  const BUILD = (document.querySelector('meta[name="focus-build"]') || {}).content || '';
+  let newer = false;
+  const canSwitch = () => newer && !S.running && $('done').hidden;
+  async function checkUpdate(now) {
+    if (!BUILD || location.protocol !== 'https:' || !navigator.onLine) return;
+    try {
+      const m = (await (await fetch('index.html', { cache: 'no-store' })).text()).match(/name="focus-build" content="([^"]+)"/);
+      if (m && m[1] !== BUILD) newer = true;
+    } catch (e) {}
+    if (now && canSwitch()) location.reload();
+  }
+  setInterval(() => checkUpdate(false), 10 * 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (canSwitch()) location.reload(); } else checkUpdate(true);
+  });
+  setTimeout(() => checkUpdate(false), 20000);
+
   // ---- boot
   showPick(S.pick);
   render();
-  newWisdom();
+  keepWisdom();
   requestAnimationFrame(sizeRuler);
   window.addEventListener('resize', () => { sizeRuler(); drawCharts(); moveInd(); checkAutoCompact(); fitCompact(); });
   checkAutoCompact();
   replay($('sit'), 'enter'); moveInd();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInd);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeRuler);
-  if (S.running) openRun();
+  if (S.running) resumeSit();
   syncSit();
   (async () => {
     if (!window.stillNative) return;
