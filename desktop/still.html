@@ -827,7 +827,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
         <span class="dz-err" id="dzErr" hidden>Type a number from 1 to 100,000.</span>
       </form>
       <button class="counter" id="counter" aria-label="Count one" hidden>
-        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="47"/><circle class="prg" id="dzRing" cx="50" cy="50" r="47"/></svg>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="47"/><circle class="prg" id="dzRing" cx="50" cy="50" r="47"/><circle class="half" id="dzHalf" cx="3" cy="50" r="2.4"/></svg>
         <span class="face"><span class="num" id="dzNum">0</span><span class="of" id="dzOf">of 33</span></span>
         <span class="dz-rounds" id="dzRounds" aria-label="Rounds done">0</span>
       </button>
@@ -2053,6 +2053,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       $('dzNum').textContent = c.count;
       $('dzOf').textContent = 'of ' + c.goal;
       $('dzRing').style.strokeDashoffset = RING * (1 - Math.min(1, c.count / c.goal));
+      $('dzHalf').style.display = c.goal >= 20 ? '' : 'none';
+      $('dzHalf').classList.toggle('on', c.count >= Math.floor(c.goal / 2));
       $('counter').classList.remove('done');
       $('dzRounds').textContent = c.rounds || 0; $('dzRounds').classList.toggle('on', c.rounds > 0);
       $('dzHint').hidden = true; // while counting, the screen is only the counter
@@ -2140,8 +2142,6 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       setTimeout(() => replay($('dzRounds'), 'bump'), 0);
     } else if (c.count > c.goal - 10 && c.count < c.goal) {
       buzz('tap');
-    } else if (c.goal >= 20 && c.count === Math.floor(c.goal / 2)) {
-      buzz('half');
     } else if (c.count % 100 === 0) {
       buzz('tap');
     }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
-<meta name="focus-build" content="2026-12-03.1">
+<meta name="focus-build" content="2026-12-03.2">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -335,6 +335,10 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .counter svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .counter .trk{fill:none;stroke:var(--line);stroke-width:4}
 .counter .prg{fill:none;stroke-width:4;stroke-linecap:round}
+/* the halfway mark: a quiet dot at the bottom of the ring that lights up once you pass half (no buzz) */
+.counter .half{fill:var(--faint);stroke:var(--bg);stroke-width:1;transition:fill .6s var(--ease),r .6s var(--ease)}
+.counter .half.on{fill:var(--dzc,var(--fg));r:3.6}
+body.dz-hit .counter .half{fill:#0b0b0d;stroke:none}
 .counter .face{position:absolute;inset:14px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .08s,background .2s}
 .counter:active .face{transform:scale(.97)}
 .counter .num{font:500 clamp(56px,14vw,88px)/1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -863,7 +867,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
         <span class="dz-err" id="dzErr" hidden>Type a number from 1 to 100,000.</span>
       </form>
       <button class="counter" id="counter" aria-label="Count one" hidden>
-        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="47"/><circle class="prg" id="dzRing" cx="50" cy="50" r="47"/></svg>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="47"/><circle class="prg" id="dzRing" cx="50" cy="50" r="47"/><circle class="half" id="dzHalf" cx="3" cy="50" r="2.4"/></svg>
         <span class="face"><span class="num" id="dzNum">0</span><span class="of" id="dzOf">of 33</span></span>
         <span class="dz-rounds" id="dzRounds" aria-label="Rounds done">0</span>
       </button>
@@ -2089,6 +2093,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       $('dzNum').textContent = c.count;
       $('dzOf').textContent = 'of ' + c.goal;
       $('dzRing').style.strokeDashoffset = RING * (1 - Math.min(1, c.count / c.goal));
+      $('dzHalf').style.display = c.goal >= 20 ? '' : 'none';
+      $('dzHalf').classList.toggle('on', c.count >= Math.floor(c.goal / 2));
       $('counter').classList.remove('done');
       $('dzRounds').textContent = c.rounds || 0; $('dzRounds').classList.toggle('on', c.rounds > 0);
       $('dzHint').hidden = true; // while counting, the screen is only the counter
@@ -2176,8 +2182,6 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       setTimeout(() => replay($('dzRounds'), 'bump'), 0);
     } else if (c.count > c.goal - 10 && c.count < c.goal) {
       buzz('tap');
-    } else if (c.goal >= 20 && c.count === Math.floor(c.goal / 2)) {
-      buzz('half');
     } else if (c.count % 100 === 0) {
       buzz('tap');
     }

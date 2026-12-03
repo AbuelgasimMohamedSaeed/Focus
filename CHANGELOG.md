@@ -1,6 +1,10 @@
 # Changelog
 
 
+
+## 2026-12-03 · web (2)
+- Halfway: no more double buzz. A small dot at the bottom of the Dhikr ring lights up once you pass half.
+
 ## 2026-12-03 · web
 - The hizb is now 7 short parts that fit a phone screen with no scrolling. If a part ever doesn't fit (a small screen), Next waits until you scroll to its end.
 - يا لطيف: 129, once a day.
