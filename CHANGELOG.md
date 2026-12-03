@@ -17,6 +17,12 @@
 
 
 
+
+## 2026-12-04 · web
+- Review pass. All settings in one place: Theme, Language, Background, App Time and Backup moved from Progress into Settings (side menu).
+- Arabic: the menu button and side menu are on the right, coins on the left; garden and "no streak yet" lines translated.
+- Laptop: the garden is a centred column and its chart no longer stretches; Deep focus with the tree fits without overlapping the controls.
+- Dhikr: the verses no longer count as a session in "Today … sessions".
 ## 2026-12-03 · web (17)
 - Updates now also arrive during a sit: when you switch away from Focus, it loads the new version, and the sit carries on where it was.
 ## 2026-12-03 · web (16)
