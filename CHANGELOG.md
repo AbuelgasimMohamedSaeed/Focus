@@ -1,5 +1,11 @@
 # Changelog
 
+
+## 2026-12-03 · web
+- The hizb is now 7 short parts that fit a phone screen with no scrolling. If a part ever doesn't fit (a small screen), Next waits until you scroll to its end.
+- يا لطيف: 129, once a day.
+- صلاة العالي القدر renamed to الصلاة الأمية.
+
 ## 2026-12-02 · web (2)
 - New: الآيات السبع — 7 verses, one at a time, twice a day: morning from 5 am, night from 5 pm. Same reading wait and hold as the hizb.
 - New: صلاة العالي القدر — 7 every night, 30 on Friday night (Thursday 7 pm to Friday 7 pm). Once done, counting closes until 7 pm.
