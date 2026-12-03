@@ -96,7 +96,28 @@ button:focus-visible,.ruler:focus-visible,summary:focus-visible{outline:2px soli
 .ring-wrap.over .ring-fg{animation:ringPulse 2.4s ease-in-out infinite}
 @keyframes ringPulse{50%{opacity:.45}}
 .tree{display:none}
-.tree svg{display:block;width:100%;height:100%;overflow:visible}
+.tree,.run-tree,.done-tree{position:relative}
+.t-bg,.t-sway,.t-sway svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.t-sway{transform-origin:50% 74%;animation:tSway 7s ease-in-out infinite}
+.t-float{position:absolute;inset:0;animation:tGlow 8s ease-in-out infinite}
+.t-bg{filter:drop-shadow(0 0 18px color-mix(in srgb,var(--c,#86d68f) 22%,transparent))}
+@keyframes tGlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}} /* the island floats */
+@keyframes tSway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+.t-sway svg{transition:opacity .4s}
+.t-fly,.t-leaf,.t-spark{position:absolute;pointer-events:none;border-radius:50%}
+.t-fly{width:4px;height:4px;background:#fff6c2;box-shadow:0 0 6px 2px rgba(255,236,150,.55);opacity:0;animation:tFly 9s ease-in-out infinite}
+.t-fly:nth-of-type(1){left:28%;top:62%}.t-fly:nth-of-type(2){left:70%;top:55%;animation-delay:2.2s}.t-fly:nth-of-type(3){left:40%;top:40%;animation-delay:4.6s}.t-fly:nth-of-type(4){left:62%;top:30%;animation-delay:6.8s}
+@keyframes tFly{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}60%{opacity:.6}100%{opacity:0;transform:translate(10px,-34px)}}
+.t-leaf{width:6px;height:4px;border-radius:60% 0;background:#a89874;top:38%;opacity:0;animation:tLeaf 5s ease-in infinite}
+.t-leaf:nth-of-type(1){left:42%}.t-leaf:nth-of-type(2){left:55%;animation-delay:1.7s}.t-leaf:nth-of-type(3){left:48%;animation-delay:3.4s}
+@keyframes tLeaf{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:.9}100%{opacity:0;transform:translate(14px,60px) rotate(220deg)}}
+.t-dead .t-sway{animation:none;transform:rotate(-2deg)}
+.t-spark{width:5px;height:5px;background:#fff;box-shadow:0 0 8px 2px var(--c,#ffe28a);left:50%;top:38%;opacity:0;animation:tSpark 1.6s var(--ease) .3s 2 both}
+.t-spark:nth-of-type(1){--x:-60px;--y:-30px}.t-spark:nth-of-type(2){--x:55px;--y:-40px}.t-spark:nth-of-type(3){--x:-40px;--y:-70px}.t-spark:nth-of-type(4){--x:35px;--y:-75px}.t-spark:nth-of-type(5){--x:-70px;--y:10px}.t-spark:nth-of-type(6){--x:68px;--y:5px}
+@keyframes tSpark{0%{opacity:0;transform:translate(0,0) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+.run.paused .t-sway,.paused .t-sway{animation-play-state:paused}
+.run.paused .t-float,.paused .t-float{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.t-float,.t-sway,.t-fly,.t-leaf,.t-spark{animation:none!important}.t-fly,.t-leaf,.t-spark{display:none}}
 /* the tree look: a tree on a little island in a soft bubble, growing as the sit goes on */
 #srWrap.treeview{aspect-ratio:auto;width:min(84vw,340px);display:flex;flex-direction:column;align-items:center;gap:4px}
 #srWrap.treeview .ring{display:none}
@@ -104,7 +125,6 @@ button:focus-visible,.ruler:focus-visible,summary:focus-visible{outline:2px soli
 #srWrap.treeview .ring-mid{position:static;padding:0}
 .run-tree,.done-tree{width:min(62vw,280px,32vh);aspect-ratio:1;margin-bottom:10px}
 .run-tree[hidden],.done-tree[hidden]{display:none}
-.run-tree svg,.done-tree svg{display:block;width:100%;height:100%;overflow:visible}
 .plant-row span{display:flex;align-items:center;justify-content:space-between}
 .coins{font-style:normal;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
 .coins::before{content:"";width:11px;height:11px;border-radius:50%;background:#e8b84a;box-shadow:inset 0 0 0 2px #c9952a}
@@ -120,7 +140,7 @@ button:focus-visible,.ruler:focus-visible,summary:focus-visible{outline:2px soli
 .fc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .fc-head span{color:var(--muted);font-size:13px;text-align:end}
 .fc-grid{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:12px;padding:10px 10px 4px;border-radius:14px;background:color-mix(in srgb,#6fc27c 16%,transparent)} /* this week's grass plot */
-.fc-grid svg{width:44px;height:44px}
+.fc-grid svg{width:46px;height:46px}
 .fc-grid p{margin:0;color:var(--muted);font-size:13px}
 .ring-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 14%}
 .ring-clock{font:300 clamp(36px,min(12vw,7vh),60px)/1 var(--mono);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
@@ -1703,7 +1723,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     $('srWrap').classList.toggle('treeview', tree); $('runTree').hidden = !tree;
     if (tree) { // the tree grows with the time sat, whichever way the clock runs
       const g = now < r.startAt ? -1 : r.over ? 1 : (now - r.startAt) / len, k = g < 0 ? 's' : String(Math.round(Math.min(1, g) * 200));
-      if (k !== treeKey) { treeKey = k; $('srTree').innerHTML = $('runTree').innerHTML = treeSVG(g, false); }
+      if (k !== treeKey) { treeKey = k; treeScene($('srTree'), g, false); treeScene($('runTree'), g, false); }
     }
     const n = (r.label || '').trim();
     const c = n ? labelColor(n, false) : '';
@@ -1802,7 +1822,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (min >= 1) S.sessions.push(Object.assign({ d: dkey(r.startAt), start: r.startAt, min }, r.label ? { label: r.label } : {}, tree ? { tree, plant: plant(S.plant).id } : {}));
     treeKey = '';
     $('doneTree').hidden = !tree; setTimeout(paintPlants, 0);
-    if (tree) $('doneTree').innerHTML = treeSVG(early ? Math.max(.35, Math.min(1, ((r.pausedAt || Date.now()) - r.startAt) / (r.planned * 60000))) : 1, early);
+    if (tree) treeScene($('doneTree'), early ? Math.max(.35, Math.min(1, ((r.pausedAt || Date.now()) - r.startAt) / (r.planned * 60000))) : 1, early, null, true);
     save(); releaseLock();
     if (min >= 1) setTimeout(() => boardSync(true), 0); // after start-up, when the board code below is ready
     document.body.classList.remove('calm');
@@ -1880,37 +1900,72 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     { id: 'cherry', name: 'Cherry blossom', cost: 150, L: ['#f2a7c3', '#de86a8', '#fbd0e0'] },
     { id: 'maple', name: 'Autumn maple', cost: 250, L: ['#ef9a4a', '#d9792e', '#f8c07c'] }];
   const plant = id => PLANTS.find(x => x.id === id) || PLANTS[0];
-  function treeSVG(f, dead, mini, kind) {
-    const P = plant(kind || S.plant), g = f < 0 ? -1 : 1 - Math.pow(1 - Math.min(1, f), 1.5), id = 'tb' + (mini ? 'm' : '') + Math.random().toString(36).slice(2, 7);
-    const L = dead ? ['#a08f6c', '#857556', '#b9a782'] : P.L;
-    const grass = dead ? '#9ea27a' : '#6fc27c', Y = 148;
-    let o = '<svg viewBox="0 0 200 200">';
-    if (!mini) o += '<defs><radialGradient id="' + id + '" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="var(--c,#86d68f)" stop-opacity=".16"/><stop offset="1" stop-color="var(--c,#86d68f)" stop-opacity=".02"/></radialGradient></defs>' +
-      '<circle cx="100" cy="100" r="94" fill="url(#' + id + ')" stroke="var(--line)" stroke-width="1"/>';
-    o += '<path d="M40 ' + Y + 'Q100 214 160 ' + Y + 'Z" fill="#7a5537"/><path d="M52 ' + (Y + 8) + 'Q100 200 148 ' + (Y + 8) + '" fill="none" stroke="#5f412a" stroke-width="3" opacity=".5"/>' +
-      '<ellipse cx="100" cy="' + Y + '" rx="61" ry="13" fill="' + grass + '"/><ellipse cx="88" cy="' + (Y - 3) + '" rx="30" ry="4" fill="#fff" opacity=".12"/>';
-    if (g < 0) return o + '<ellipse cx="100" cy="' + (Y - 3) + '" rx="5" ry="3.5" fill="#8a5a3b"/></svg>'; // a seed
-    if (g < .12) { // a sprout
-      const k = Math.max(.25, g / .12), h = 16 * k;
-      return o + '<path d="M100 ' + Y + 'V' + (Y - h) + '" stroke="' + L[1] + '" stroke-width="2.6" stroke-linecap="round"/>' +
-        '<ellipse cx="' + (100 - 6 * k) + '" cy="' + (Y - h) + '" rx="' + 7 * k + '" ry="' + 3.6 * k + '" fill="' + L[0] + '" transform="rotate(-25 ' + (100 - 6 * k) + ' ' + (Y - h) + ')"/>' +
-        '<ellipse cx="' + (100 + 6 * k) + '" cy="' + (Y - h - 2 * k) + '" rx="' + 7 * k + '" ry="' + 3.6 * k + '" fill="' + L[2] + '" transform="rotate(25 ' + (100 + 6 * k) + ' ' + (Y - h - 2 * k) + ')"/></svg>';
+  // ---- the tree: a little floating island in a glass bubble; the plant sways, fireflies drift, it grows with the sit
+  let treeUid = 0;
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v + (k > 0 ? (255 - v) * k : v * k)))); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(f).map(v => v.toString(16).padStart(2, '0')).join(''); };
+  function islandSVG(dead, u, mini) { // the ground: grass, soil, a few tufts, pebbles and flowers, with its shadow
+    const Y = 148, gr = dead ? ['#b7b48a', '#8f8d66'] : ['#9be09a', '#55b166'];
+    let o = '<defs><linearGradient id="gr' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + gr[0] + '"/><stop offset="1" stop-color="' + gr[1] + '"/></linearGradient>' +
+      '<linearGradient id="so' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#946640"/><stop offset="1" stop-color="#4f3420"/></linearGradient></defs>';
+    if (!mini) o += '<ellipse cx="100" cy="194" rx="34" ry="3.5" fill="#000" opacity=".22"/>';
+    o += '<path d="M39 ' + Y + 'C44 170 70 190 100 196C130 190 156 170 161 ' + Y + 'Z" fill="url(#so' + u + ')"/>' +
+      '<path d="M50 ' + (Y + 12) + 'C70 ' + (Y + 18) + ' 130 ' + (Y + 18) + ' 150 ' + (Y + 12) + 'M64 ' + (Y + 26) + 'C82 ' + (Y + 31) + ' 118 ' + (Y + 31) + ' 136 ' + (Y + 26) + '" fill="none" stroke="#3d2818" stroke-width="2" opacity=".35"/>' +
+      '<circle cx="78" cy="' + (Y + 20) + '" r="2.4" fill="#b08a64" opacity=".7"/><circle cx="121" cy="' + (Y + 30) + '" r="1.8" fill="#b08a64" opacity=".6"/>' +
+      '<ellipse cx="100" cy="' + Y + '" rx="62" ry="14" fill="url(#gr' + u + ')"/><path d="M40 ' + (Y + 1) + 'C60 ' + (Y + 15) + ' 140 ' + (Y + 15) + ' 160 ' + (Y + 1) + '" fill="none" stroke="' + shade(gr[1], -.25) + '" stroke-width="2" opacity=".5"/>' +
+      '<ellipse cx="86" cy="' + (Y - 5) + '" rx="30" ry="4" fill="#fff" opacity=".18"/>';
+    const tuft = (x, y, h) => '<path d="M' + x + ' ' + y + 'l-2 -' + h + 'M' + x + ' ' + y + 'l1 -' + (h + 2) + 'M' + x + ' ' + y + 'l3 -' + (h - 1) + '" stroke="' + shade(gr[1], -.15) + '" stroke-width="1.4" stroke-linecap="round"/>';
+    o += tuft(62, Y + 3, 5) + tuft(138, Y + 2, 6) + tuft(118, Y + 8, 4) + tuft(76, Y + 9, 4);
+    if (!dead) o += '<circle cx="70" cy="' + (Y + 4) + '" r="1.8" fill="#fff"/><circle cx="70" cy="' + (Y + 4) + '" r=".8" fill="#f5c84b"/><circle cx="131" cy="' + (Y + 6) + '" r="1.8" fill="#fff"/><circle cx="131" cy="' + (Y + 6) + '" r=".8" fill="#f5c84b"/><circle cx="111" cy="' + (Y - 2) + '" r="1.5" fill="#f7a6c4"/>';
+    o += '<ellipse cx="146" cy="' + (Y + 2) + '" rx="4" ry="2.6" fill="#9aa0a6"/><ellipse cx="145" cy="' + (Y + 1) + '" rx="2" ry="1" fill="#fff" opacity=".35"/>';
+    return o;
+  }
+  function plantSVG(f, dead, kind, u) { // the plant only: f 0..1 grown, -1 a seed
+    const P = plant(kind || S.plant), Y = 148, g = f < 0 ? -1 : 1 - Math.pow(1 - Math.min(1, f), 1.5);
+    const L = dead ? ['#a89874', '#857556', '#c8b892'] : P.L;
+    let o = '<defs><radialGradient id="lf' + u + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + L[2] + '"/><stop offset=".55" stop-color="' + L[0] + '"/><stop offset="1" stop-color="' + L[1] + '"/></radialGradient>' +
+      '<linearGradient id="tr' + u + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b4429"/><stop offset=".45" stop-color="#a0714a"/><stop offset="1" stop-color="#5c3a22"/></linearGradient></defs>';
+    if (g < 0) return o + '<ellipse cx="100" cy="' + (Y - 2) + '" rx="5.5" ry="4" fill="#8a5a3b"/><ellipse cx="98.5" cy="' + (Y - 3.4) + '" rx="2" ry="1.2" fill="#fff" opacity=".3"/>';
+    if (g < .12) {
+      const k = Math.max(.3, g / .12), h = 18 * k;
+      return o + '<path d="M100 ' + Y + 'C99 ' + (Y - h * .5) + ' 101 ' + (Y - h * .7) + ' 100 ' + (Y - h) + '" stroke="' + L[1] + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+        '<path d="M100 ' + (Y - h) + 'C' + (96 - 9 * k) + ' ' + (Y - h - 2) + ' ' + (92 - 10 * k) + ' ' + (Y - h - 9 * k) + ' ' + (100 - 11 * k) + ' ' + (Y - h - 8 * k) + 'C' + (96 - 3 * k) + ' ' + (Y - h - 5 * k) + ' 99 ' + (Y - h - 2 * k) + ' 100 ' + (Y - h) + 'Z" fill="url(#lf' + u + ')"/>' +
+        '<path d="M100 ' + (Y - h) + 'C' + (104 + 9 * k) + ' ' + (Y - h - 3) + ' ' + (108 + 10 * k) + ' ' + (Y - h - 11 * k) + ' ' + (100 + 12 * k) + ' ' + (Y - h - 10 * k) + 'C' + (104 + 3 * k) + ' ' + (Y - h - 6 * k) + ' 101 ' + (Y - h - 2 * k) + ' 100 ' + (Y - h) + 'Z" fill="url(#lf' + u + ')"/>';
     }
-    const t = (g - .12) / .88, H = 24 + 54 * t, w = 4.5 + 6 * t, top = Y - H, R = 15 + 33 * t, droop = dead ? 6 : 0;
-    o += '<path d="M' + (100 - w / 2) + ' ' + Y + 'L' + (100 - w * .28) + ' ' + top + 'L' + (100 + w * .28) + ' ' + top + 'L' + (100 + w / 2) + ' ' + Y + 'Z" fill="#8a5a3b"/>';
-    if (t > .35 && !P.pine) o += '<path d="M100 ' + (top + H * .45) + 'l' + (-12 * t) + ' ' + (-10 * t) + 'M100 ' + (top + H * .3) + 'l' + (11 * t) + ' ' + (-9 * t) + '" stroke="#8a5a3b" stroke-width="' + (2 + 2 * t) + '" stroke-linecap="round"/>';
-    if (P.pine) { // layered triangles
-      const k = dead ? 2 : 1 + Math.min(3, Math.floor(t * 4)), wid = 18 + 30 * t, hh = 20 + 20 * t;
-      for (let i = 0; i < k; i++) { const yb = top + 18 + droop - i * hh * .5, ww = wid * (1 - i * .18);
-        o += '<path d="M' + (100 - ww) + ' ' + yb + 'L100 ' + (yb - hh) + 'L' + (100 + ww) + ' ' + yb + 'Z" fill="' + L[1] + '" transform="translate(2 3)"/><path d="M' + (100 - ww) + ' ' + yb + 'L100 ' + (yb - hh) + 'L' + (100 + ww) + ' ' + yb + 'Z" fill="' + L[0] + '"/><path d="M' + (100 - ww * .5) + ' ' + (yb - hh * .45) + 'L100 ' + (yb - hh) + 'L' + (100 - ww * .1) + ' ' + (yb - hh * .45) + 'Z" fill="' + L[2] + '" opacity=".7"/>'; }
-      return o + '</svg>';
+    const t = (g - .12) / .88, H = (P.pine ? 22 + 40 * t : 26 + 46 * t), w = 5 + 7 * t, top = Y - H, R = 15 + 29 * t, droop = dead ? 7 : 0;
+    o += '<path d="M' + (100 - w / 2 - 2) + ' ' + Y + 'C' + (100 - w / 2) + ' ' + (Y - 6) + ' ' + (100 - w * .3) + ' ' + (top + H * .4) + ' ' + (100 - w * .25) + ' ' + top + 'L' + (100 + w * .25) + ' ' + top + 'C' + (100 + w * .3) + ' ' + (top + H * .4) + ' ' + (100 + w / 2) + ' ' + (Y - 6) + ' ' + (100 + w / 2 + 2) + ' ' + Y + 'Z" fill="url(#tr' + u + ')"/>';
+    if (P.pine && !dead) {
+      const k = 1 + Math.min(3, Math.floor(t * 4)), wid = 18 + 28 * t, hh = 18 + 16 * t;
+      for (let i = 0; i < k; i++) { const yb = top + 18 - i * hh * .5, ww = wid * (1 - i * .18);
+        o += '<path d="M' + (100 - ww) + ' ' + yb + 'Q100 ' + (yb + 5) + ' ' + (100 + ww) + ' ' + yb + 'L100 ' + (yb - hh) + 'Z" fill="' + L[1] + '" transform="translate(1.5 3)"/>' +
+          '<path d="M' + (100 - ww) + ' ' + yb + 'Q100 ' + (yb + 5) + ' ' + (100 + ww) + ' ' + yb + 'L100 ' + (yb - hh) + 'Z" fill="url(#lf' + u + ')"/>'; }
+      return o;
     }
-    const B = [[0, 0, 1], [-.62, .28, .7], [.62, .28, .7], [-.34, -.48, .66], [.34, -.48, .66]], n = dead ? Math.min(3, 1 + Math.floor(t * 3)) : 1 + Math.min(4, Math.floor(t * 5));
-    const cy = top - R * .35 + droop, blob = (b, dx, dy, sc, c) => '<circle cx="' + (100 + b[0] * R + dx) + '" cy="' + (cy + b[1] * R + dy) + '" r="' + (b[2] * R * sc) + '" fill="' + c + '"/>';
-    B.slice(0, n).forEach(b => { o += blob(b, 2, 4, 1, L[1]); });
-    B.slice(0, n).forEach(b => { o += blob(b, 0, 0, .92, L[0]); });
-    B.slice(0, n).forEach(b => { o += blob(b, -R * .18, -R * .2, .38, L[2]); });
-    return o + '</svg>';
+    if (t > .35) o += '<path d="M100 ' + (top + H * .45) + 'q' + (-6 * t) + ' ' + (-3 * t) + ' ' + (-13 * t) + ' ' + (-11 * t) + 'M100 ' + (top + H * .3) + 'q' + (6 * t) + ' ' + (-2 * t) + ' ' + (12 * t) + ' ' + (-10 * t) + '" stroke="#7a5034" stroke-width="' + (2 + 2.2 * t) + '" fill="none" stroke-linecap="round"/>';
+    const B = [[0, 0, 1], [-.62, .28, .7], [.62, .28, .7], [-.34, -.5, .66], [.34, -.5, .66], [0, -.78, .5]];
+    const n = dead ? Math.min(3, 1 + Math.floor(t * 3)) : 1 + Math.min(5, Math.floor(t * 6)), cy = top - R * .35 + droop;
+    const at = (b, dx, dy, sc, fill, extra) => '<circle cx="' + (100 + b[0] * R + dx).toFixed(1) + '" cy="' + (cy + b[1] * R + dy).toFixed(1) + '" r="' + (b[2] * R * sc).toFixed(1) + '" fill="' + fill + '"' + (extra || '') + '/>';
+    B.slice(0, n).forEach(b => { o += at(b, 2, 4, 1, L[1]); });
+    B.slice(0, n).forEach(b => { o += at(b, 0, 0, .93, 'url(#lf' + u + ')'); });
+    if (!dead && kind !== 'oak' && (P.id === 'cherry' || P.id === 'maple') && t > .5) // blossoms or autumn leaves dotted on top
+      for (let i = 0; i < 9; i++) { const a = i * 2.39, rr = R * (.25 + (i % 3) * .22); o += '<circle cx="' + (100 + Math.cos(a) * rr).toFixed(1) + '" cy="' + (cy + Math.sin(a) * rr * .8).toFixed(1) + '" r="' + (1.4 + t) .toFixed(1) + '" fill="' + shade(L[2], .4) + '"/>'; }
+    if (!dead && P.id === 'oak' && t > .6) for (let i = 0; i < 4; i++) { const a = i * 1.7 + .6; o += '<circle cx="' + (100 + Math.cos(a) * R * .55).toFixed(1) + '" cy="' + (cy + Math.sin(a) * R * .45).toFixed(1) + '" r="1.9" fill="#d94b3d"/>'; } // a few apples once it's grown
+    return o;
+  }
+  // the static, small version (forest, plant picker)
+  function treeSVG(f, dead, mini, kind) { const u = 't' + (++treeUid); return '<svg viewBox="0 0 200 200">' + islandSVG(dead, u, true) + plantSVG(f, dead, kind, u) + '</svg>'; }
+  // the big scene: built once, then only the plant is redrawn, so the sway and the fireflies never restart
+  function treeScene(el, f, dead, kind, done) {
+    const sig = (dead ? 'd' : 'l') + (done ? 'x' : '');
+    if (el.dataset.sig !== sig) {
+      el.dataset.sig = sig; const u = 's' + (++treeUid);
+      el.innerHTML = '<div class="t-float"><svg class="t-bg" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="bb' + u + '" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="var(--c,#86d68f)" stop-opacity=".2"/><stop offset=".7" stop-color="var(--c,#86d68f)" stop-opacity=".05"/><stop offset="1" stop-color="var(--c,#86d68f)" stop-opacity=".12"/></radialGradient></defs>' +
+        '<circle cx="100" cy="100" r="95" fill="url(#bb' + u + ')" stroke="var(--line)" stroke-width="1"/><ellipse cx="70" cy="46" rx="26" ry="12" fill="#fff" opacity=".06" transform="rotate(-28 70 46)"/>' + islandSVG(dead, u) + '</svg>' +
+        '<div class="t-sway"><svg viewBox="0 0 200 200" aria-hidden="true"></svg></div></div>' +
+        (dead ? '<i class="t-leaf"></i><i class="t-leaf"></i><i class="t-leaf"></i>' : '<i class="t-fly"></i><i class="t-fly"></i><i class="t-fly"></i><i class="t-fly"></i>') +
+        (done && !dead ? '<i class="t-spark"></i><i class="t-spark"></i><i class="t-spark"></i><i class="t-spark"></i><i class="t-spark"></i><i class="t-spark"></i>' : '');
+    }
+    el.querySelector('.t-sway svg').innerHTML = plantSVG(f, dead, kind, 'p' + (++treeUid));
+    el.classList.toggle('t-dead', !!dead);
   }
   const lookSeg = $('lookSeg');
   const showLook = () => lookSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === (S.look === 'tree' ? 'tree' : 'ring')));
