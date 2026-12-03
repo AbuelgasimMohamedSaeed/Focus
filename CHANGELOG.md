@@ -7,6 +7,14 @@
 
 
 
+
+## 2026-12-03 · web (8)
+- Trees redrawn: a trunk with roots and branches and a crown of many small leaves (maple stars, oak leaves, cherry blossoms, jagged pine tiers). Withered trees keep a few dry leaves.
+- Smooth growth: the trunk and crown ease to their size and each new leaf opens on its own, following the time; no jumps.
+- Forest look: no background photo; no black flash when Focus opens.
+- Deep focus: "Leave deep focus" moved to the bottom, quiet.
+- Phone: Mini window and Full screen are hidden (tablet and laptop keep them).
+- After Focus updates itself it says "Focus updated" once.
 ## 2026-12-03 · web (7)
 - Timer settings: the bell sound and interval bell choices are gone (interval bell off). The looks are now called Classic and Forest.
 ## 2026-12-03 · web (6)
