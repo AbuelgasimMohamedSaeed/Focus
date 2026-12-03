@@ -12,6 +12,11 @@
 
 
 
+
+## 2026-12-03 · web (13)
+- Rare trees, each with its own shape: Blue spruce (350), Japanese red maple (500), Weeping willow (600), Baobab (700), Rainbow eucalyptus (800), Dragon blood tree (1000).
+- Garden: a textured block (grass tufts and flowers, grass dripping over the edge, layered soil with pebbles, a shadow), a wooden "No trees yet" sign when empty, and a Focused time chart under it (by hour, day, date or month).
+- Forest look: no count-up option; it always counts down so the tree grows toward the end.
 ## 2026-12-03 · web (12)
 - Timer settings moved up to the top bar of the Sit page; Start stands alone at the bottom.
 ## 2026-12-03 · web (11)
