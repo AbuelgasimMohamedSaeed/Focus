@@ -8,6 +8,9 @@
 
 
 
+
+## 2026-12-03 · web (9)
+- Your garden: tap "Your forest" on Progress. Day, Week, Month or Year: every tree you grew, withered ones too, on a grass plot that grows with them (2×2 up to 4 trees, 3×3 up to 9, 4×4 up to 16…), with the total time.
 ## 2026-12-03 · web (8)
 - Trees redrawn: a trunk with roots and branches and a crown of many small leaves (maple stars, oak leaves, cherry blossoms, jagged pine tiers). Withered trees keep a few dry leaves.
 - Smooth growth: the trunk and crown ease to their size and each new leaf opens on its own, following the time; no jumps.
