@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
-<meta name="focus-build" content="2026-12-03.5">
+<meta name="focus-build" content="2026-12-03.6">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -119,11 +119,11 @@ button:focus-visible,.ruler:focus-visible,summary:focus-visible{outline:2px soli
 .run.paused .t-float,.paused .t-float{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.t-float,.t-sway,.t-fly,.t-leaf,.t-spark{animation:none!important}.t-fly,.t-leaf,.t-spark{display:none}}
 /* the tree look: a tree on a little island in a soft bubble, growing as the sit goes on */
-#srWrap.treeview{aspect-ratio:auto;width:min(84vw,340px);display:flex;flex-direction:column;align-items:center;gap:4px}
+#srWrap.treeview{aspect-ratio:auto;width:min(84vw,340px);flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #srWrap.treeview .ring{display:none}
-#srWrap.treeview .tree{display:block;width:min(76vw,310px,36vh);aspect-ratio:1}
+#srWrap.treeview .tree{display:block;flex:1 1 0;min-height:90px;max-height:min(76vw,290px);aspect-ratio:1;width:auto;max-width:100%}
 #srWrap.treeview .ring-mid{position:static;padding:0}
-.run-tree,.done-tree{width:min(80vw,340px,42vh);aspect-ratio:1;margin-bottom:10px}
+.run-tree,.done-tree{width:min(76vw,320px,38vh);aspect-ratio:1;margin-bottom:6px}
 .run-tree[hidden],.done-tree[hidden]{display:none}
 .plant-row span{display:flex;align-items:center;justify-content:space-between}
 .coins{font-style:normal;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
@@ -146,12 +146,12 @@ button:focus-visible,.ruler:focus-visible,summary:focus-visible{outline:2px soli
 .ring-clock{font:300 clamp(36px,min(12vw,7vh),60px)/1 var(--mono);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .ring-sub{color:var(--muted);font-size:13px;line-height:1.35}
 /* the controls: −5 and +5 as quiet circles, pause / play as the big one in the label's colour; hold it to end */
-.ctl3{display:flex;align-items:center;justify-content:center;gap:30px;direction:ltr} /* −5 left, +5 right in Arabic too */
-.c-side{width:52px;height:52px;border-radius:50%;border:1px solid var(--faint);background:transparent;color:var(--fg);font:300 15px var(--mono);letter-spacing:-.03em;display:grid;place-items:center;transition:transform .3s var(--ease),opacity .4s,border-color .3s}
+.ctl3{display:flex;align-items:center;justify-content:center;gap:26px;direction:ltr} /* −5 left, +5 right in Arabic too */
+.c-side{width:44px;height:44px;border-radius:50%;border:1px solid var(--faint);background:transparent;color:var(--fg);font:300 15px var(--mono);letter-spacing:-.03em;display:grid;place-items:center;transition:transform .3s var(--ease),opacity .4s,border-color .3s}
 .c-side:hover{border-color:var(--muted)}
 .c-side:active{transform:scale(.9)}
 .c-side:disabled{opacity:.22;cursor:default}
-.c-main{position:relative;width:76px;height:76px;border-radius:50%;border:0;background:var(--c,var(--fg));color:var(--pill-fg);display:grid;place-items:center;touch-action:none;transition:transform .35s var(--ease),background-color .5s,box-shadow .5s;box-shadow:0 8px 28px -10px var(--c,var(--glow))}
+.c-main{position:relative;width:62px;height:62px;border-radius:50%;border:0;background:var(--c,var(--fg));color:var(--pill-fg);display:grid;place-items:center;touch-action:none;transition:transform .35s var(--ease),background-color .5s,box-shadow .5s;box-shadow:0 8px 28px -10px var(--c,var(--glow))}
 .c-main:active{transform:scale(.93)}
 .c-main .ic{grid-area:1/1;width:26px;height:26px;fill:currentColor;transition:opacity .3s var(--ease),transform .4s var(--ease)}
 .c-main .i-play,.c-main .i-done,.c-main.paused .i-pause,.c-main.tap .i-pause{opacity:0;transform:scale(.6) rotate(-30deg)}
@@ -174,7 +174,7 @@ button:focus-visible,.ruler:focus-visible,summary:focus-visible{outline:2px soli
 .label-chip svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;opacity:.6}
 .start-row{display:flex;gap:10px;align-items:center}
 .start-row .pill{flex:1}
-.round-btn{flex:none;width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.round-btn{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);display:grid;place-items:center;cursor:pointer}
 .round-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 .at-list.lbl-list li{grid-template-columns:1fr auto}
 .b-devs li span{display:flex;flex-direction:column;gap:2px}
@@ -241,7 +241,7 @@ html[dir=rtl] .bg-topics{-webkit-mask-image:linear-gradient(270deg,#000 88%,tran
 .tick span{position:absolute;top:44px;left:50%;transform:translateX(-50%);font:500 11px var(--mono);color:var(--muted);white-space:nowrap}
 .needle{position:absolute;left:50%;top:0;width:2px;height:40px;margin-left:-1px;border-radius:1px;background:var(--fg);pointer-events:none}
 
-.pill{display:block;width:100%;height:58px;border:0;border-radius:999px;background:var(--fg);color:var(--pill-fg);font-size:17px;font-weight:600;letter-spacing:-.01em;transition:transform .12s}
+.pill{display:block;width:100%;height:48px;border:0;border-radius:999px;background:var(--fg);color:var(--pill-fg);font-size:15px;font-weight:600;letter-spacing:-.01em;transition:transform .12s}
 .pill:active{transform:scale(.985)}
 .hint{text-align:center;color:var(--muted);font-size:13px;line-height:1.45;margin:14px 0 0}
 
@@ -458,7 +458,7 @@ body.dz-hit .counter.done .of{color:var(--muted)}
 .hz-done.celebrate .hz-ring{animation:roundUp .8s var(--ease)}
 body.dz-hit .hz-done .hz-ring{border-color:#0b0b0d;color:#0b0b0d}
 .dz-note{margin:6px 12px 2px;font-size:13px;color:var(--muted)}
-.mini{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--faint);background:none;font-size:13px;font-weight:500}
+.mini{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--faint);background:none;font-size:13px;font-weight:500}
 .dz-r{display:flex;align-items:center;gap:12px}
 .dz-set{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(320px,100%)}
 .dz-set label{font-size:15px;color:var(--muted)}
@@ -560,7 +560,7 @@ body.zoomcv .pipview .mini-sub{font-size:11px;padding:0 6px}
 
 /* Tabs */
 .tabs{display:flex;justify-content:space-around;padding-block:8px 10px;border-top:1px solid var(--line)}
-.tab{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:6px 20px;border-radius:12px}
+.tab{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;padding:5px 18px;border-radius:12px}
 .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-selected="true"]{color:var(--fg)}
 

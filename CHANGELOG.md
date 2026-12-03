@@ -5,6 +5,9 @@
 
 
 
+
+## 2026-12-03 · web (6)
+- Less crowded: smaller buttons everywhere (Start/Deep focus, pause, −5/+5, settings, tabs). The tree on the Sit page now takes only the room that is left, so it never covers the label or pushes the controls under Deep focus.
 ## 2026-12-03 · web (5)
 - Tree look: a green background instead of black on the Sit page, in Deep focus and on the done screen; a bigger glowing glass bubble with a wide island, and the tree always stays inside it.
 ## 2026-12-03 · web (4)
