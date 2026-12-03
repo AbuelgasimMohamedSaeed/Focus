@@ -10,6 +10,12 @@
 
 
 
+
+## 2026-12-03 · web (11)
+- New home: the bottom tabs are gone; the pages (Sit, Dhikr, Progress, App Time, Your garden) open from the two lines at the top left.
+- Sit page: no totals (they're in Progress) and no saying (it comes when a sit ends). The label and a session title sit at the top; in the Forest look your coins are at the top right and your tree is in the middle — tap it to choose another tree. The time slider and Start stay below.
+- Forest look: ending early asks "Give up? Your tree will wither." first; a withered tree is bare branches.
+- The session title is saved with the sit and shown when it ends.
 ## 2026-12-03 · web (10)
 - More trees to unlock: Birch (120), Lemon tree (200), Jacaranda (300), Golden ginkgo (400).
 - Garden: the grass now sits on a solid soil block; fuller trees.
