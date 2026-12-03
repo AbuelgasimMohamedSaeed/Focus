@@ -2,6 +2,11 @@
 
 
 
+
+## 2026-12-03 · web (3)
+- Fix: a dhikr finished before 7 pm but closed after it no longer ticks the new day. Each session counts on the day its last full round was reached; old entries that ran across 7 pm go to the day they started. A session still open at 7 pm closes by itself: its rounds stay on the old day and the count carries on.
+- الآيات السبع: they open by themselves when you open the Dhikr page and this morning's (from 5 am) or this evening's (from 5 pm) read is due, unless you're in the middle of another dhikr. In the list a small square fills: bottom half after the morning read, top half after the evening read; it empties at midnight. From 12 am to 5 am nothing is due.
+- A linked device waits for the other's Dhikr before opening the verses, so it never takes over a count in progress.
 ## 2026-12-03 · web (2)
 - Halfway: no more double buzz. A small dot at the bottom of the Dhikr ring lights up once you pass half.
 
