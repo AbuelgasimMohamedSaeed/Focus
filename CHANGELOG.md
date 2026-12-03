@@ -9,6 +9,11 @@
 
 
 
+
+## 2026-12-03 · web (10)
+- More trees to unlock: Birch (120), Lemon tree (200), Jacaranda (300), Golden ginkgo (400).
+- Garden: the grass now sits on a solid soil block; fuller trees.
+- Forest look while sitting: clean and big. The quote steps aside, the bubble is larger, the tree casts a soft shadow, and a warm light glows around the seed while it's small.
 ## 2026-12-03 · web (9)
 - Your garden: tap "Your forest" on Progress. Day, Week, Month or Year: every tree you grew, withered ones too, on a grass plot that grows with them (2×2 up to 4 trees, 3×3 up to 9, 4×4 up to 16…), with the total time.
 ## 2026-12-03 · web (8)
