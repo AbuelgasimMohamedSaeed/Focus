@@ -774,7 +774,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     </div>
     <div class="start-row">
       <button class="pill" id="startBtn">Start</button>
-      <button class="round-btn" id="sitSetBtn" aria-label="Timer settings" title="Bell, interval and timer"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+      <button class="round-btn top-set" id="sitSetBtn" aria-label="Timer settings" title="Bell, interval and timer"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     </div>
   </section>
 
@@ -2061,6 +2061,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   const coins = () => Math.max(0, coinsEarned() - (S.spent || 0));
   const owned = id => !plant(id).cost || (S.plants || []).includes(id);
   let plantWarn = '';
+  document.body.insertBefore($('sitSetBtn'), $('menuBtn')); // timer settings: up in the top bar, nothing beside Start
   function paintHome() { // the Sit page in the Forest look: coins at the top right, your tree in the middle (tap it to choose another)
     const tree = S.look === 'tree', onSit = curTab() === 'sit';
     $('coinTop').hidden = !(tree && onSit); $('coinTopN').textContent = coins();

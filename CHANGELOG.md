@@ -11,6 +11,9 @@
 
 
 
+
+## 2026-12-03 · web (12)
+- Timer settings moved up to the top bar of the Sit page; Start stands alone at the bottom.
 ## 2026-12-03 · web (11)
 - New home: the bottom tabs are gone; the pages (Sit, Dhikr, Progress, App Time, Your garden) open from the two lines at the top left.
 - Sit page: no totals (they're in Progress) and no saying (it comes when a sit ends). The label and a session title sit at the top; in the Forest look your coins are at the top right and your tree is in the middle — tap it to choose another tree. The time slider and Start stay below.
