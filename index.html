@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-03.18">
+<meta name="focus-build" content="2026-12-03.19">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -184,6 +184,7 @@ body.tree-bg #sit .dial{min-height:170px;gap:14px}
 body:has(#sit.running) #sitSetBtn,body:has(#sit[hidden]) #sitSetBtn{display:none} /* only on the Sit page, before you start */
 body:has(#moreBtn:not([hidden])) .coin-top{right:64px}
 #sitSetBtn{display:none!important} /* settings live in the side menu */
+body:has(.run:not([hidden])) .menu-btn{display:none} /* Deep focus and the done screen: no menu over the mute button */
 body:has(#sit:not([hidden])) #moreBtn{display:none!important} /* the Sit page: only your coins at the top right */
 body:has(#sit:not([hidden])) .coin-top{right:max(16px,env(safe-area-inset-right,0px))!important}
 .coin-top .coins{font-size:15px;color:var(--fg);gap:7px}.coin-top .coins::before{width:16px;height:16px}
@@ -2922,6 +2923,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     $('bkMsg').textContent = 'Restore cancelled. Nothing changed.';
   });
   $('doneBtn').addEventListener('click', () => { $('done').hidden = true; paintTreeBg(); paintHome(); });
+  document.body.appendChild($('giveup')); // above Deep focus too (the page behind it is hidden there)
   $('guYes').addEventListener('click', () => { $('giveup').hidden = true; finish(true); });
   $('guNo').addEventListener('click', () => { $('giveup').hidden = true; });
   $('run').addEventListener('pointerdown', wake);

@@ -2739,6 +2739,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     $('bkMsg').textContent = 'Restore cancelled. Nothing changed.';
   });
   $('doneBtn').addEventListener('click', () => { $('done').hidden = true; paintTreeBg(); paintHome(); });
+  document.body.appendChild($('giveup')); // above Deep focus too (the page behind it is hidden there)
   $('guYes').addEventListener('click', () => { $('giveup').hidden = true; finish(true); });
   $('guNo').addEventListener('click', () => { $('giveup').hidden = true; });
   $('run').addEventListener('pointerdown', wake);

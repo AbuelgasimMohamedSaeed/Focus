@@ -15,6 +15,10 @@
 
 
 
+
+## 2026-12-03 · web (16)
+- Fix: in Deep focus with the Forest look, holding to end showed nothing, so a sit could not be ended. The "Give up?" check now appears there too.
+- Deep focus: the menu button no longer sits on top of the mute button.
 ## 2026-12-03 · web (15)
 - The bubble's sky follows the real time: fresh green by day, a warm sunset with a low sun from 5 pm, and a night sky with twinkling stars and a crescent moon from 7 pm.
 - Two butterflies drift around the tree while it grows (not at night).
