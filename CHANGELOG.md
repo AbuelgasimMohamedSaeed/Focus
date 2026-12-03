@@ -13,6 +13,9 @@
 
 
 
+
+## 2026-12-03 · web (14)
+- Settings moved into the side menu (with Mini window and Full screen on tablet and laptop). On the Sit page only your coins sit at the top right.
 ## 2026-12-03 · web (13)
 - Rare trees, each with its own shape: Blue spruce (350), Japanese red maple (500), Weeping willow (600), Baobab (700), Rainbow eucalyptus (800), Dragon blood tree (1000).
 - Garden: a textured block (grass tufts and flowers, grass dripping over the edge, layered soil with pebbles, a shadow), a wooden "No trees yet" sign when empty, and a Focused time chart under it (by hour, day, date or month).
