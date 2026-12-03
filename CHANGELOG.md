@@ -14,6 +14,12 @@
 
 
 
+
+## 2026-12-03 · web (15)
+- The bubble's sky follows the real time: fresh green by day, a warm sunset with a low sun from 5 pm, and a night sky with twinkling stars and a crescent moon from 7 pm.
+- Two butterflies drift around the tree while it grows (not at night).
+- When a sit is done, a light rain waters the tree before it sparkles.
+- Your garden now floats in space: a starfield with Mars behind it.
 ## 2026-12-03 · web (14)
 - Settings moved into the side menu (with Mini window and Full screen on tablet and laptop). On the Sit page only your coins sit at the top right.
 ## 2026-12-03 · web (13)

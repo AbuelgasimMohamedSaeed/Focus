@@ -2017,16 +2017,22 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   function treeSVG(f, dead, mini, kind) { const u = 't' + (++treeUid); return '<svg viewBox="0 0 200 200">' + islandSVG(dead, u, true) + plantSVG(f, dead, kind, u) + '</svg>'; }
   // the big scene: built once, then only the plant is redrawn, so the sway and the fireflies never restart
   function treeScene(el, f, dead, kind, done) {
-    const sig = (dead ? 'd' : 'l') + (done ? 'x' : '');
+    const hr = new Date().getHours(), sky = hr >= 19 || hr < 6 ? 'night' : hr >= 17 ? 'dusk' : 'day';
+    const SKY = { day: ['#9fe7a8', '#c8f5c0', '#ecffd9', '#f6ffe8'], dusk: ['#ffc98f', '#f7b4a8', '#fde2c8', '#fff2e2'], night: ['#1f3a6b', '#2c4f86', '#6f8fc4', '#b9cdf0'] }[sky];
+    const sig = (dead ? 'd' : 'l') + (done ? 'x' : '') + sky;
     if (el.dataset.sig !== sig) {
       el.dataset.sig = sig; const u = 's' + (++treeUid);
-      el.innerHTML = '<div class="t-float"><svg class="t-bg" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="bb' + u + '" cx="50%" cy="42%" r="58%"><stop offset="0" stop-color="#9fe7a8" stop-opacity=".55"/><stop offset=".72" stop-color="#c8f5c0" stop-opacity=".55"/><stop offset=".94" stop-color="#ecffd9" stop-opacity=".85"/><stop offset="1" stop-color="#f6ffe8" stop-opacity=".95"/></radialGradient>' +
+      let stars = ''; if (sky === 'night') for (let i = 0; i < 18; i++) { const a = i * 2.4, r = 30 + (i * 17) % 55; stars += '<circle class="t-star" cx="' + (100 + Math.cos(a) * r).toFixed(1) + '" cy="' + (78 + Math.sin(a) * r * .6).toFixed(1) + '" r="' + (i % 4 ? .7 : 1.2) + '" fill="#fff" style="animation-delay:' + (i * .37).toFixed(2) + 's"/>'; }
+      if (sky === 'night') stars += '<circle cx="58" cy="52" r="9" fill="#fff6d8"/><circle cx="62" cy="49" r="8" fill="#2c4f86"/>'; // a crescent moon
+      if (sky === 'dusk') stars += '<circle cx="150" cy="118" r="14" fill="#ffb067" opacity=".55"/>'; // the low sun
+      el.innerHTML = '<div class="t-float"><svg class="t-bg" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="bb' + u + '" cx="50%" cy="42%" r="58%"><stop offset="0" stop-color="' + SKY[0] + '" stop-opacity="' + (sky === 'night' ? .9 : .55) + '"/><stop offset=".72" stop-color="' + SKY[1] + '" stop-opacity="' + (sky === 'night' ? .9 : .55) + '"/><stop offset=".94" stop-color="' + SKY[2] + '" stop-opacity=".85"/><stop offset="1" stop-color="' + SKY[3] + '" stop-opacity=".95"/></radialGradient>' +
         '<linearGradient id="bh' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
-        '<circle cx="100" cy="100" r="96" fill="url(#bb' + u + ')"/><circle cx="100" cy="100" r="95" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>' +
+        '<circle cx="100" cy="100" r="96" fill="url(#bb' + u + ')"/>' + stars + '<circle cx="100" cy="100" r="95" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>' +
         '<ellipse cx="140" cy="38" rx="20" ry="11" fill="url(#bh' + u + ')" transform="rotate(32 140 38)"/>' +
         '<g transform="translate(100 150) scale(1.28 1.12) translate(-100 -150)">' + islandSVG(dead, u) + '</g></svg>' +
         '<div class="t-sway"><svg viewBox="-8 -14 216 216" aria-hidden="true"></svg></div></div>' +
-        (dead ? '<i class="t-leaf"></i><i class="t-leaf"></i><i class="t-leaf"></i>' : '<i class="t-fly"></i><i class="t-fly"></i><i class="t-fly"></i><i class="t-fly"></i>') +
+        (dead ? '<i class="t-leaf"></i><i class="t-leaf"></i><i class="t-leaf"></i>' : '<i class="t-fly"></i><i class="t-fly"></i><i class="t-fly"></i><i class="t-fly"></i>' + (sky !== 'night' ? '<b class="t-bfly"><i></i><i></i></b><b class="t-bfly b2"><i></i><i></i></b>' : '')) +
+        (done && !dead ? '<i class="t-drop"></i><i class="t-drop"></i><i class="t-drop"></i><i class="t-drop"></i><i class="t-drop"></i><i class="t-drop"></i><i class="t-drop"></i>' : '') +
         (done && !dead ? '<i class="t-spark"></i><i class="t-spark"></i><i class="t-spark"></i><i class="t-spark"></i><i class="t-spark"></i><i class="t-spark"></i>' : '');
     }
     if (dead || done) el.querySelector('.t-sway svg').innerHTML = plantSVG(f, dead, kind, 'p' + (++treeUid));

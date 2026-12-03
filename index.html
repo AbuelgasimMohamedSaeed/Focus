@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-03.17">
+<meta name="focus-build" content="2026-12-03.18">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -129,8 +129,22 @@ body.tree-bg #sit .dial{min-height:170px;gap:14px}
 .t-spark:nth-of-type(1){--x:-60px;--y:-30px}.t-spark:nth-of-type(2){--x:55px;--y:-40px}.t-spark:nth-of-type(3){--x:-40px;--y:-70px}.t-spark:nth-of-type(4){--x:35px;--y:-75px}.t-spark:nth-of-type(5){--x:-70px;--y:10px}.t-spark:nth-of-type(6){--x:68px;--y:5px}
 @keyframes tSpark{0%{opacity:0;transform:translate(0,0) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
 .run.paused .t-sway,.paused .t-sway{animation-play-state:paused}
+.t-star{animation:tTwinkle 3.4s ease-in-out infinite}
+@keyframes tTwinkle{0%,100%{opacity:.35}50%{opacity:1}}
+/* butterflies drifting around the tree while it grows */
+.t-bfly{position:absolute;left:30%;top:40%;width:12px;height:9px;pointer-events:none;animation:tBflyPath 14s ease-in-out infinite;z-index:2}
+.t-bfly.b2{left:62%;top:52%;animation-duration:17s;animation-delay:-6s;transform:scale(.8)}
+.t-bfly i{position:absolute;top:0;width:6px;height:9px;border-radius:60% 40% 50% 50%;background:#f7c948;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);animation:tFlap .28s ease-in-out infinite alternate}
+.t-bfly.b2 i{background:#9fd3ff}
+.t-bfly i:first-child{left:0;transform-origin:100% 50%}.t-bfly i:last-child{right:0;transform-origin:0 50%;border-radius:40% 60% 50% 50%}
+@keyframes tFlap{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
+@keyframes tBflyPath{0%{translate:0 0}25%{translate:38px -22px}50%{translate:12px -46px}75%{translate:-26px -18px}100%{translate:0 0}}
+/* a sit done: a light rain waters the tree */
+.t-drop{position:absolute;top:14%;width:2.5px;height:9px;border-radius:2px;background:linear-gradient(#bfe6ff,#6fb8ef);opacity:0;animation:tRain 1.3s ease-in .2s 3 both}
+.t-drop:nth-of-type(1){left:34%}.t-drop:nth-of-type(2){left:42%;animation-delay:.45s}.t-drop:nth-of-type(3){left:50%;animation-delay:.3s}.t-drop:nth-of-type(4){left:58%;animation-delay:.6s}.t-drop:nth-of-type(5){left:66%;animation-delay:.38s}.t-drop:nth-of-type(6){left:46%;animation-delay:.8s}.t-drop:nth-of-type(7){left:62%;animation-delay:.95s}
+@keyframes tRain{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(120px)}}
 .run.paused .t-float,.paused .t-float{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.t-float,.t-sway,.t-fly,.t-leaf,.t-spark{animation:none!important}.t-fly,.t-leaf,.t-spark{display:none}}
+@media (prefers-reduced-motion:reduce){.t-bfly,.t-drop,.t-float,.t-sway,.t-fly,.t-leaf,.t-spark{animation:none!important}.t-fly,.t-leaf,.t-spark{display:none}}
 /* the tree look: a tree on a little island in a soft bubble, growing as the sit goes on */
 #srWrap.treeview{aspect-ratio:auto;width:min(84vw,340px);flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #srWrap.treeview .ring{display:none}
@@ -148,12 +162,15 @@ body.tree-bg #sit .dial{min-height:170px;gap:14px}
 .plants button.locked svg{opacity:.35;filter:grayscale(1)}
 .plants button small{color:var(--muted);font-size:11px}
 .plants button.shake{animation:hzShake .35s}
-.at-pick.garden-sheet{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%);color:#fff;--fg:#fff;--muted:rgba(255,255,255,.78);--faint:rgba(255,255,255,.45);--line:rgba(255,255,255,.22);--pill-fg:#127a63;overflow-y:auto}
+.at-pick.garden-sheet{background:radial-gradient(circle at 90% 30%,#d9653b 0 34px,#b8492a 35px,rgba(184,73,42,.35) 37px,transparent 60px),radial-gradient(ellipse 120% 70% at 50% 110%,#2a2f6b,transparent 70%),linear-gradient(180deg,#070b1f 0%,#121a3d 55%,#1d2250 100%);color:#fff;--fg:#fff;--muted:rgba(255,255,255,.78);--faint:rgba(255,255,255,.45);--line:rgba(255,255,255,.22);--pill-fg:#127a63;overflow-y:auto}
 .garden-sheet .seg{margin-top:6px}
+.garden-sheet::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 28% 64%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 12%,#fff,transparent),radial-gradient(1px 1px at 67% 38%,#fff,transparent),radial-gradient(1px 1px at 88% 72%,#fff,transparent),radial-gradient(1.5px 1.5px at 18% 86%,#fff,transparent),radial-gradient(1px 1px at 55% 90%,#fff,transparent),radial-gradient(1px 1px at 76% 8%,#fff,transparent),radial-gradient(1px 1px at 6% 48%,#fff,transparent),radial-gradient(1px 1px at 94% 44%,#fff,transparent);opacity:.8;animation:tTwinkle 5s ease-in-out infinite} /* the garden floats in space, Mars behind it */
+.garden-sheet > *{position:relative}
+.garden-plot svg{filter:drop-shadow(0 18px 30px rgba(120,160,255,.25))}
 .garden-sum{margin:16px 0 4px;font-size:14px;color:var(--muted);text-align:center}
 .garden-sum b{display:block;color:#fff;font-size:30px;font-weight:600;letter-spacing:-.02em}
 .garden-plot{display:flex;align-items:center;justify-content:center;padding:6px 0 8px;min-height:240px}
-.garden-chart{margin:4px 0 28px;padding:14px 16px 10px;border-radius:18px;background:rgba(255,255,255,.12)}
+.garden-chart{margin:4px 0 28px;padding:14px 16px 10px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
 .garden-chart svg{width:100%;height:auto;display:block}
 .gc-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;font-size:13px;color:var(--muted)}.gc-head b{color:#fff;font-size:18px}
 .garden-plot svg{width:min(100%,520px);height:auto;overflow:visible;animation:textIn .6s var(--ease)}
@@ -2183,16 +2200,22 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   function treeSVG(f, dead, mini, kind) { const u = 't' + (++treeUid); return '<svg viewBox="0 0 200 200">' + islandSVG(dead, u, true) + plantSVG(f, dead, kind, u) + '</svg>'; }
   // the big scene: built once, then only the plant is redrawn, so the sway and the fireflies never restart
   function treeScene(el, f, dead, kind, done) {
-    const sig = (dead ? 'd' : 'l') + (done ? 'x' : '');
+    const hr = new Date().getHours(), sky = hr >= 19 || hr < 6 ? 'night' : hr >= 17 ? 'dusk' : 'day';
+    const SKY = { day: ['#9fe7a8', '#c8f5c0', '#ecffd9', '#f6ffe8'], dusk: ['#ffc98f', '#f7b4a8', '#fde2c8', '#fff2e2'], night: ['#1f3a6b', '#2c4f86', '#6f8fc4', '#b9cdf0'] }[sky];
+    const sig = (dead ? 'd' : 'l') + (done ? 'x' : '') + sky;
     if (el.dataset.sig !== sig) {
       el.dataset.sig = sig; const u = 's' + (++treeUid);
-      el.innerHTML = '<div class="t-float"><svg class="t-bg" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="bb' + u + '" cx="50%" cy="42%" r="58%"><stop offset="0" stop-color="#9fe7a8" stop-opacity=".55"/><stop offset=".72" stop-color="#c8f5c0" stop-opacity=".55"/><stop offset=".94" stop-color="#ecffd9" stop-opacity=".85"/><stop offset="1" stop-color="#f6ffe8" stop-opacity=".95"/></radialGradient>' +
+      let stars = ''; if (sky === 'night') for (let i = 0; i < 18; i++) { const a = i * 2.4, r = 30 + (i * 17) % 55; stars += '<circle class="t-star" cx="' + (100 + Math.cos(a) * r).toFixed(1) + '" cy="' + (78 + Math.sin(a) * r * .6).toFixed(1) + '" r="' + (i % 4 ? .7 : 1.2) + '" fill="#fff" style="animation-delay:' + (i * .37).toFixed(2) + 's"/>'; }
+      if (sky === 'night') stars += '<circle cx="58" cy="52" r="9" fill="#fff6d8"/><circle cx="62" cy="49" r="8" fill="#2c4f86"/>'; // a crescent moon
+      if (sky === 'dusk') stars += '<circle cx="150" cy="118" r="14" fill="#ffb067" opacity=".55"/>'; // the low sun
+      el.innerHTML = '<div class="t-float"><svg class="t-bg" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="bb' + u + '" cx="50%" cy="42%" r="58%"><stop offset="0" stop-color="' + SKY[0] + '" stop-opacity="' + (sky === 'night' ? .9 : .55) + '"/><stop offset=".72" stop-color="' + SKY[1] + '" stop-opacity="' + (sky === 'night' ? .9 : .55) + '"/><stop offset=".94" stop-color="' + SKY[2] + '" stop-opacity=".85"/><stop offset="1" stop-color="' + SKY[3] + '" stop-opacity=".95"/></radialGradient>' +
         '<linearGradient id="bh' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
-        '<circle cx="100" cy="100" r="96" fill="url(#bb' + u + ')"/><circle cx="100" cy="100" r="95" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>' +
+        '<circle cx="100" cy="100" r="96" fill="url(#bb' + u + ')"/>' + stars + '<circle cx="100" cy="100" r="95" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>' +
         '<ellipse cx="140" cy="38" rx="20" ry="11" fill="url(#bh' + u + ')" transform="rotate(32 140 38)"/>' +
         '<g transform="translate(100 150) scale(1.28 1.12) translate(-100 -150)">' + islandSVG(dead, u) + '</g></svg>' +
         '<div class="t-sway"><svg viewBox="-8 -14 216 216" aria-hidden="true"></svg></div></div>' +
-        (dead ? '<i class="t-leaf"></i><i class="t-leaf"></i><i class="t-leaf"></i>' : '<i class="t-fly"></i><i class="t-fly"></i><i class="t-fly"></i><i class="t-fly"></i>') +
+        (dead ? '<i class="t-leaf"></i><i class="t-leaf"></i><i class="t-leaf"></i>' : '<i class="t-fly"></i><i class="t-fly"></i><i class="t-fly"></i><i class="t-fly"></i>' + (sky !== 'night' ? '<b class="t-bfly"><i></i><i></i></b><b class="t-bfly b2"><i></i><i></i></b>' : '')) +
+        (done && !dead ? '<i class="t-drop"></i><i class="t-drop"></i><i class="t-drop"></i><i class="t-drop"></i><i class="t-drop"></i><i class="t-drop"></i><i class="t-drop"></i>' : '') +
         (done && !dead ? '<i class="t-spark"></i><i class="t-spark"></i><i class="t-spark"></i><i class="t-spark"></i><i class="t-spark"></i><i class="t-spark"></i>' : '');
     }
     if (dead || done) el.querySelector('.t-sway svg').innerHTML = plantSVG(f, dead, kind, 'p' + (++treeUid));
