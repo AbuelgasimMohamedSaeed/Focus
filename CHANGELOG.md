@@ -4,6 +4,9 @@
 
 
 
+
+## 2026-12-03 · web (5)
+- Tree look: a green background instead of black on the Sit page, in Deep focus and on the done screen; a bigger glowing glass bubble with a wide island, and the tree always stays inside it.
 ## 2026-12-03 · web (4)
 - New look for the timer (Timer settings → Look): Classic ring or Tree. The tree grows on a little floating island while you sit, on the Sit page and in Deep focus; ending early withers it.
 - Plants: Oak (free), Pine (60), Cherry blossom (150), Autumn maple (250). All free: 1 coin for each minute of a sit whose tree lived.
