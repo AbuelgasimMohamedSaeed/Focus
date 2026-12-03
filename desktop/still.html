@@ -4070,7 +4070,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   }
   setInterval(() => checkUpdate(false), 10 * 60000);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { if (canSwitch()) location.reload(); } else checkUpdate(true);
+    if (document.hidden) { if (newer && $('done').hidden && $('giveup').hidden) location.reload(); } else checkUpdate(true); // while you're away, even mid-sit: the sit is saved and carries on after the update
   });
   setTimeout(() => checkUpdate(false), 20000);
 

@@ -16,6 +16,9 @@
 
 
 
+
+## 2026-12-03 · web (17)
+- Updates now also arrive during a sit: when you switch away from Focus, it loads the new version, and the sit carries on where it was.
 ## 2026-12-03 · web (16)
 - Fix: in Deep focus with the Forest look, holding to end showed nothing, so a sit could not be ended. The "Give up?" check now appears there too.
 - Deep focus: the menu button no longer sits on top of the mute button.
