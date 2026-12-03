@@ -6,6 +6,9 @@
 
 
 
+
+## 2026-12-03 · web (7)
+- Timer settings: the bell sound and interval bell choices are gone (interval bell off). The looks are now called Classic and Forest.
 ## 2026-12-03 · web (6)
 - Less crowded: smaller buttons everywhere (Start/Deep focus, pause, −5/+5, settings, tabs). The tree on the Sit page now takes only the room that is left, so it never covers the label or pushes the controls under Deep focus.
 ## 2026-12-03 · web (5)
