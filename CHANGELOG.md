@@ -18,6 +18,10 @@
 
 
 
+## 2026-12-05 · web (3)
+- Mars never blocks any more. Phones turn sideways by themselves when Mars opens (the Focus app always; a phone browser when it allows it). If a phone stays upright, Mars still plays, with the buttons arranged to fit.
+- Tablets and laptops play Mars at any size, with bigger controls on big screens.
+
 ## 2026-12-05 · web (2)
 - Sit page: a new 3D tree on a round grass island (Stylized Nature MegaKit by Quaternius, CC0). It grows with the sit, blossoms at half way, gets its own fruit near the end (lemons, cherries, cones…), a golden fruit after sits of 90 minutes or more, and turns to dry wood if you give up. A small flag shows the label colour. During a sit in Deep focus it redraws about once a second to save the battery.
 - Mars: tap Week 1–4 inside a glass house and the camera looks straight down on that bed, with Gasim beside it; tap any tree to see it or pick its fruit. Tap the week again, or walk, to go back.

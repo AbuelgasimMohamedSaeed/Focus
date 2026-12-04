@@ -1203,6 +1203,10 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
 #mw #m_joy{position:absolute;left:22px;bottom:58px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);pointer-events:none;display:none}
 #mw #m_joy i{position:absolute;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55)}
 #mw #m_tag{position:absolute;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#222;font-size:12px;font-weight:600;transform:translate(-50%,-100%);pointer-events:none;display:none}
+@media (min-width:1100px) and (min-height:700px){#mw .dock{transform:scale(1.25);transform-origin:bottom right}#mw .mb-back{transform:scale(1.2);transform-origin:top left}#mw .m-wks{transform:translateX(-50%) scale(1.15);transform-origin:top center}#mw .hud,#mw .msg{font-size:14px}}
+@media (min-width:1700px) and (min-height:900px){#mw .dock{transform:scale(1.45)}#mw .m-wks{transform:translateX(-50%) scale(1.3)}}
+#mw.tall .m-wks{top:calc(92px + env(safe-area-inset-top,0px))}
+#mw.tall .mb-wake{bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}#mw.tall #m_hint{display:none}
 #mw #m_rot{position:absolute;inset:0;z-index:9;background:rgba(16,10,18,.82);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px}
 #mw #m_rot[hidden]{display:none}
 #mw #m_rot b{font-size:18px}
@@ -1438,6 +1442,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     S.mars = Object.assign({ spent: 0, fruit: 0, ripe: {}, watered: {} }, S.mars || {});
     const phone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600, land = phone && window.FocusAndroid && typeof FocusAndroid.landscape === 'function';
     if (land) try { FocusAndroid.landscape(true); } catch (e) {}
+    else if (phone) { const d = document.documentElement; try { (d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : Promise.reject()).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).then(() => { marsLocked = true; }).catch(() => {}); } catch (e) {} }
     const key = allSits().filter(x => x.tree).length + '|' + (S.board.name || '') + '|' + (S.mars.deco || 0) + '|' + ((S.mars.robotUntil || 0) > Date.now());
     if (marsApp && marsKey === key) { marsApp.resume(); return; }
     if (marsApp) { marsApp.destroy(); marsApp = null; }
@@ -1453,7 +1458,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       catch (e) { marsApp = null; marsFail('Mars couldn’t start on this device.'); }
     }), () => marsFail('Mars needs the internet the first time.'));
   }
-  function marsClose() { $('marsLayer').hidden = true; if (marsApp) marsApp.pause(); try { window.FocusAndroid && typeof FocusAndroid.landscape === 'function' && FocusAndroid.landscape(false); } catch (e) {} }
+  let marsLocked = false;
+  function marsClose() { if (marsLocked) { marsLocked = false; try { screen.orientation.unlock(); } catch (e) {} try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} } $('marsLayer').hidden = true; if (marsApp) marsApp.pause(); try { window.FocusAndroid && typeof FocusAndroid.landscape === 'function' && FocusAndroid.landscape(false); } catch (e) {} }
   $('marsGo').addEventListener('click', marsOpen);
   $('gardenSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; gardenP = b.dataset.p; paintGarden(); });
   function allSits() {
@@ -4780,7 +4786,7 @@ $('bWater').onclick=()=>{const d=curDome();if(!d){say('Walk into a glass house t
  for(let i=0;i<160;i++){const a=Math.random()*6.28,r=Math.random()*(d.r-.6),p=L2W(d,Math.cos(a)*r,Math.sin(a)*r);const dr=new T.Mesh(new T.CylinderGeometry(.006,.006,.12,4),mat(0xbfe6ff,{emissive:0x4a8ac0,emissiveIntensity:.4,transparent:true,opacity:.7}));dr.position.set(p.x,1.5+Math.random()*(d.r-1.5),p.z);dr.userData.v=Math.random()*2;S.add(dr);drops.push(dr);}
  setTimeout(()=>{trees.filter(t=>t.userData.dome===di&&t.userData.wilt).forEach(t=>wilt(t,false));d.wilted=false;},1500);say('Watered the '+d.month+' glass house: 20 water');};
 $('bView').onclick=()=>{view=view==='walk'?'top':'walk';$('bView').querySelector('span').textContent=view==='walk'?'View':'Top';say(view==='top'?'Top view: see your garden and Gasim from above':'Walk view: right thumb turns the camera');};
-const isPhone=coarse&&Math.min(screen.width,screen.height)<600;function chkRot(){$('rot').hidden=!(isPhone&&!opts.autoLand&&box.clientHeight>box.clientWidth);}addEventListener('resize',chkRot);chkRot();
+const isPhone=coarse&&Math.min(screen.width,screen.height)<600;let rotT=0;function chkRot(){const tall=isPhone&&!opts.autoLand&&box.clientHeight>box.clientWidth;$('rot').hidden=true;box.classList.toggle('tall',tall);if(tall&&!rotT){rotT=1;say('Tip: turn your phone sideways for a wider view. Tap Wake up.');}}addEventListener('resize',chkRot);chkRot(); // never blocks: phones are turned sideways by the app (or by the browser when it can); tall screens still play
 $('bFull').onclick=()=>{const d=document.documentElement;try{(d.requestFullscreen?d.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}};
 $('bNight').onclick=()=>{night=!night;S.background=sky(night);S.fog.color.copy(C(night?0x1c1636:0xecbb8b));sun.intensity=night?.25:2.4;sun.color.copy(C(night?0x9db0ff:0xffdcb0));hemi.intensity=night?.22:.95;sunSpr.visible=sunGlow.visible=!night;earthU.hazeK.value=night?0:.24;stars.material.opacity=night?1:0;winM.emissiveIntensity=night?2.2:.25;houseLight.intensity=night?1.6:0;plateLight.intensity=night?3:0;pBulb.material.emissiveIntensity=night?2.5:.2;decoLamps.forEach(b=>b.material.emissiveIntensity=night?2.6:.5);hbulb.material.emissiveIntensity=night?3:.4;domes.forEach(d=>{d.lamp.intensity=night?2.2:0;d.bulb.material.emissiveIntensity=night?3:.15;});dust.material.opacity=night?.2:.55;};
 // ---------- loop ----------
