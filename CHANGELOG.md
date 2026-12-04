@@ -18,6 +18,20 @@
 
 
 
+## 2026-12-05 · web (2)
+- Sit page: a new 3D tree on a round grass island (Stylized Nature MegaKit by Quaternius, CC0). It grows with the sit, blossoms at half way, gets its own fruit near the end (lemons, cherries, cones…), a golden fruit after sits of 90 minutes or more, and turns to dry wood if you give up. A small flag shows the label colour. During a sit in Deep focus it redraws about once a second to save the battery.
+- Mars: tap Week 1–4 inside a glass house and the camera looks straight down on that bed, with Gasim beside it; tap any tree to see it or pick its fruit. Tap the week again, or walk, to go back.
+- Mars: Gasim walks, jogs and stands with real motion (Universal Animation Library, Quaternius, CC0) and waves with an open hand.
+- Mars: Earth is now NASA's Blue Marble photo, with clouds.
+- Mars care: water lives in a tank you fill with coins (20 water = 10 coins), a bigger tank, a watering robot (50 coins a month; trees get thirsty, never die), and a market rover on Friday and Saturday that buys fruit for 2 coins each. A morning line says how many glass houses are thirsty and trees are ready to pick.
+- Zikr decorations: each day your daily Zikr is done, 3 flowers, lamps or stones appear along the paths on Mars.
+- New pages in the side menu: Timeline (every sit as a ticket, finished Zikr, challenges and new trees; jump to any day with the calendar), Challenges (daily, weekly and big goals with coins and rare trees, plus the Plant book), Sounds (rain, storm, window rain, fire, ocean, stream, crickets and owls, café; mix them, use scenes, save your own; a sound button on the Sit page and in Deep focus), Wisdoms (favourites and your own words).
+- A calm wisdom card when Focus opens (at most every 3 hours) and when your daily Zikr is done.
+- Focus tools in Settings: intention before Start, three breaths, reflection after each sit (focus 1–5, what got done), soft buzz every 5 minutes, calm night mode after 10 pm, one rest day a week for your streak.
+- Progress: weekly goal ring, this week by label, your best hours, a weekly letter, and your year as a heatmap.
+- Dhikr: hold an item to mark it done outside the app (counts as a normal finish, works for the hizb and the verses too).
+- Soft button and planting sounds (Kenney Interface Sounds, CC0).
+
 ## 2026-12-05 · web · app
 - Mars: the doubled solar panels near the base are gone, along with the invisible walls where the old panels stood.
 - Mars: a new Earth, big and far away in the sky, lit by the sun with a soft blue edge; a cleaner sun with a white core, a thin blue halo (as on Mars) and a wide warm glow.

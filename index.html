@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.1">
+<meta name="focus-build" content="2026-12-05.2">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -1381,6 +1381,11 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
 #mw canvas{display:block;width:100%;height:100%}
 #mw .hud{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;gap:8px;color:#fff;font-size:12px;text-shadow:0 1px 3px #000;pointer-events:none}
 #mw .hud b{font-weight:600}
+#mw .m-wks{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:4;padding:5px;border-radius:18px;background:rgba(18,12,20,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16)}
+#mw .m-wks[hidden]{display:none}
+#mw .m-wks button{border:0;border-radius:13px;background:transparent;color:#fff;padding:7px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:background-color .25s,transform .2s}
+#mw .m-wks button b{font:600 13px/1 var(--sans)}#mw .m-wks button small{font:500 10.5px/1 var(--sans);opacity:.72}
+#mw .m-wks button.on{background:#fff;color:#1d1410}#mw .m-wks button:active{transform:scale(.94)}#mw .m-wks button[disabled]{opacity:.35}
 #mw .msg{position:absolute;left:12px;right:136px;top:30px;color:#fff;font-size:12px;opacity:.92;text-shadow:0 1px 3px #000;pointer-events:none}
 #mw .bar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #mw .bar button{background:rgba(20,12,24,.62);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer}
@@ -1603,9 +1608,12 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (!ms.length) { const d = new Date(); ms = [{ k: d.getFullYear() * 12 + d.getMonth(), list: [] }]; }
     const last = allSits().filter(x => x.tree && x.min >= 1).reduce((a, x) => Math.max(a, (x.start || 0) + x.min * 60000), 0);
     return ms.map(o => { const name = new Date(Math.floor(o.k / 12), o.k % 12, 1).toLocaleDateString('en', { month: 'long' });
+      if ((S.mars.robotUntil || 0) > Date.now()) S.mars.watered[name] = Date.now(); // the robot keeps them watered while it has charge
       return { name, list: o.list, wilted: !!last && Date.now() - Math.max(last, S.mars.watered[name] || 0) > 2 * 864e5 }; }); // no sit for 2 days: the trees get thirsty; watering brings them back
   }
-  const marsWater = () => Math.max(0, allSits().filter(x => x.tree === 1 && !x.hid).reduce((a, x) => a + x.min, 0) - (S.mars.spent || 0)); // 1 water for every minute of a sit whose tree lived
+  const marsOldWater = () => Math.max(0, allSits().filter(x => x.tree === 1 && !x.hid).reduce((a, x) => a + x.min, 0) - (S.mars.spent || 0)); // the old rule: 1 water a minute
+  const tankCap = () => 100 + 60 * ((S.mars && S.mars.tankLv) || 0);
+  const marsWater = () => { S.mars = Object.assign({ spent: 0, fruit: 0, ripe: {}, watered: {} }, S.mars || {}); if (S.mars.tank == null) S.mars.tank = Math.min(tankCap(), marsOldWater()); return S.mars.tank; }; // water now lives in a tank, filled with coins
   let marsApp = null, marsKey = '';
   function loadThree(ok, bad) {
     if (window.THREE) return ok();
@@ -1616,7 +1624,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (marsAssets.p) return marsAssets.p;
     const base = 'assets/mars/', one = f => new Promise(res => new THREE.TextureLoader().load(base + f, t => res(t), undefined, () => res(null)));
     const gl = window.THREE.GLTFLoader ? Promise.resolve() : new Promise(res => { const sc = document.createElement('script'); sc.src = 'third-party/GLTFLoader.js'; sc.onload = sc.onerror = () => res(); document.head.appendChild(sc); });
-    marsAssets.p = Promise.all([gl, one('sand.jpg'), one('sand_n.jpg'), one('bark.jpg'), one('leaf_atlas.png'), one('leaf_atlas_g.png')]).then(r => ({ sand: r[1], sandN: r[2], bark: r[3], leaf: r[4], leafG: r[5] }));
+    marsAssets.p = Promise.all([gl, one('sand.jpg'), one('sand_n.jpg'), one('bark.jpg'), one('leaf_atlas.png'), one('leaf_atlas_g.png'), one('earth.jpg')]).then(r => ({ sand: r[1], sandN: r[2], bark: r[3], leaf: r[4], leafG: r[5], earth: r[6] }));
     return marsAssets.p;
   }
   function marsFail(msg) { const L = $('marsLayer'); L.innerHTML = '<div class="mars-wait"><span></span><button class="mini" id="marsBack2">Back</button></div>'; L.querySelector('span').textContent = msg; $('marsBack2').onclick = marsClose; }
@@ -1625,7 +1633,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     S.mars = Object.assign({ spent: 0, fruit: 0, ripe: {}, watered: {} }, S.mars || {});
     const phone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600, land = phone && window.FocusAndroid && typeof FocusAndroid.landscape === 'function';
     if (land) try { FocusAndroid.landscape(true); } catch (e) {}
-    const key = allSits().filter(x => x.tree).length + '|' + (S.board.name || '');
+    const key = allSits().filter(x => x.tree).length + '|' + (S.board.name || '') + '|' + (S.mars.deco || 0) + '|' + ((S.mars.robotUntil || 0) > Date.now());
     if (marsApp && marsKey === key) { marsApp.resume(); return; }
     if (marsApp) { marsApp.destroy(); marsApp = null; }
     L.innerHTML = '<div class="mars-wait">Loading Mars…</div>';
@@ -1634,7 +1642,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       L.innerHTML = ''; L.appendChild($('marsTpl').content.cloneNode(true)); marsKey = key;
       try {
         marsApp = window.marsBoot({ months: marsMonths(), name: S.board.name || '', onBack: marsClose, autoLand: land, water: marsWater(), fruit: S.mars.fruit, base: 'assets/mars/', tex,
-          onWater: name => { S.mars.spent = (S.mars.spent || 0) + 20; S.mars.watered[name] = Date.now(); save(); },
+          onWater: name => { S.mars.tank = Math.max(0, marsWater() - 20); S.mars.watered[name] = Date.now(); save(); }, deco: S.mars.deco || 0, robot: (S.mars.robotUntil || 0) > Date.now(),
           onFruit: (id, n, ripeAt) => { S.mars.fruit = (S.mars.fruit || 0) + n; S.mars.ripe[id] = ripeAt; const ks = Object.keys(S.mars.ripe); if (ks.length > 400) ks.sort((a, b) => a - b).slice(0, ks.length - 400).forEach(k => delete S.mars.ripe[k]); save(); } });
       }
       catch (e) { marsApp = null; marsFail('Mars couldn’t start on this device.'); }
@@ -1666,8 +1674,13 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const live = runningMin();
     if (live) byDay[dkey(S.running.startAt)] = (byDay[dkey(S.running.startAt)] || 0) + live;
     const total = sits.reduce((a, s) => a + s.min, 0) + live;
-    let streak = 0, d = byDay[today] ? today : addDays(today, -1);
-    while (byDay[d]) { streak++; d = addDays(d, -1); }
+    let streak = 0, d = byDay[today] ? today : addDays(today, -1), i = 0, rest = -99;
+    for (;;) { // one rest day a week keeps the streak (when turned on); the rest day itself adds nothing
+      if (byDay[d]) streak++;
+      else if (S.restDay && i - rest >= 7 && streak > 0 && byDay[addDays(d, -1)]) rest = i;
+      else break;
+      d = addDays(d, -1); i++;
+    }
     let best = 0, cur = 0, prev = null;
     Object.keys(byDay).sort().forEach(k => { cur = prev && daysBetween(prev, k) === 1 ? cur + 1 : 1; best = Math.max(best, cur); prev = k; });
     let sum14 = 0;
@@ -2216,6 +2229,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const tree = S.look === 'tree' ? (early ? 2 : 1) : 0; // 1 a tree, 2 withered: you ended early
     const keepDry = tree === 2 && min < 1 && (r.pausedAt || Date.now()) >= r.startAt; // gave up in the first minute: the dry tree still goes in the garden
     if (min >= 1 || keepDry) S.sessions.push(Object.assign({ d: dkey(r.startAt), start: r.startAt, min }, r.label ? { label: r.label } : {}, r.title ? { title: r.title } : {}, tree ? { tree, plant: plant(S.plant).id } : {}));
+    window.FX && FX.emit('sitEnd', { early, min, tree, saved: min >= 1 || keepDry, r, s: (min >= 1 || keepDry) ? S.sessions[S.sessions.length - 1] : null });
     $('sessTitle').value = ''; S.title = ''; paintHome();
     treeKey = '';
     $('doneTree').hidden = !tree; setTimeout(paintPlants, 0);
@@ -2270,7 +2284,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     S.running = { startAt: now + SETTLE, endAt: now + SETTLE + S.pick * 60000, planned: S.pick, up: !!S.countUp && S.look !== 'tree' }; // the Forest look always counts down: the tree grows toward the end
     if (label) S.running.label = label;
     const title = ($('sessTitle').value || '').trim().slice(0, 60); if (title) S.running.title = title;
-    save(); resumeSit();
+    save(); resumeSit(); window.FX && FX.emit('sitStart', S.running);
   }
   $('startBtn').addEventListener('click', () => (S.running ? openRun() : startSit()));
 
@@ -2405,6 +2419,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   function treeSVG(f, dead, mini, kind) { const u = 't' + (++treeUid); return '<svg viewBox="0 0 200 200">' + islandSVG(dead, u, true) + plantSVG(f, dead, kind, u) + '</svg>'; }
   // the big scene: built once, then only the plant is redrawn, so the sway and the fireflies never restart
   function treeScene(el, f, dead, kind, done) {
+    if (window.Grove && Grove.show(el, f, dead, kind, done)) return; // the 3D island and tree, when it can run here
     const hr = new Date().getHours(), sky = hr >= 19 || hr < 6 ? 'night' : hr >= 17 ? 'dusk' : 'day';
     const SKY = { day: ['#9fe7a8', '#c8f5c0', '#ecffd9', '#f6ffe8'], dusk: ['#ffc98f', '#f7b4a8', '#fde2c8', '#fff2e2'], night: ['#1f3a6b', '#2c4f86', '#6f8fc4', '#b9cdf0'] }[sky];
     const sig = (dead ? 'd' : 'l') + (done ? 'x' : '') + sky;
@@ -2502,7 +2517,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   let treeKey = '';
   // coins: 1 for each minute of a sit whose tree lived (on all your linked devices); spent ones are kept here
   const coinsEarned = () => allSits().filter(x => x.tree === 1).reduce((a, x) => a + (x.min || 0), 0);
-  const coins = () => Math.max(0, coinsEarned() - (S.spent || 0));
+  const coins = () => Math.max(0, coinsEarned() + (S.bonus || 0) - (S.spent || 0)); // bonus: challenge rewards and fruit sold at the market
   const owned = id => !plant(id).cost || (S.plants || []).includes(id);
   let plantWarn = '';
   document.body.insertBefore($('sitSetBtn'), $('menuBtn')); // timer settings: up in the top bar, nothing beside Start
@@ -2523,7 +2538,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const x = plant(b.dataset.plant);
     if (!owned(x.id)) {
       if (coins() < x.cost) { plantWarn = x.id; paintPlants(); replay($('plants').querySelector('[data-plant="' + x.id + '"]'), 'shake'); setTimeout(() => { plantWarn = ''; paintPlants(); }, 1800); return; }
-      S.spent = (S.spent || 0) + x.cost; S.plants = (S.plants || []).concat(x.id); haptic && haptic();
+      S.spent = (S.spent || 0) + x.cost; S.plants = (S.plants || []).concat(x.id); S.plantAt = Object.assign(S.plantAt || {}, { [x.id]: Date.now() }); haptic && haptic(); window.FX && FX.emit('plantUnlock', x);
     }
     S.plant = x.id; save(); treeKey = ''; $('idleTree').querySelector('.t-sway svg') && delete $('idleTree').querySelector('.t-sway svg').dataset.k; paintPlants(); paintInline();
   });
@@ -2783,6 +2798,28 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const txt = S.dzText && DZ.cur && DZ.cur.hz == null && !DZ.cur.fin && t.text ? t.text : '';
     if (txt !== dzTextShown) { dzTextShown = txt; $('dzText').textContent = txt; $('dzText').hidden = !txt; if (txt) replay($('dzText'), 'in'); }
   }
+  function dzOutside(id) { // done outside the app (with a tasbih, from memory): counts as a normal finish
+    const t = dzType(id), now = Date.now();
+    if (!t || id === 'other' || dzDone(t)) return false;
+    const c = DZ.cur;
+    if (c && c.type === id && c.hz != null && !hzFinished(c) && !t.read && !t.hizb) return false;
+    if (t.read) DZ.log.push({ start: now, end: now, at: now, goal: 0, rounds: 0, count: 0, type: id, read: 1 });
+    else if (t.hizb) DZ.log.push({ start: now, end: now, at: now, goal: t.goal, rounds: 1, count: t.goal, type: id, hizb: 1 });
+    else { const from = dzPeriod(t), n = DZ.log.filter(e => e.type === id && dzAt(e) >= from).reduce((a, e) => a + eCount(e), 0) + (c && c.type === id && !t.once ? (c.rounds || 0) * c.goal : 0), need = Math.max(1, dzGoal(t) - n);
+      DZ.log.push({ start: now, end: now, at: now, goal: need, rounds: 1, count: need, type: id }); }
+    if (c && c.type === id) { if (t.read || t.hizb) { c.fin = 1; c.hz = curPages(c).length; c.end = c.roundAt = now; } else if (t.once) { c.rounds = 1; c.count = c.goal; c.fin = 1; c.end = c.roundAt = now; } }
+    save(); paintDhikr(); try { dzPush(); } catch (e) {}
+    return true;
+  }
+  function zikrDay() { // the daily Zikr all done: يا حي يا قيوم with the hizb, يا لطيف and الصلاة الأمية
+    const ids = ['qayyum', 'latif', 'hbb'];
+    if (!ids.every(id => dzDone(dzType(id)))) return;
+    const k = new Date(dzDayStart() + 6 * 3600e3).toISOString().slice(0, 10);
+    S.zikrDays = S.zikrDays || {};
+    if (S.zikrDays[k]) return;
+    S.zikrDays[k] = Date.now(); save();
+    window.FX && FX.emit('zikrDay', k);
+  }
   function dzPanel(open) {
     $('dzPanel').hidden = !open; $('dzType').setAttribute('aria-expanded', open); $('dzNote').hidden = true;
   }
@@ -2808,7 +2845,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   $('dzRing').style.strokeDasharray = RING;
   const dzDate = t => new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' +
     new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
-  function paintDhikr() {
+  function paintDhikr() { paintDhikr0(); setTimeout(zikrDay, 0); }
+  function paintDhikr0() {
     let c = DZ.cur;
     const k = dkey(Date.now()), ty = curType();
     if (c && ty.hizb && c.hz == null && c.rounds >= 1 && !c.fin) { c.hz = -1; c.rounds = 1; c.count = c.goal; } // 174 was already reached before this update
@@ -4410,7 +4448,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     location.reload(); // simplest way back to a clean page in the other language
   });
   if (S.lang === 'ar') {
-    const AR = {"Seneca · On the Shortness of Life":"سينيكا · في قِصَر الحياة","Marcus Aurelius · Meditations":"ماركوس أوريليوس · التأملات","Laozi · Tao Te Ching":"لاو تزو · كتاب الطريق والفضيلة","Anne Lamott":"آن لاموت","Jon Kabat-Zinn":"جون كابات زين","Friedrich Nietzsche":"فريدريش نيتشه","Hadith · Bukhari & Muslim":"حديث · البخاري ومسلم","Hadith · Tirmidhi":"حديث · الترمذي","Hadith · Muslim":"حديث · مسلم","Hadith · Bukhari":"حديث · البخاري","English":"English","Deep focus":"تركيز عميق","More":"المزيد","Mini window":"نافذة صغيرة","Rounds done":"الجولات المكتملة","Goal reached":"بلغت الهدف","Counting is closed for today":"العدّ مغلق لهذا اليوم","Read the hizb · 3 parts":"اقرأ الحزب · 3 أجزاء","Back":"رجوع","Reading…":"تقرأ…","Read it first":"اقرأه أولًا","Hold for next":"اضغط مطوّلًا للتالي","Hold to finish":"اضغط مطوّلًا للإنهاء","Back at 7 pm":"يعود الساعة 7 مساءً","Finish this first":"أكمل هذا أولًا","Focus updated":"تمّ تحديث Focus","Your garden":"حديقتك","Planting your seed · cancel costs nothing":"تُزرع بذرتك · الإلغاء مجاني","Cancelled · nothing was planted":"أُلغيت · لم يُزرع شيء","Walk inside on Mars ›":"تمشَّ داخل المريخ ‹","Loading Mars…":"جارٍ تحميل المريخ…","Mars needs the internet the first time.":"يحتاج المريخ إلى الإنترنت أول مرة.","Mars couldn’t start on this device.":"تعذّر تشغيل المريخ على هذا الجهاز.","Focused time":"وقت التركيز","tree":"شجرة","trees":"أشجار","Menu":"القائمة","Mini window":"نافذة صغيرة","Settings":"الإعدادات","Choose a tree":"اختر شجرة","Add session title…":"أضف عنوانًا للجلسة…","Give up?":"تستسلم؟","Your tree will wither.":"ستذبل شجرتك.","Give up":"استسلام","Keep going":"واصل","You earn 1 coin for every minute of a sit whose tree lives. All trees are free to unlock.":"تكسب عملة عن كل دقيقة من جلسة تعيش شجرتها. كل الأشجار مجانية.","Day":"يوم","Week":"أسبوع","Month":"شهر","Year":"سنة","See your garden ›":"شاهد حديقتك ‹","Nothing planted yet. Start a sit with the Forest look and your trees grow here.":"لم تُزرع شجرة بعد. ابدأ جلسة بشكل الغابة وستنمو أشجارك هنا.","Look":"الشكل","Classic":"كلاسيكي","Forest":"غابة","Plant":"النبتة","Oak":"بلوط","Pine":"صنوبر","Cherry blossom":"زهر الكرز","Autumn maple":"قيقب الخريف","Birch":"بتولا","Lemon tree":"شجرة ليمون","Jacaranda":"جاكاراندا","Golden ginkgo":"جنكة ذهبية","Blue spruce":"تنّوب أزرق","Japanese red maple":"قيقب ياباني أحمر","Weeping willow":"صفصاف باكٍ","Baobab":"باوباب","Rainbow eucalyptus":"كافور قوس قزح","Dragon blood tree":"شجرة دم الأخوين","Your forest":"غابتك","1 tree this week":"شجرة واحدة هذا الأسبوع","Start a sit with the tree look to plant your first tree.":"ابدأ جلسة بشكل الشجرة لتزرع أول شجرة.","Scroll to the end":"انزل إلى آخره","Read the hizb · 7 parts":"اقرأ الحزب · 7 أجزاء","Morning read done":"قراءة الصباح تمّت","Night read done":"قراءة الليل تمّت","Evening read done":"قراءة المساء تمّت","Nothing due now":"لا شيء الآن","Next at 5 am":"التالية الساعة 5 صباحًا","Next at 5 pm":"التالية الساعة 5 مساءً","Read":"قُرئت","Reminder at 7 pm":"تذكير الساعة 7 مساءً","Today’s goal done":"هدف اليوم مكتمل","Random":"عشوائي","Tap the heart on words you love first":"اضغط القلب على الكلمات التي تحبها أولًا","Show text":"إظهار النص","Tap sound":"صوت النقر","Dhikr type":"نوع الذِّكر","This week":"هذا الأسبوع","No sits yet this week":"لا جلسات بعد هذا الأسبوع","Pick a dhikr from the circle at the top, or type how many you want to count.":"اختر ذِكرًا من الدائرة في الأعلى، أو اكتب العدد الذي تريده.","Save photo in HD":"احفظ الصورة بدقة عالية","Saving…":"جارٍ الحفظ…","Saving the photo…":"جارٍ حفظ الصورة…","Saved to your Downloads folder":"حُفظت في مجلد التنزيلات","Couldn’t save the photo. Check your internet.":"تعذّر حفظ الصورة. تحقّق من الإنترنت.","Update the Focus app to save photos":"حدّث تطبيق Focus لحفظ الصور","Pick a topic, then get one photo or download a pack of 8. Each device only shows photos that fit its screen, and downloaded photos work offline.":"اختر موضوعًا، ثم اجلب صورة أو نزّل حزمة من 8. كل جهاز يعرض فقط الصور المناسبة لشاشته، والصور المنزّلة تعمل دون إنترنت.","Paused":"متوقّف مؤقتًا","Pause":"إيقاف مؤقت","Resume":"متابعة","Go on":"تابع","Tap to pause · hold to end":"اضغط للإيقاف المؤقت · اضغط مطوّلًا للإنهاء","Paused · hold to end":"متوقّف مؤقتًا · اضغط مطوّلًا للإنهاء","Tap the check when you’re ready":"اضغط علامة الصح عندما تكون جاهزًا","Laptop":"الحاسوب","Android":"أندرويد","Browser":"متصفح","Device":"جهاز","This device":"هذا الجهاز","Open now":"مفتوح الآن","Sure?":"متأكد؟","Leave deep focus":"الخروج من التركيز العميق","Hide photo":"إخفاء الصورة","Show photo":"إظهار الصورة","Back to the timer":"العودة للمؤقّت","This name is already used by other devices. To add this one, open Focus on one of them: Progress › Leaderboard ›":"هذا الاسم مستخدم على أجهزة أخرى. لإضافة هذا الجهاز، افتح Focus على أحدها: التقدّم › لوحة المتصدّرين ›","Add a device":"أضف جهازًا",", then type the code it shows here.":"، ثم اكتب الرمز الذي يظهر هنا.","Code, like ABCD-EFGH":"الرمز، مثل ABCD-EFGH","Link":"ربط","Your devices with this name share one live timer":"أجهزتك بهذا الاسم تتشارك مؤقّتًا واحدًا مباشرًا","Type this code on your other device":"اكتب هذا الرمز على جهازك الآخر","Start, change or end a sit on any of your linked devices and the others follow. A new device can only use your name with a code from one of them. Everyone using Focus can see the board.":"ابدأ جلسة أو غيّرها أو أنهِها على أي جهاز مربوط وستتبعه الأجهزة الأخرى. لا يستطيع جهاز جديد استخدام اسمك إلا برمز من أحدها. كل مستخدمي Focus يرون اللوحة.","Ended on your other device":"انتهت على جهازك الآخر","That code isn’t right, or it has expired":"الرمز غير صحيح أو انتهت صلاحيته","Only this device so far":"هذا الجهاز فقط حتى الآن","Fajr time":"وقت الفجر","Dhuhr time":"وقت الظهر","Asr time":"وقت العصر","Maghrib time":"وقت المغرب","Isha time":"وقت العشاء","Language":"اللغة","Sit":"جلسة","Dhikr":"ذِكر","Progress":"التقدّم","App Time":"وقت التطبيقات","Focus":"Focus","Start":"ابدأ","Begin":"ابدأ","Cancel":"إلغاء","Done":"تم","Delete":"حذف","Remove":"إزالة","Watch":"راقب","Change":"تغيير","Restore":"استعادة","Set up":"إعداد","Turn on":"تشغيل","turn on":"شغّل","Off":"إيقاف","On":"تشغيل","Not now":"ليس الآن","Open settings":"فتح الإعدادات","Settings":"الإعدادات","Find":"ابحث","Timer":"المؤقّت","Session length":"مدة الجلسة","Timer settings":"إعدادات المؤقّت","Bell, interval and timer":"الجرس والفاصل والمؤقّت","Bell sound":"صوت الجرس","Interval bell":"جرس الفاصل","Timer direction":"اتجاه المؤقّت","Count down":"عدّ تنازلي","Count up from 0":"عدّ تصاعدي من 0","Every 5m":"كل 5 د","Bowl":"وعاء","Ring":"رنين","Hand bell":"جرس يدوي","Temple":"معبد","Tingsha":"تينغشا","Tick":"تكتكة","Silence the sound":"أسكت الصوت","Sound on":"الصوت يعمل","Sound off":"الصوت مغلق","Turn the sound back on":"أعد تشغيل الصوت","Silent: no bells or ticking":"صامت: بلا أجراس ولا تكتكة","5 minutes less":"5 دقائق أقل","5 minutes more":"5 دقائق أكثر","+ 5 min":"+ 5 د","− 5 min":"− 5 د","Scroll or drag the time to change it, 5 minutes per step. You get 10 seconds to settle, then a bell starts your sit.":"مرّر أو اسحب الوقت لتغييره، 5 دقائق في كل خطوة. لديك 10 ثوانٍ لتستقر، ثم يبدأ الجرس جلستك.","Hold to end":"اضغط مطوّلًا للإنهاء","Session complete":"اكتملت الجلسة","Start fresh":"ابدأ من جديد","Get settled · the bell starts your sit":"استقر · الجرس يبدأ جلستك","Ended early · logged":"انتهت مبكرًا · سُجّلت","Ended early · under a minute, not logged":"انتهت مبكرًا · أقل من دقيقة، لم تُسجّل","Gave up · the dry tree is in your garden":"استسلمت · الشجرة اليابسة في حديقتك","· tap Done when ready":"· اضغط تم عندما تكون جاهزًا","· counts up":"· عدّ تصاعدي","· scroll to change":"· مرّر للتغيير","extra counts every 5 min":"الإضافي يُحسب كل 5 د","counting up to":"العدّ حتى","min extra":"د إضافية","Mini window":"نافذة صغيرة","Mini window, stays on top":"نافذة صغيرة تبقى في الأعلى","Full screen":"ملء الشاشة","Full screen (or double-click the background)":"ملء الشاشة (أو انقر مرتين على الخلفية)","Exit full screen":"الخروج من ملء الشاشة","Exit full screen (Esc)":"الخروج من ملء الشاشة (Esc)","Back to full view":"العودة للعرض الكامل","This browser can't keep the screen on. Set Auto-Lock to Never while you sit.":"هذا المتصفح لا يُبقي الشاشة مضاءة. اضبط القفل التلقائي على أبدًا أثناء الجلسة.","This browser can’t make a mini window. Update Chrome or Edge.":"هذا المتصفح لا يدعم النافذة الصغيرة. حدّث Chrome أو Edge.","Label":"التصنيف","Labels":"التصنيفات","Add a label":"أضف تصنيفًا","Add label":"أضف تصنيفًا","Label color":"لون التصنيف","New label name":"اسم تصنيف جديد","New label, e.g. Study":"تصنيف جديد، مثل دراسة","Study":"دراسة","Work":"عمل","Reading":"قراءة","Show another wisdom":"حكمة أخرى","Tap for another":"اضغط لأخرى","Wherever you go, there you are.":"أينما ذهبت، فأنت هناك.","It is not that we have a short time to live, but that we waste a lot of it.":"ليس لأن وقتنا في الحياة قصير، بل لأننا نضيع الكثير منه.","A journey of a thousand miles begins with a single step.":"رحلة الألف ميل تبدأ بخطوة واحدة.","Almost everything will work again if you unplug it for a few minutes, including you.":"كل شيء تقريبًا يعود للعمل إذا فصلته بضع دقائق، وأنت كذلك.","He who has a why to live can bear almost any how.":"من يملك سببًا ليعيش يستطيع أن يتحمّل أي كيف تقريبًا.","The best time to plant a tree was twenty years ago. The second best time is now.":"أفضل وقت لزراعة شجرة كان قبل عشرين عامًا، وثاني أفضل وقت هو الآن.","Do every act of your life as though it were the very last act of your life.":"افعل كل عمل في حياتك كأنه آخر عمل فيها.","The impediment to action advances action. What stands in the way becomes the way.":"ما يعيق الفعل يدفعه. وما يقف في الطريق يصبح هو الطريق.","Arabic proverb":"مثل عربي","Proverb":"مثل","al-Hasan al-Basri":"الحسن البصري","Imam al-Shafi‘i":"الإمام الشافعي","Dhikr history":"سجل الذِّكر","History":"السجل","Count one":"عُدّ واحدة","Goal":"الهدف","Your goal":"هدفك","Type how many you want to count, then press Begin.":"اكتب العدد الذي تريده، ثم اضغط ابدأ.","Type a number from 1 to 100,000.":"اكتب رقمًا من 1 إلى 100,000.","· tap anywhere to count":"· اضغط في أي مكان للعدّ","· click anywhere to count":"· انقر في أي مكان للعدّ","Goal reached · keep going or Start fresh":"بلغت الهدف · استمر أو ابدأ من جديد","Tap again to save and start fresh":"اضغط مجددًا للحفظ والبدء من جديد","No sessions yet. Each time you press Start fresh, the session is saved here.":"لا جلسات بعد. كلما ضغطت ابدأ من جديد تُحفظ الجلسة هنا.","My progress":"تقدّمي","Leaderboard":"لوحة المتصدّرين","Progress view":"عرض التقدّم","Daily minutes":"الدقائق اليومية","Minutes each day, last 14 days":"الدقائق كل يوم، آخر 14 يومًا","Last 14 days":"آخر 14 يومًا","last 14 days":"آخر 14 يومًا","Total time":"الوقت الكلي","Total time, last 30 days":"الوقت الكلي، آخر 30 يومًا","Last 30 days":"آخر 30 يومًا","Daily goal":"الهدف اليومي","Goal met":"تحقّق الهدف","Under goal":"دون الهدف","Current streak":"السلسلة الحالية","Best streak":"أفضل سلسلة","Daily average":"المتوسط اليومي","Today":"اليوم","Finish a sit to see your minutes":"أنهِ جلسة لترى دقائقك","Your total grows here with every sit":"يكبر مجموعك هنا مع كل جلسة","No sits yet. Each one you finish shows up here.":"لا جلسات بعد. كل جلسة تنهيها تظهر هنا.","History cleared. Your total time still counts every sit.":"مُسح السجل. وقتك الكلي ما زال يحسب كل جلسة.","Tap again to delete":"اضغط مجددًا للحذف","no streak yet":"لا سلسلة بعد","Theme":"المظهر","Dark or light":"داكن أو فاتح","Dark":"داكن","Light":"فاتح","Background":"الخلفية","Plain":"سادة","Language":"اللغة","English or Arabic":"الإنجليزية أو العربية","Backup":"النسخ الاحتياطي","Save backup file":"احفظ ملف نسخة","Restore from file":"استعد من ملف","Replace my progress":"استبدل تقدّمي","Your progress lives on this device only.":"تقدّمك محفوظ على هذا الجهاز فقط.","Your progress lives on this laptop only. Save a backup file every week or so.":"تقدّمك محفوظ على هذا الحاسوب فقط. احفظ نسخة كل أسبوع تقريبًا.","Backed up automatically to Download › Focus backups (last 30 days kept).":"يُنسخ تلقائيًا إلى التنزيلات › Focus backups (تُحفظ آخر 30 يومًا).","Restore cancelled. Nothing changed.":"أُلغيت الاستعادة. لم يتغيّر شيء.","Found your backup":"وُجدت نسختك الاحتياطية","Backup saved to Download › Focus backups.":"حُفظت النسخة في التنزيلات › Focus backups.","That file isn’t a Focus backup. Choose a file named focus-backup-….json (older still-backup files work too).":"هذا الملف ليس نسخة من Focus. اختر ملفًا باسم focus-backup-….json.","App Time page":"صفحة وقت التطبيقات","See how long you spend in your apps":"اعرف كم تقضي في تطبيقاتك","Line at the top of the screen":"خط أعلى الشاشة","Needs Accessibility to draw over the status bar":"يحتاج إمكانية الوصول ليُرسم فوق شريط الحالة","On · shows your time left over other apps":"يعمل · يُظهر وقتك المتبقي فوق التطبيقات الأخرى","Needs \"Display over other apps\"":"يحتاج «الظهور فوق التطبيقات الأخرى»","Shows your time left over other apps":"يُظهر وقتك المتبقي فوق التطبيقات الأخرى","Shows your time left on the home screen and the apps you watch":"يُظهر وقتك المتبقي على الشاشة الرئيسية والتطبيقات التي تراقبها","Needs Accessibility to see which app is open":"يحتاج إمكانية الوصول ليعرف التطبيق المفتوح","Focus only acts on these apps. Banking and every app you don't add are left alone.":"لا يعمل Focus إلا على هذه التطبيقات. تطبيقات البنوك وكل ما لا تضيفه لا يقترب منها.","Photo topic":"موضوع الصورة","New photo":"صورة جديدة","Download 8":"نزّل 8","Download pack":"نزّل حزمة","Nature":"طبيعة","Animals":"حيوانات","Birds":"طيور","Flowers":"زهور","Sea":"بحر","Night sky":"سماء الليل","Forest":"غابة","Saved":"المحفوظة","Favorites":"المفضّلة","Add to favorites":"أضف للمفضّلة","Remove from favorites":"أزل من المفضّلة","Tap the heart on a photo you love and it waits for you here.":"اضغط القلب على صورة تحبها وستجدها هنا.","Only featured pictures, the best rated on Wikimedia Commons. Pick a topic and download a pack of up to 8. Downloaded photos work offline.":"صور مميّزة فقط، الأعلى تقييمًا في ويكيميديا كومنز. اختر موضوعًا ونزّل حزمة حتى 8. الصور المنزّلة تعمل دون إنترنت.","1 photo downloaded. It works offline now.":"نُزّلت صورة واحدة. تعمل الآن دون إنترنت.","Getting photos…":"جارٍ جلب الصور…","Connect to the internet for new photos":"اتصل بالإنترنت لصور جديدة","Could not reach the photo libraries, try again":"تعذّر الوصول لمكتبات الصور، حاول مجددًا","Pick a topic, then get one photo or download a pack of 8. Downloaded photos stay on this device and work offline.":"اختر موضوعًا، ثم اجلب صورة أو نزّل حزمة من 8. الصور المنزّلة تبقى على الجهاز وتعمل دون إنترنت.","nature":"طبيعة","animals":"حيوانات","birds":"طيور","flowers":"زهور","sea":"بحر","night":"ليل","forest":"غابة","islamic":"إسلامية","Islamic":"إسلامية","Who focuses more?":"من يركّز أكثر؟","Your name":"اسمك","For example Gasim":"مثلًا قاسم","Join the leaderboard":"انضم للوحة المتصدّرين","Everyone who uses Focus, ranked by focus time. Only your name and your daily focus minutes are shown, nothing else. Type the same name on all your devices and they add up as one.":"كل مستخدمي Focus مرتّبين حسب وقت التركيز. يظهر اسمك ودقائق تركيزك اليومية فقط، لا شيء غيرها. اكتب الاسم نفسه على كل أجهزتك لتُجمع كشخص واحد.","This week":"هذا الأسبوع","This month":"هذا الشهر","Range":"المدى","You":"أنت","you":"أنت","Same name on each of your devices":"الاسم نفسه على كل أجهزتك","Everyone using Focus can see this board. Same name = same person, so pick one nobody else uses.":"كل مستخدمي Focus يرون هذه اللوحة. الاسم نفسه = الشخص نفسه، فاختر اسمًا لا يستخدمه غيرك.","Leave the leaderboard":"غادر لوحة المتصدّرين","Tap again to leave":"اضغط مجددًا للمغادرة","no streak":"لا سلسلة","Loading the board…":"جارٍ تحميل اللوحة…","Can’t reach the board. Check your internet.":"تعذّر الوصول للوحة. تحقّق من الإنترنت.","Just you so far. Tell your friend to join with his name.":"أنت وحدك حتى الآن. اطلب من صديقك الانضمام باسمه.","Type your name first":"اكتب اسمك أولًا","The leaderboard isn’t connected yet":"لوحة المتصدّرين غير متصلة بعد","Needs one permission first":"يحتاج إذنًا واحدًا أولًا","Let Focus see your app time":"اسمح لـ Focus برؤية وقت تطبيقاتك","Tap":"اضغط",", tap":"، اضغط","in the list and tap it.":"في القائمة واضغط عليه.","Permit usage access":"السماح بالوصول للاستخدام",", then come back.":"، ثم عُد.","Your app time stays on this device. Focus only reads which apps were open and for how long.":"وقت تطبيقاتك يبقى على هذا الجهاز. يقرأ Focus فقط أي التطبيقات فُتحت وكم من الوقت.","Limits need Accessibility":"الحدود تحتاج إمكانية الوصول","Without it, Focus can't notice when you open an app whose time is up, so nothing gets blocked.":"بدونها لا يلاحظ Focus فتحك لتطبيق انتهى وقته، فلا يُحظر شيء.","Watching":"تحت المراقبة","Tap an app to give it a daily limit or open hours.":"اضغط على تطبيق لتضع له حدًا يوميًا أو ساعات فتح.","Add an app to watch":"أضف تطبيقًا للمراقبة","Everything else today":"كل ما سواها اليوم","Nothing else used today.":"لم يُستخدم شيء آخر اليوم.","Apps to watch":"تطبيقات للمراقبة","Search apps":"ابحث في التطبيقات","No app matches.":"لا تطبيق مطابق.","Watching ":"تحت المراقبة","Track only":"تتبّع فقط","No limits and nothing blocked, just the numbers":"بلا حدود ولا حظر، الأرقام فقط","When an app's time is up":"عندما ينتهي وقت تطبيق","Unlock 5 more minutes":"افتح 5 دقائق إضافية","What it takes to get a little more time":"ما يلزم للحصول على وقت إضافي قليل","Not allowed":"غير مسموح","Wait 30 s":"انتظر 30 ث","Type a sentence":"اكتب جملة","Emergency unlocks":"فتح الطوارئ","15 minutes, no questions, a few per week":"15 دقيقة دون أسئلة، مرات قليلة في الأسبوع","1 a week":"1 أسبوعيًا","Break before reopening":"استراحة قبل إعادة الفتح","After you leave a limited app, it stays closed for a while":"بعد مغادرتك تطبيقًا محدودًا يبقى مغلقًا لفترة","Delay before loosening":"تأخير قبل التخفيف","Turning limits down or off only takes effect after this":"تخفيف الحدود أو إيقافها لا يسري إلا بعد هذا","Shrink limits every week":"صغّر الحدود كل أسبوع","Each limit gets a little smaller every 7 days, never below 10 minutes":"يصغر كل حد قليلًا كل 7 أيام، ولا يقل عن 10 دقائق","Quiet times":"أوقات الهدوء","Closes every app you watch.":"يغلق كل تطبيق تراقبه.","Bedtime":"وقت النوم","Watched apps stay closed overnight":"تبقى التطبيقات المراقبة مغلقة ليلًا","Bedtime starts":"يبدأ وقت النوم","Bedtime ends":"ينتهي وقت النوم","to":"إلى","Websites":"المواقع","Closed in every browser, so the app (with its limits) is the only way in.":"مغلقة في كل متصفح، فيبقى التطبيق (بحدوده) الطريق الوحيد.","Block Facebook website":"احظر موقع فيسبوك","Block Instagram website":"احظر موقع إنستغرام","Block TikTok website":"احظر موقع تيك توك","Gray screen":"شاشة رمادية","One-time setup from your laptop":"إعداد لمرة واحدة من حاسوبك","On the phone:":"على الهاتف:","Settings → About phone":"الإعدادات ← حول الهاتف","7 times. Then in":"7 مرات. ثم في","OS version":"إصدار النظام","Additional settings → Developer options":"إعدادات إضافية ← خيارات المطوّر","USB debugging":"تصحيح USB","and":"و","USB debugging (Security settings)":"تصحيح USB (إعدادات الأمان)","Plug the phone into the laptop and allow it when the phone asks.":"صِل الهاتف بالحاسوب واسمح عندما يسأل الهاتف.","On the laptop, double-click":"على الحاسوب، انقر مرتين على","Gray screen setup":"إعداد الشاشة الرمادية","in the Focus folder on your Desktop.":"في مجلد Focus على سطح المكتب.","Android only lets a computer give this permission. You can turn USB debugging off again afterwards.":"أندرويد لا يمنح هذا الإذن إلا من حاسوب. يمكنك إيقاف تصحيح USB بعدها.","At bedtime":"وقت النوم","The apps you watch turn black and white":"تصبح التطبيقات التي تراقبها بالأبيض والأسود","Gray starts":"يبدأ الرمادي","Gray ends":"ينتهي الرمادي","After half a limit":"بعد نصف الحد","Gray while you're in an app that has used half its time today":"رمادي أثناء استخدامك تطبيقًا استهلك نصف وقته اليوم","Gray screen at bedtime":"شاشة رمادية وقت النوم","Gray screen after half a limit":"شاشة رمادية بعد نصف الحد","Reports":"التقارير","Nightly summary":"الملخص الليلي","One quiet notification: today's time, limits kept, time saved":"إشعار هادئ واحد: وقت اليوم، والحدود الملتزم بها، والوقت الموفّر","At":"الساعة","Summary time":"وقت الملخص","Prayer":"الصلاة","Prayer reminder":"تذكير الصلاة","At each adhan, the apps you watch stop until you tap “I understand”":"عند كل أذان تتوقف التطبيقات التي تراقبها حتى تضغط «فهمت»","Not matching your mosque? Change a time and Focus keeps that difference every day.":"لا يطابق مسجدك؟ غيّر الوقت وسيحفظ Focus الفرق كل يوم.","Use my location":"استخدم موقعي","Update my location":"حدّث موقعي","Calculated":"محسوب","That is over 2 hours from the calculated time":"هذا يبعد أكثر من ساعتين عن الوقت المحسوب","Daily limit":"الحد اليومي","When the time is up, the app shows a block screen until tomorrow.":"عند انتهاء الوقت يُظهر التطبيق شاشة حظر حتى الغد.","No limit":"بلا حد","Open only at":"يُفتح فقط في","Outside these hours the app stays closed. No hours set means any time.":"خارج هذه الساعات يبقى التطبيق مغلقًا. بلا ساعات يعني أي وقت.","Add hours":"أضف ساعات","Opens":"يفتح","Closes":"يغلق","Remove these hours":"احذف هذه الساعات","saved in the last 7 days, against your usual use":"وفّرتها في آخر 7 أيام مقارنة باستخدامك المعتاد","Time saved shows once Focus knows your usual use":"يظهر الوقت الموفّر بعدما يعرف Focus استخدامك المعتاد","in a row inside all your limits":"متتالية ضمن كل حدودك","Set a limit to start a streak":"ضع حدًا لتبدأ سلسلة","On all apps · pick the ones to watch":"على كل التطبيقات · اختر ما تراقبه","time's up":"انتهى الوقت"};
+    const AR = {"Timeline":"الخط الزمني","Challenges":"التحديات","Sounds":"الأصوات","Wisdoms":"الحِكَم","Today":"اليوم","Yesterday":"أمس","You gave up":"استسلمت","Share":"مشاركة","Copied":"تم النسخ","Nothing here yet":"لا شيء هنا بعد","Every sit, tree and finished Zikr shows up here as it happens.":"كل جلسة وشجرة وذِكر مكتمل يظهر هنا لحظة حدوثه.","All":"الكل","Favourites":"المفضّلة","Mine":"كلماتي","Add your own":"أضف كلماتك","Add":"أضف","Remove":"إزالة","Tap again to remove":"اضغط مجددًا للإزالة","Added":"أُضيفت","Words that help you, in Arabic or English":"كلمات تعينك، بالعربية أو الإنجليزية","Who said it (optional)":"قائلها (اختياري)","No favourites yet":"لا مفضّلة بعد","Tap the heart on words you love and they wait for you here.":"اضغط القلب على الكلمات التي تحبها وستجدها هنا.","Add words that help you, and they show up with the others.":"أضف كلمات تعينك وستظهر مع غيرها.","A word for today":"كلمة لهذا اليوم","Your daily Zikr is done":"تمّ ذِكرك اليومي","Another":"أخرى","Thank you":"شكرًا","This week":"هذا الأسبوع","Big goals":"أهداف كبيرة","Sit 50 minutes today":"اجلس 50 دقيقة اليوم","Two sits today":"جلستان اليوم","Finish your daily Zikr":"أتمّ ذِكرك اليومي","5 days in a row":"5 أيام متتالية","5 hours this week":"5 ساعات هذا الأسبوع","7 trees, none given up":"7 أشجار دون استسلام","One sit of 2 hours":"جلسة واحدة لساعتين","Daily Zikr on 7 days":"الذِّكر اليومي في 7 أيام","50 trees grown":"50 شجرة نمت","30-day streak":"سلسلة 30 يومًا","100 hours in total":"100 ساعة إجمالًا","Got it":"حصلت عليها","Done":"تم","Scenes":"المشاهد","Mix":"المزج","Playing":"يعمل","Off":"إيقاف","+ Save this mix":"+ احفظ هذا المزج","Name this mix":"سمِّ هذا المزج","Save":"حفظ","Cancel":"إلغاء","Gentle rain":"مطر خفيف","Heavy rain & thunder":"مطر غزير ورعد","Rain on a window":"مطر على النافذة","Crackling fire":"نار تطقطق","Ocean":"المحيط","Forest stream":"جدول في الغابة","Crickets & owls":"صراصير وبوم","Café":"مقهى","Rainy cabin":"كوخ ممطر","Night camp":"مخيّم ليلي","Ocean storm":"عاصفة بحرية","Forest morning":"صباح الغابة","Study café":"مقهى المذاكرة","Fade out when a sit ends":"خفوت الصوت عند انتهاء الجلسة","The sounds soften over 6 seconds":"تخفت الأصوات خلال 6 ثوانٍ","Focus tools":"أدوات التركيز","Intention before Start":"نيّة قبل البدء","What will you finish? Asked again at the end":"ماذا ستُنجز؟ تُسأل عنه في النهاية","Three breaths before the timer":"ثلاثة أنفاس قبل المؤقّت","A calm 24 seconds to arrive":"24 ثانية هادئة لتحضر","Reflection after each sit":"تأمّل بعد كل جلسة","Focus from 1 to 5 and what got done":"تركيزك من 1 إلى 5 وما أنجزته","Soft buzz every 5 minutes":"اهتزاز خفيف كل 5 دقائق","A light tap to bring you back":"لمسة خفيفة تعيدك","Calm night mode after 10 pm":"وضع ليلي هادئ بعد 10 مساءً","Dimmer and warmer until 5 am":"أخفت وأدفأ حتى 5 صباحًا","One rest day a week":"يوم راحة في الأسبوع","Missing one day in seven keeps your streak":"غياب يوم من سبعة لا يقطع سلسلتك","A word when Focus opens":"كلمة عند فتح Focus","A calm card, at most every 3 hours":"بطاقة هادئة، مرة كل 3 ساعات على الأكثر","What will you finish?":"ماذا ستُنجز؟","Skip":"تخطَّ","Start":"ابدأ","Breathe in":"شهيق","Breathe out":"زفير","How was your focus?":"كيف كان تركيزك؟","What got done?":"ماذا أنجزت؟","Yes":"نعم","Partly":"جزئيًا","No":"لا","Weekly letter":"رسالة الأسبوع","Your year":"سنتك","Hold an item to mark it done outside the app":"اضغط مطوّلًا على عنصر لتعليمه مكتملًا خارج التطبيق","Marked done":"عُلّم مكتملًا","Already done for now":"مكتمل لهذا الوقت","Water tank":"خزّان الماء","Bigger tank":"خزّان أكبر","Watering robot":"روبوت السقاية","Market rover":"عربة السوق","Zikr decorations":"زينة الذِّكر","Sell":"بِع","Plant book":"كتاب النباتات","Not grown yet":"لم تنمُ بعد","Gave up · the dry tree is in your garden":"استسلمت · الشجرة اليابسة في حديقتك","Seneca · On the Shortness of Life":"سينيكا · في قِصَر الحياة","Marcus Aurelius · Meditations":"ماركوس أوريليوس · التأملات","Laozi · Tao Te Ching":"لاو تزو · كتاب الطريق والفضيلة","Anne Lamott":"آن لاموت","Jon Kabat-Zinn":"جون كابات زين","Friedrich Nietzsche":"فريدريش نيتشه","Hadith · Bukhari & Muslim":"حديث · البخاري ومسلم","Hadith · Tirmidhi":"حديث · الترمذي","Hadith · Muslim":"حديث · مسلم","Hadith · Bukhari":"حديث · البخاري","English":"English","Deep focus":"تركيز عميق","More":"المزيد","Mini window":"نافذة صغيرة","Rounds done":"الجولات المكتملة","Goal reached":"بلغت الهدف","Counting is closed for today":"العدّ مغلق لهذا اليوم","Read the hizb · 3 parts":"اقرأ الحزب · 3 أجزاء","Back":"رجوع","Reading…":"تقرأ…","Read it first":"اقرأه أولًا","Hold for next":"اضغط مطوّلًا للتالي","Hold to finish":"اضغط مطوّلًا للإنهاء","Back at 7 pm":"يعود الساعة 7 مساءً","Finish this first":"أكمل هذا أولًا","Focus updated":"تمّ تحديث Focus","Your garden":"حديقتك","Planting your seed · cancel costs nothing":"تُزرع بذرتك · الإلغاء مجاني","Cancelled · nothing was planted":"أُلغيت · لم يُزرع شيء","Walk inside on Mars ›":"تمشَّ داخل المريخ ‹","Loading Mars…":"جارٍ تحميل المريخ…","Mars needs the internet the first time.":"يحتاج المريخ إلى الإنترنت أول مرة.","Mars couldn’t start on this device.":"تعذّر تشغيل المريخ على هذا الجهاز.","Focused time":"وقت التركيز","tree":"شجرة","trees":"أشجار","Menu":"القائمة","Mini window":"نافذة صغيرة","Settings":"الإعدادات","Choose a tree":"اختر شجرة","Add session title…":"أضف عنوانًا للجلسة…","Give up?":"تستسلم؟","Your tree will wither.":"ستذبل شجرتك.","Give up":"استسلام","Keep going":"واصل","You earn 1 coin for every minute of a sit whose tree lives. All trees are free to unlock.":"تكسب عملة عن كل دقيقة من جلسة تعيش شجرتها. كل الأشجار مجانية.","Day":"يوم","Week":"أسبوع","Month":"شهر","Year":"سنة","See your garden ›":"شاهد حديقتك ‹","Nothing planted yet. Start a sit with the Forest look and your trees grow here.":"لم تُزرع شجرة بعد. ابدأ جلسة بشكل الغابة وستنمو أشجارك هنا.","Look":"الشكل","Classic":"كلاسيكي","Forest":"غابة","Plant":"النبتة","Oak":"بلوط","Pine":"صنوبر","Cherry blossom":"زهر الكرز","Autumn maple":"قيقب الخريف","Birch":"بتولا","Lemon tree":"شجرة ليمون","Jacaranda":"جاكاراندا","Golden ginkgo":"جنكة ذهبية","Blue spruce":"تنّوب أزرق","Japanese red maple":"قيقب ياباني أحمر","Weeping willow":"صفصاف باكٍ","Baobab":"باوباب","Rainbow eucalyptus":"كافور قوس قزح","Dragon blood tree":"شجرة دم الأخوين","Your forest":"غابتك","1 tree this week":"شجرة واحدة هذا الأسبوع","Start a sit with the tree look to plant your first tree.":"ابدأ جلسة بشكل الشجرة لتزرع أول شجرة.","Scroll to the end":"انزل إلى آخره","Read the hizb · 7 parts":"اقرأ الحزب · 7 أجزاء","Morning read done":"قراءة الصباح تمّت","Night read done":"قراءة الليل تمّت","Evening read done":"قراءة المساء تمّت","Nothing due now":"لا شيء الآن","Next at 5 am":"التالية الساعة 5 صباحًا","Next at 5 pm":"التالية الساعة 5 مساءً","Read":"قُرئت","Reminder at 7 pm":"تذكير الساعة 7 مساءً","Today’s goal done":"هدف اليوم مكتمل","Random":"عشوائي","Tap the heart on words you love first":"اضغط القلب على الكلمات التي تحبها أولًا","Show text":"إظهار النص","Tap sound":"صوت النقر","Dhikr type":"نوع الذِّكر","This week":"هذا الأسبوع","No sits yet this week":"لا جلسات بعد هذا الأسبوع","Pick a dhikr from the circle at the top, or type how many you want to count.":"اختر ذِكرًا من الدائرة في الأعلى، أو اكتب العدد الذي تريده.","Save photo in HD":"احفظ الصورة بدقة عالية","Saving…":"جارٍ الحفظ…","Saving the photo…":"جارٍ حفظ الصورة…","Saved to your Downloads folder":"حُفظت في مجلد التنزيلات","Couldn’t save the photo. Check your internet.":"تعذّر حفظ الصورة. تحقّق من الإنترنت.","Update the Focus app to save photos":"حدّث تطبيق Focus لحفظ الصور","Pick a topic, then get one photo or download a pack of 8. Each device only shows photos that fit its screen, and downloaded photos work offline.":"اختر موضوعًا، ثم اجلب صورة أو نزّل حزمة من 8. كل جهاز يعرض فقط الصور المناسبة لشاشته، والصور المنزّلة تعمل دون إنترنت.","Paused":"متوقّف مؤقتًا","Pause":"إيقاف مؤقت","Resume":"متابعة","Go on":"تابع","Tap to pause · hold to end":"اضغط للإيقاف المؤقت · اضغط مطوّلًا للإنهاء","Paused · hold to end":"متوقّف مؤقتًا · اضغط مطوّلًا للإنهاء","Tap the check when you’re ready":"اضغط علامة الصح عندما تكون جاهزًا","Laptop":"الحاسوب","Android":"أندرويد","Browser":"متصفح","Device":"جهاز","This device":"هذا الجهاز","Open now":"مفتوح الآن","Sure?":"متأكد؟","Leave deep focus":"الخروج من التركيز العميق","Hide photo":"إخفاء الصورة","Show photo":"إظهار الصورة","Back to the timer":"العودة للمؤقّت","This name is already used by other devices. To add this one, open Focus on one of them: Progress › Leaderboard ›":"هذا الاسم مستخدم على أجهزة أخرى. لإضافة هذا الجهاز، افتح Focus على أحدها: التقدّم › لوحة المتصدّرين ›","Add a device":"أضف جهازًا",", then type the code it shows here.":"، ثم اكتب الرمز الذي يظهر هنا.","Code, like ABCD-EFGH":"الرمز، مثل ABCD-EFGH","Link":"ربط","Your devices with this name share one live timer":"أجهزتك بهذا الاسم تتشارك مؤقّتًا واحدًا مباشرًا","Type this code on your other device":"اكتب هذا الرمز على جهازك الآخر","Start, change or end a sit on any of your linked devices and the others follow. A new device can only use your name with a code from one of them. Everyone using Focus can see the board.":"ابدأ جلسة أو غيّرها أو أنهِها على أي جهاز مربوط وستتبعه الأجهزة الأخرى. لا يستطيع جهاز جديد استخدام اسمك إلا برمز من أحدها. كل مستخدمي Focus يرون اللوحة.","Ended on your other device":"انتهت على جهازك الآخر","That code isn’t right, or it has expired":"الرمز غير صحيح أو انتهت صلاحيته","Only this device so far":"هذا الجهاز فقط حتى الآن","Fajr time":"وقت الفجر","Dhuhr time":"وقت الظهر","Asr time":"وقت العصر","Maghrib time":"وقت المغرب","Isha time":"وقت العشاء","Language":"اللغة","Sit":"جلسة","Dhikr":"ذِكر","Progress":"التقدّم","App Time":"وقت التطبيقات","Focus":"Focus","Start":"ابدأ","Begin":"ابدأ","Cancel":"إلغاء","Done":"تم","Delete":"حذف","Remove":"إزالة","Watch":"راقب","Change":"تغيير","Restore":"استعادة","Set up":"إعداد","Turn on":"تشغيل","turn on":"شغّل","Off":"إيقاف","On":"تشغيل","Not now":"ليس الآن","Open settings":"فتح الإعدادات","Settings":"الإعدادات","Find":"ابحث","Timer":"المؤقّت","Session length":"مدة الجلسة","Timer settings":"إعدادات المؤقّت","Bell, interval and timer":"الجرس والفاصل والمؤقّت","Bell sound":"صوت الجرس","Interval bell":"جرس الفاصل","Timer direction":"اتجاه المؤقّت","Count down":"عدّ تنازلي","Count up from 0":"عدّ تصاعدي من 0","Every 5m":"كل 5 د","Bowl":"وعاء","Ring":"رنين","Hand bell":"جرس يدوي","Temple":"معبد","Tingsha":"تينغشا","Tick":"تكتكة","Silence the sound":"أسكت الصوت","Sound on":"الصوت يعمل","Sound off":"الصوت مغلق","Turn the sound back on":"أعد تشغيل الصوت","Silent: no bells or ticking":"صامت: بلا أجراس ولا تكتكة","5 minutes less":"5 دقائق أقل","5 minutes more":"5 دقائق أكثر","+ 5 min":"+ 5 د","− 5 min":"− 5 د","Scroll or drag the time to change it, 5 minutes per step. You get 10 seconds to settle, then a bell starts your sit.":"مرّر أو اسحب الوقت لتغييره، 5 دقائق في كل خطوة. لديك 10 ثوانٍ لتستقر، ثم يبدأ الجرس جلستك.","Hold to end":"اضغط مطوّلًا للإنهاء","Session complete":"اكتملت الجلسة","Start fresh":"ابدأ من جديد","Get settled · the bell starts your sit":"استقر · الجرس يبدأ جلستك","Ended early · logged":"انتهت مبكرًا · سُجّلت","Ended early · under a minute, not logged":"انتهت مبكرًا · أقل من دقيقة، لم تُسجّل","Gave up · the dry tree is in your garden":"استسلمت · الشجرة اليابسة في حديقتك","· tap Done when ready":"· اضغط تم عندما تكون جاهزًا","· counts up":"· عدّ تصاعدي","· scroll to change":"· مرّر للتغيير","extra counts every 5 min":"الإضافي يُحسب كل 5 د","counting up to":"العدّ حتى","min extra":"د إضافية","Mini window":"نافذة صغيرة","Mini window, stays on top":"نافذة صغيرة تبقى في الأعلى","Full screen":"ملء الشاشة","Full screen (or double-click the background)":"ملء الشاشة (أو انقر مرتين على الخلفية)","Exit full screen":"الخروج من ملء الشاشة","Exit full screen (Esc)":"الخروج من ملء الشاشة (Esc)","Back to full view":"العودة للعرض الكامل","This browser can't keep the screen on. Set Auto-Lock to Never while you sit.":"هذا المتصفح لا يُبقي الشاشة مضاءة. اضبط القفل التلقائي على أبدًا أثناء الجلسة.","This browser can’t make a mini window. Update Chrome or Edge.":"هذا المتصفح لا يدعم النافذة الصغيرة. حدّث Chrome أو Edge.","Label":"التصنيف","Labels":"التصنيفات","Add a label":"أضف تصنيفًا","Add label":"أضف تصنيفًا","Label color":"لون التصنيف","New label name":"اسم تصنيف جديد","New label, e.g. Study":"تصنيف جديد، مثل دراسة","Study":"دراسة","Work":"عمل","Reading":"قراءة","Show another wisdom":"حكمة أخرى","Tap for another":"اضغط لأخرى","Wherever you go, there you are.":"أينما ذهبت، فأنت هناك.","It is not that we have a short time to live, but that we waste a lot of it.":"ليس لأن وقتنا في الحياة قصير، بل لأننا نضيع الكثير منه.","A journey of a thousand miles begins with a single step.":"رحلة الألف ميل تبدأ بخطوة واحدة.","Almost everything will work again if you unplug it for a few minutes, including you.":"كل شيء تقريبًا يعود للعمل إذا فصلته بضع دقائق، وأنت كذلك.","He who has a why to live can bear almost any how.":"من يملك سببًا ليعيش يستطيع أن يتحمّل أي كيف تقريبًا.","The best time to plant a tree was twenty years ago. The second best time is now.":"أفضل وقت لزراعة شجرة كان قبل عشرين عامًا، وثاني أفضل وقت هو الآن.","Do every act of your life as though it were the very last act of your life.":"افعل كل عمل في حياتك كأنه آخر عمل فيها.","The impediment to action advances action. What stands in the way becomes the way.":"ما يعيق الفعل يدفعه. وما يقف في الطريق يصبح هو الطريق.","Arabic proverb":"مثل عربي","Proverb":"مثل","al-Hasan al-Basri":"الحسن البصري","Imam al-Shafi‘i":"الإمام الشافعي","Dhikr history":"سجل الذِّكر","History":"السجل","Count one":"عُدّ واحدة","Goal":"الهدف","Your goal":"هدفك","Type how many you want to count, then press Begin.":"اكتب العدد الذي تريده، ثم اضغط ابدأ.","Type a number from 1 to 100,000.":"اكتب رقمًا من 1 إلى 100,000.","· tap anywhere to count":"· اضغط في أي مكان للعدّ","· click anywhere to count":"· انقر في أي مكان للعدّ","Goal reached · keep going or Start fresh":"بلغت الهدف · استمر أو ابدأ من جديد","Tap again to save and start fresh":"اضغط مجددًا للحفظ والبدء من جديد","No sessions yet. Each time you press Start fresh, the session is saved here.":"لا جلسات بعد. كلما ضغطت ابدأ من جديد تُحفظ الجلسة هنا.","My progress":"تقدّمي","Leaderboard":"لوحة المتصدّرين","Progress view":"عرض التقدّم","Daily minutes":"الدقائق اليومية","Minutes each day, last 14 days":"الدقائق كل يوم، آخر 14 يومًا","Last 14 days":"آخر 14 يومًا","last 14 days":"آخر 14 يومًا","Total time":"الوقت الكلي","Total time, last 30 days":"الوقت الكلي، آخر 30 يومًا","Last 30 days":"آخر 30 يومًا","Daily goal":"الهدف اليومي","Goal met":"تحقّق الهدف","Under goal":"دون الهدف","Current streak":"السلسلة الحالية","Best streak":"أفضل سلسلة","Daily average":"المتوسط اليومي","Today":"اليوم","Finish a sit to see your minutes":"أنهِ جلسة لترى دقائقك","Your total grows here with every sit":"يكبر مجموعك هنا مع كل جلسة","No sits yet. Each one you finish shows up here.":"لا جلسات بعد. كل جلسة تنهيها تظهر هنا.","History cleared. Your total time still counts every sit.":"مُسح السجل. وقتك الكلي ما زال يحسب كل جلسة.","Tap again to delete":"اضغط مجددًا للحذف","no streak yet":"لا سلسلة بعد","Theme":"المظهر","Dark or light":"داكن أو فاتح","Dark":"داكن","Light":"فاتح","Background":"الخلفية","Plain":"سادة","Language":"اللغة","English or Arabic":"الإنجليزية أو العربية","Backup":"النسخ الاحتياطي","Save backup file":"احفظ ملف نسخة","Restore from file":"استعد من ملف","Replace my progress":"استبدل تقدّمي","Your progress lives on this device only.":"تقدّمك محفوظ على هذا الجهاز فقط.","Your progress lives on this laptop only. Save a backup file every week or so.":"تقدّمك محفوظ على هذا الحاسوب فقط. احفظ نسخة كل أسبوع تقريبًا.","Backed up automatically to Download › Focus backups (last 30 days kept).":"يُنسخ تلقائيًا إلى التنزيلات › Focus backups (تُحفظ آخر 30 يومًا).","Restore cancelled. Nothing changed.":"أُلغيت الاستعادة. لم يتغيّر شيء.","Found your backup":"وُجدت نسختك الاحتياطية","Backup saved to Download › Focus backups.":"حُفظت النسخة في التنزيلات › Focus backups.","That file isn’t a Focus backup. Choose a file named focus-backup-….json (older still-backup files work too).":"هذا الملف ليس نسخة من Focus. اختر ملفًا باسم focus-backup-….json.","App Time page":"صفحة وقت التطبيقات","See how long you spend in your apps":"اعرف كم تقضي في تطبيقاتك","Line at the top of the screen":"خط أعلى الشاشة","Needs Accessibility to draw over the status bar":"يحتاج إمكانية الوصول ليُرسم فوق شريط الحالة","On · shows your time left over other apps":"يعمل · يُظهر وقتك المتبقي فوق التطبيقات الأخرى","Needs \"Display over other apps\"":"يحتاج «الظهور فوق التطبيقات الأخرى»","Shows your time left over other apps":"يُظهر وقتك المتبقي فوق التطبيقات الأخرى","Shows your time left on the home screen and the apps you watch":"يُظهر وقتك المتبقي على الشاشة الرئيسية والتطبيقات التي تراقبها","Needs Accessibility to see which app is open":"يحتاج إمكانية الوصول ليعرف التطبيق المفتوح","Focus only acts on these apps. Banking and every app you don't add are left alone.":"لا يعمل Focus إلا على هذه التطبيقات. تطبيقات البنوك وكل ما لا تضيفه لا يقترب منها.","Photo topic":"موضوع الصورة","New photo":"صورة جديدة","Download 8":"نزّل 8","Download pack":"نزّل حزمة","Nature":"طبيعة","Animals":"حيوانات","Birds":"طيور","Flowers":"زهور","Sea":"بحر","Night sky":"سماء الليل","Forest":"غابة","Saved":"المحفوظة","Favorites":"المفضّلة","Add to favorites":"أضف للمفضّلة","Remove from favorites":"أزل من المفضّلة","Tap the heart on a photo you love and it waits for you here.":"اضغط القلب على صورة تحبها وستجدها هنا.","Only featured pictures, the best rated on Wikimedia Commons. Pick a topic and download a pack of up to 8. Downloaded photos work offline.":"صور مميّزة فقط، الأعلى تقييمًا في ويكيميديا كومنز. اختر موضوعًا ونزّل حزمة حتى 8. الصور المنزّلة تعمل دون إنترنت.","1 photo downloaded. It works offline now.":"نُزّلت صورة واحدة. تعمل الآن دون إنترنت.","Getting photos…":"جارٍ جلب الصور…","Connect to the internet for new photos":"اتصل بالإنترنت لصور جديدة","Could not reach the photo libraries, try again":"تعذّر الوصول لمكتبات الصور، حاول مجددًا","Pick a topic, then get one photo or download a pack of 8. Downloaded photos stay on this device and work offline.":"اختر موضوعًا، ثم اجلب صورة أو نزّل حزمة من 8. الصور المنزّلة تبقى على الجهاز وتعمل دون إنترنت.","nature":"طبيعة","animals":"حيوانات","birds":"طيور","flowers":"زهور","sea":"بحر","night":"ليل","forest":"غابة","islamic":"إسلامية","Islamic":"إسلامية","Who focuses more?":"من يركّز أكثر؟","Your name":"اسمك","For example Gasim":"مثلًا قاسم","Join the leaderboard":"انضم للوحة المتصدّرين","Everyone who uses Focus, ranked by focus time. Only your name and your daily focus minutes are shown, nothing else. Type the same name on all your devices and they add up as one.":"كل مستخدمي Focus مرتّبين حسب وقت التركيز. يظهر اسمك ودقائق تركيزك اليومية فقط، لا شيء غيرها. اكتب الاسم نفسه على كل أجهزتك لتُجمع كشخص واحد.","This week":"هذا الأسبوع","This month":"هذا الشهر","Range":"المدى","You":"أنت","you":"أنت","Same name on each of your devices":"الاسم نفسه على كل أجهزتك","Everyone using Focus can see this board. Same name = same person, so pick one nobody else uses.":"كل مستخدمي Focus يرون هذه اللوحة. الاسم نفسه = الشخص نفسه، فاختر اسمًا لا يستخدمه غيرك.","Leave the leaderboard":"غادر لوحة المتصدّرين","Tap again to leave":"اضغط مجددًا للمغادرة","no streak":"لا سلسلة","Loading the board…":"جارٍ تحميل اللوحة…","Can’t reach the board. Check your internet.":"تعذّر الوصول للوحة. تحقّق من الإنترنت.","Just you so far. Tell your friend to join with his name.":"أنت وحدك حتى الآن. اطلب من صديقك الانضمام باسمه.","Type your name first":"اكتب اسمك أولًا","The leaderboard isn’t connected yet":"لوحة المتصدّرين غير متصلة بعد","Needs one permission first":"يحتاج إذنًا واحدًا أولًا","Let Focus see your app time":"اسمح لـ Focus برؤية وقت تطبيقاتك","Tap":"اضغط",", tap":"، اضغط","in the list and tap it.":"في القائمة واضغط عليه.","Permit usage access":"السماح بالوصول للاستخدام",", then come back.":"، ثم عُد.","Your app time stays on this device. Focus only reads which apps were open and for how long.":"وقت تطبيقاتك يبقى على هذا الجهاز. يقرأ Focus فقط أي التطبيقات فُتحت وكم من الوقت.","Limits need Accessibility":"الحدود تحتاج إمكانية الوصول","Without it, Focus can't notice when you open an app whose time is up, so nothing gets blocked.":"بدونها لا يلاحظ Focus فتحك لتطبيق انتهى وقته، فلا يُحظر شيء.","Watching":"تحت المراقبة","Tap an app to give it a daily limit or open hours.":"اضغط على تطبيق لتضع له حدًا يوميًا أو ساعات فتح.","Add an app to watch":"أضف تطبيقًا للمراقبة","Everything else today":"كل ما سواها اليوم","Nothing else used today.":"لم يُستخدم شيء آخر اليوم.","Apps to watch":"تطبيقات للمراقبة","Search apps":"ابحث في التطبيقات","No app matches.":"لا تطبيق مطابق.","Watching ":"تحت المراقبة","Track only":"تتبّع فقط","No limits and nothing blocked, just the numbers":"بلا حدود ولا حظر، الأرقام فقط","When an app's time is up":"عندما ينتهي وقت تطبيق","Unlock 5 more minutes":"افتح 5 دقائق إضافية","What it takes to get a little more time":"ما يلزم للحصول على وقت إضافي قليل","Not allowed":"غير مسموح","Wait 30 s":"انتظر 30 ث","Type a sentence":"اكتب جملة","Emergency unlocks":"فتح الطوارئ","15 minutes, no questions, a few per week":"15 دقيقة دون أسئلة، مرات قليلة في الأسبوع","1 a week":"1 أسبوعيًا","Break before reopening":"استراحة قبل إعادة الفتح","After you leave a limited app, it stays closed for a while":"بعد مغادرتك تطبيقًا محدودًا يبقى مغلقًا لفترة","Delay before loosening":"تأخير قبل التخفيف","Turning limits down or off only takes effect after this":"تخفيف الحدود أو إيقافها لا يسري إلا بعد هذا","Shrink limits every week":"صغّر الحدود كل أسبوع","Each limit gets a little smaller every 7 days, never below 10 minutes":"يصغر كل حد قليلًا كل 7 أيام، ولا يقل عن 10 دقائق","Quiet times":"أوقات الهدوء","Closes every app you watch.":"يغلق كل تطبيق تراقبه.","Bedtime":"وقت النوم","Watched apps stay closed overnight":"تبقى التطبيقات المراقبة مغلقة ليلًا","Bedtime starts":"يبدأ وقت النوم","Bedtime ends":"ينتهي وقت النوم","to":"إلى","Websites":"المواقع","Closed in every browser, so the app (with its limits) is the only way in.":"مغلقة في كل متصفح، فيبقى التطبيق (بحدوده) الطريق الوحيد.","Block Facebook website":"احظر موقع فيسبوك","Block Instagram website":"احظر موقع إنستغرام","Block TikTok website":"احظر موقع تيك توك","Gray screen":"شاشة رمادية","One-time setup from your laptop":"إعداد لمرة واحدة من حاسوبك","On the phone:":"على الهاتف:","Settings → About phone":"الإعدادات ← حول الهاتف","7 times. Then in":"7 مرات. ثم في","OS version":"إصدار النظام","Additional settings → Developer options":"إعدادات إضافية ← خيارات المطوّر","USB debugging":"تصحيح USB","and":"و","USB debugging (Security settings)":"تصحيح USB (إعدادات الأمان)","Plug the phone into the laptop and allow it when the phone asks.":"صِل الهاتف بالحاسوب واسمح عندما يسأل الهاتف.","On the laptop, double-click":"على الحاسوب، انقر مرتين على","Gray screen setup":"إعداد الشاشة الرمادية","in the Focus folder on your Desktop.":"في مجلد Focus على سطح المكتب.","Android only lets a computer give this permission. You can turn USB debugging off again afterwards.":"أندرويد لا يمنح هذا الإذن إلا من حاسوب. يمكنك إيقاف تصحيح USB بعدها.","At bedtime":"وقت النوم","The apps you watch turn black and white":"تصبح التطبيقات التي تراقبها بالأبيض والأسود","Gray starts":"يبدأ الرمادي","Gray ends":"ينتهي الرمادي","After half a limit":"بعد نصف الحد","Gray while you're in an app that has used half its time today":"رمادي أثناء استخدامك تطبيقًا استهلك نصف وقته اليوم","Gray screen at bedtime":"شاشة رمادية وقت النوم","Gray screen after half a limit":"شاشة رمادية بعد نصف الحد","Reports":"التقارير","Nightly summary":"الملخص الليلي","One quiet notification: today's time, limits kept, time saved":"إشعار هادئ واحد: وقت اليوم، والحدود الملتزم بها، والوقت الموفّر","At":"الساعة","Summary time":"وقت الملخص","Prayer":"الصلاة","Prayer reminder":"تذكير الصلاة","At each adhan, the apps you watch stop until you tap “I understand”":"عند كل أذان تتوقف التطبيقات التي تراقبها حتى تضغط «فهمت»","Not matching your mosque? Change a time and Focus keeps that difference every day.":"لا يطابق مسجدك؟ غيّر الوقت وسيحفظ Focus الفرق كل يوم.","Use my location":"استخدم موقعي","Update my location":"حدّث موقعي","Calculated":"محسوب","That is over 2 hours from the calculated time":"هذا يبعد أكثر من ساعتين عن الوقت المحسوب","Daily limit":"الحد اليومي","When the time is up, the app shows a block screen until tomorrow.":"عند انتهاء الوقت يُظهر التطبيق شاشة حظر حتى الغد.","No limit":"بلا حد","Open only at":"يُفتح فقط في","Outside these hours the app stays closed. No hours set means any time.":"خارج هذه الساعات يبقى التطبيق مغلقًا. بلا ساعات يعني أي وقت.","Add hours":"أضف ساعات","Opens":"يفتح","Closes":"يغلق","Remove these hours":"احذف هذه الساعات","saved in the last 7 days, against your usual use":"وفّرتها في آخر 7 أيام مقارنة باستخدامك المعتاد","Time saved shows once Focus knows your usual use":"يظهر الوقت الموفّر بعدما يعرف Focus استخدامك المعتاد","in a row inside all your limits":"متتالية ضمن كل حدودك","Set a limit to start a streak":"ضع حدًا لتبدأ سلسلة","On all apps · pick the ones to watch":"على كل التطبيقات · اختر ما تراقبه","time's up":"انتهى الوقت"};
     const PAT = [[/^Today (\S.*?) · no streak yet$/,"اليوم $1 · لا سلسلة بعد"],[/^Tap to cancel · (\d+) s$/,"اضغط للإلغاء · $1 ث"],[/^(\d+) withered$/,"ذبلت $1"],[/^(\d+) coins$/,"$1 عملة"],[/^Need (\d+) more$/,"تحتاج $1 أخرى"],[/^(\d+) trees this week$/,"$1 أشجار هذا الأسبوع"],[/^(\d+) trees? this week · (\d+) withered$/,"$1 · ذبلت $2"],[/^Part (\d+) of (\d+)$/,"الجزء $1 من $2"],[/^Verse (\d+) of (\d+)$/,"الآية $1 من $2"],[/^(\d+) counted$/,"$1 عدّة"],[/^(\d+) counted · (\d+) parts read$/,"$1 عدّة · $2 أجزاء قُرئت"],[/^Today (\S.*?) · (\d+) days? streak$/,"اليوم $1 · سلسلة $2 يوم"],[/^Today (\d+) counted · (\d+) sessions?$/,"اليوم $1 عدّة · $2 جلسة"],[/^Today ([\dhm ]+)$/,"اليوم $1"],[/^([\dhm ]+) focused$/,"$1 تركيز"],[/^([\dhm ]+) watched$/,"$1 مراقَب"],[/^([\dhm ]+) today$/,"$1 اليوم"],[/^Today · (\d+) opens? · ([\dhm ]+) on all apps$/,"اليوم · $1 فتح · $2 على كل التطبيقات"],[/^([\dhm ]+) of ([\dhm ]+) · time's up · (\d+) opens?(.*)$/,"$1 من $2 · انتهى الوقت · $3 فتح$4"],[/^([\dhm ]+) of ([\dhm ]+) · (\d+) opens?(.*)$/,"$1 من $2 · $3 فتح$4"],[/^([\dhm ]+) · (\d+) opens?(.*)$/,"$1 · $2 فتح$3"],[/^(\d+) days? in a row$/,"$1 يوم متتالٍ"],[/^(\d+) days?$/,"$1 يوم"],[/^(\d+) min$/,"$1 د"],[/^(\d+) min counted$/,"$1 د محسوبة"],[/^Your looser settings take effect at (.+)\.$/,"تسري إعداداتك الأخف الساعة $1."],[/^Updated (.+)$/,"آخر تحديث $1"],[/^Offline · last updated (.+)$/,"دون اتصال · آخر تحديث $1"],[/^Last 7 days: (.+?), (.+?) less than the week before(.*)\.$/,"آخر 7 أيام: $1، أقل بـ $2 من الأسبوع الذي قبله$3."],[/^Last 7 days: (.+?), (.+?) more than the week before(.*)\.$/,"آخر 7 أيام: $1، أكثر بـ $2 من الأسبوع الذي قبله$3."],[/^Last 7 days: (.+?), the same as the week before\.$/,"آخر 7 أيام: $1، مثل الأسبوع الذي قبله."],[/^Last 7 days: (.+?) on watched apps\.$/,"آخر 7 أيام: $1 على التطبيقات المراقبة."],[/^After weekly shrinking, it is (.+) a day now\.$/,"بعد التصغير الأسبوعي أصبح $1 يوميًا."],[/^Yours · ([+−]\d+) min$/,"وقتك · $1 د"],[/^Your location, near (.+)$/,"موقعك، قرب $1"],[/^(.+) \(from your time zone; allow location for exact times\)$/,"$1 (حسب منطقتك الزمنية؛ اسمح بالموقع لأوقات أدق)"],[/^(?:Fajr|Dhuhr|Asr|Maghrib|Isha) · (.+)$/,"$1"],[/^(\d+) photos downloaded\. They work offline now\.$/,"نُزّلت $1 صور. تعمل الآن دون إنترنت."],[/^Session complete · (.+)$/,"اكتملت الجلسة · $1"],[/^Goal (.+) reached · total (.+)$/,"بلغت الهدف $1 · المجموع $2"],[/^Backup saved as (.+)$/,"حُفظت النسخة باسم $1"],[/^of (.+)$/,"من $1"],[/^(\d+) devices linked · one live timer$/,"$1 أجهزة مربوطة · مؤقّت واحد مباشر"],[/^Works once, for (\d+:\d\d) more$/,"يعمل مرة واحدة، لمدة $1 أخرى"],[/^Seen (\d+) min ago$/,"قبل $1 د"],[/^Ends at (\d+:\d\d) am$/,"ينتهي $1 ص"],[/^Best day (.+)$/,"أفضل يوم $1"],[/^(\d+) × (\d+) · (\d+) counted$/,"$1 × $2 · $3 عدّة"],[/^Ends at (\d+:\d\d) pm$/,"ينتهي $1 م"],[/^Seen (\d+) h ago$/,"قبل $1 س"],[/^Seen (\d+) days ago$/,"قبل $1 يوم"]];
     const MON = { Jan: 'يناير', Feb: 'فبراير', Mar: 'مارس', Apr: 'أبريل', May: 'مايو', Jun: 'يونيو', Jul: 'يوليو', Aug: 'أغسطس', Sep: 'سبتمبر', Oct: 'أكتوبر', Nov: 'نوفمبر', Dec: 'ديسمبر' };
     const WD = { Sun: 'الأحد', Mon: 'الاثنين', Tue: 'الثلاثاء', Wed: 'الأربعاء', Thu: 'الخميس', Fri: 'الجمعة', Sat: 'السبت' };
@@ -4498,8 +4536,19 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, blank, d))); } catch (e) {}
       location.reload();
     };
+
     $('offerNo').onclick = () => { $('offer').hidden = true; bkReady = true; };
   })();
+
+  // ---- the parts added on top (Timeline, Challenges, Sounds, Wisdoms, focus tools) reach the app through here
+  const FXH = {};
+  window.FX = {
+    get S() { return S; }, save, allSits, stats, dkey, showTab, curTab, toast, buzz, haptic: () => { try { haptic(); } catch (e) {} },
+    coins, plant, PLANTS, paintHome: () => { try { paintHome(); } catch (e) {} }, labelColor: l => { try { return labelColor(l, false); } catch (e) { return '#888'; } },
+    wisdoms: () => LOCAL.slice(), drawer, esc, durParts, treeSVG: (f, dead, mini, p) => treeSVG(f, dead, mini, p),
+    on(ev, fn) { (FXH[ev] = FXH[ev] || []).push(fn); }, emit(ev, x) { (FXH[ev] || []).forEach(fn => { try { fn(x); } catch (e) { console.error(e); } }); },
+    dhikrOutside: id => dzOutside(id), marsWater: () => marsWater(), loadThree: (ok, bad) => loadThree(ok, bad), repaintTrees: () => { treeKey = ''; try { paintHome(); paintInline(); } catch (e) {} }, startSit: () => startSit(), get running() { return S.running; }
+  };
 })();
 </script>
 
@@ -4577,6 +4626,7 @@ const sunSpr=new T.Sprite(new T.SpriteMaterial({map:sunTex,transparent:true,dept
 const glowTex=tex(256,256,(x,w,h)=>{const c=w/2,g=x.createRadialGradient(c,c,0,c,c,c);g.addColorStop(0,'rgba(255,214,170,.35)');g.addColorStop(.35,'rgba(255,190,140,.12)');g.addColorStop(1,'rgba(255,170,120,0)');x.fillStyle=g;x.fillRect(0,0,w,h);});
 const sunGlow=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}));sunGlow.scale.set(260,260,1);sunGlow.position.copy(SUNDIR).multiplyScalar(225);S.add(sunGlow);
 // Earth: far away and big, a real lit sphere (day side, soft terminator, ocean glint, thin blue atmosphere), hazed by the Martian air by day
+const cloudC=document.createElement('canvas');cloudC.width=1024;cloudC.height=512;const cloudX=cloudC.getContext('2d'),cloudI=cloudX.createImageData(1024,512),cd=cloudI.data;
 const earthT=(()=>{const w=1024,h=512,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data;
  const hs=(a,b,e)=>{let n=Math.sin(a*127.1+b*311.7+e*74.7)*43758.5453;return n-Math.floor(n);};
  const vn=(px,py,pz)=>{const xi=Math.floor(px),yi=Math.floor(py),zi=Math.floor(pz),xf=px-xi,yf=py-yi,zf=pz-zi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),q=zf*zf*(3-2*zf),L=(a,b,t)=>a+(b-a)*t;
@@ -4588,15 +4638,16 @@ const earthT=(()=>{const w=1024,h=512,c=document.createElement('canvas');c.width
    if(dry>.62){r=196-t*30;g=168-t*36;b=118-t*30;}else{r=58+t*40;g=104+t*20;b=52+t*8;}}
   else{const t=Math.max(0,(.5-land)*4);r=18+(1-t)*22;g=58+(1-t)*50;b=128+(1-t)*40;}
   if(pole>.86){const k=Math.min(1,(pole-.86)*14);r+=(240-r)*k;g+=(246-g)*k;b+=(250-b)*k;}
-  const cw=Math.max(0,Math.min(1,(cloud-.5)*3.4));r+=(250-r)*cw;g+=(252-g)*cw;b+=(255-b)*cw;
-  const k=(j*w+i)*4;d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=255;}}
- x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=ANI;return t;})();
+  const cw=Math.max(0,Math.min(1,(cloud-.5)*3.4));
+  const k=(j*w+i)*4;d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=255;cd[k]=cd[k+1]=cd[k+2]=cw*255;cd[k+3]=255;}}
+ cloudX.putImageData(cloudI,0,0);
+ x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.anisotropy=ANI;return t;})();
 const EDIR=V(-.3,.52,-.8).normalize(),ED=330;
-const earthU={map:{value:earthT},sun:{value:SUNDIR.clone()},haze:{value:new T.Color(0xe6ad80)},hazeK:{value:.24}};
+const cloudT=new T.CanvasTexture(cloudC);const earthU={map:{value:earthT},clouds:{value:cloudT},spin:{value:0},sun:{value:SUNDIR.clone()},haze:{value:new T.Color(0xe6ad80)},hazeK:{value:.24}};
 const earth=new T.Mesh(new T.SphereGeometry(26,96,48),new T.ShaderMaterial({uniforms:earthU,
  vertexShader:'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',
- fragmentShader:'uniform sampler2D map;uniform vec3 sun;uniform vec3 haze;uniform float hazeK;varying vec2 vUv;varying vec3 vN;varying vec3 vV;'+
-  'void main(){vec4 tx=texture2D(map,vUv);vec3 c=pow(tx.rgb,vec3(2.2));float l=dot(normalize(vN),sun);float day=smoothstep(-.08,.22,l);'+
+ fragmentShader:'uniform sampler2D map;uniform sampler2D clouds;uniform float spin;uniform vec3 sun;uniform vec3 haze;uniform float hazeK;varying vec2 vUv;varying vec3 vN;varying vec3 vV;'+
+  'void main(){vec4 tx=texture2D(map,vUv);float cl=texture2D(clouds,vUv+vec2(spin,0.)).r;vec3 c=mix(pow(tx.rgb,vec3(2.2)),vec3(.9),smoothstep(.25,.9,cl)*.7);float l=dot(normalize(vN),sun);float day=smoothstep(-.08,.22,l);'+
   'vec3 h=normalize(sun+vV);float sea=smoothstep(.05,.25,tx.b-tx.r);float glint=pow(max(dot(normalize(vN),h),0.),80.)*sea*day*.6;'+
   'float rim=pow(1.-max(dot(normalize(vN),vV),0.),3.);vec3 col=c*(.03+day*1.15)+vec3(.35,.6,1.)*rim*(.15+day*.9)+vec3(1.,.95,.85)*glint;'+
   'col=pow(col,vec3(1./2.2));col=mix(col,haze,hazeK*(1.-rim*.5));gl_FragColor=vec4(col,1.);}',depthWrite:true}));
@@ -4605,7 +4656,7 @@ const atmo=new T.Mesh(new T.SphereGeometry(26*1.05,64,32),new T.ShaderMaterial({
  vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',
  fragmentShader:'uniform vec3 sun;uniform float k;varying vec3 vN;varying vec3 vV;void main(){float f=pow(max(0.,1.+dot(vV,normalize(vN))*1.),1.);float e=smoothstep(0.,.55,-dot(vV,normalize(vN)));float lit=smoothstep(-.25,.35,dot(normalize(vN),sun));gl_FragColor=vec4(vec3(.32,.58,1.)*pow(1.-e,2.5)*e*4.*lit*k,1.);}'}));
 atmo.position.copy(earth.position);S.add(atmo);
-if(opts.tex&&opts.tex.earth){const et=opts.tex.earth;et.encoding=T.sRGBEncoding;et.anisotropy=ANI;earthU.map.value=et;} // a real photo of Earth when one is in assets/mars
+if(opts.tex&&opts.tex.earth){const et=opts.tex.earth;et.encoding=T.LinearEncoding;et.anisotropy=ANI;et.needsUpdate=true;earthU.map.value=et;} // NASA's Blue Marble (the shader does the colour maths itself); drawn clouds on top
 const stars=new T.Points(sg,new T.PointsMaterial({color:0xffffff,size:.7,transparent:true,opacity:0,fog:false}));S.add(stars);
 // ground: flat around the base, dunes beyond
 const FL=(x,z)=>Math.min(1,Math.max(0,(Math.hypot(x,z-8)-56)/24));
@@ -4760,7 +4811,7 @@ function dome(cx,cz,month,list,wilted){const gap=GAP;const {wk,colL,colR,half,r}
   const ws=sign('Week '+b.w,.55);ws.position.set(side*(X0+.1),.75,zc+b.L/2+.12);ws.rotation.y=0;g.add(ws);const stake=new T.Mesh(new T.BoxGeometry(.04,.5,.04),woodM);stake.position.set(side*(X0+.1),.5,zc+b.L/2+.11);g.add(stake);
   b.big.forEach((info,k)=>{const t=makeTree(Object.assign({seed:11+ti++*31,cls:'big'},info));const z=zc+b.L/2-1.6-k*2.2;t.position.set(xc,.44,z);t.userData.local=V(xc,0,z);t.userData.stand=V(side*(X0-.6),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
   b.pots.forEach((info,k)=>{const c=cls(info.min),t=makeTree(Object.assign({seed:11+ti++*31,cls:c},info));const px=xc+(k%2?.62:-.62),z=zc+b.L/2-.55-b.big.length*2.2-Math.floor(k/2)*.95;t.position.set(px,.44,z);t.userData.local=V(px,0,z);t.userData.stand=V(side*(X0-.62),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
-  beds.push({x0:side<0?-(X0+BW)-.06:X0-.2,x1:side<0?-X0+.2:X0+BW+.06,z0:zc-b.L/2-.06,z1:zc+b.L/2+.06});});
+  beds.push({x0:side<0?-(X0+BW)-.06:X0-.2,x1:side<0?-X0+.2:X0+BW+.06,z0:zc-b.L/2-.06,z1:zc+b.L/2+.06,w:b.w,xc,zc,L:b.L,side,n:b.big.length+b.pots.length});});
  const pend=new T.Mesh(new T.CylinderGeometry(.18,.3,.18,24,1,true),darkMetal);pend.position.set(0,r-.25,0);g.add(pend);const bulb=new T.Mesh(new T.SphereGeometry(.09,12,8),mat(0xfff2d0,{emissive:0xffdc9a,emissiveIntensity:.15}));bulb.position.set(0,r-.38,0);g.add(bulb);
  const cord=new T.Mesh(new T.CylinderGeometry(.01,.01,.3,4),darkMetal);cord.position.set(0,r-.05,0);g.add(cord);
  const lamp=new T.PointLight(C(0xffe6b0),0,r*2.6,2);lamp.position.set(0,r-.6,0);g.add(lamp);
@@ -4770,10 +4821,19 @@ function dome(cx,cz,month,list,wilted){const gap=GAP;const {wk,colL,colR,half,r}
  walls.push({x:cx,z:cz,r,door:Math.atan2(dir.z,dir.x),gap:Math.asin(.62/r),dome:dd});return dd;}
 const MONTHS=opts.months.map(m=>[m.name,m.list,!!m.wilted]),LAYS=MONTHS.map(m=>lay(m[1]));
 {let tot=LAYS.reduce((a,l)=>a+2*l.r,0)+7*(LAYS.length-1),x=-tot/2;MONTHS.forEach((m,i)=>{const r=LAYS[i].r;x+=r;dome(x,HZ+HR+10+r+Math.abs(x)*.2,m[0],m[1],m[2]);x+=r+7;});}
+const decoLamps=[];
 // stone paths from the house door to every glass house door
 const houseDoor=V(HX,0,HZ+HR+.8);
 domes.forEach(d=>{const dd=d.g.position.clone().add(d.dir.clone().multiplyScalar(d.r+.6));const L=houseDoor.distanceTo(dd),n=Math.floor(L/.62);
  for(let i=1;i<n;i++){const p=houseDoor.clone().lerp(dd,i/n);const st=new T.Mesh(new T.CylinderGeometry(.3,.33,.06,9),stoneM);st.position.set(p.x+Math.sin(i*2.1)*.05,.03,p.z);st.rotation.y=i;st.receiveShadow=true;S.add(st);}});
+// the Zikr decorations: every day your daily Zikr is done, 3 more appear along the paths (flowers, little lamps, low stones)
+{const N=Math.min(300,opts.deco|0);if(N&&domes.length){const fg=new T.SphereGeometry(.07,8,6),sg=new T.CylinderGeometry(.012,.012,.26,5),stem=mat(0x4f8f3a),pg=new T.CylinderGeometry(.03,.035,.62,8),bg=new T.SphereGeometry(.08,12,8),lg=new T.CylinderGeometry(.16,.19,.08,8),post=mat(0x2c3036,{metalness:.4,roughness:.4});
+ const cols=[0xe85d75,0xf2c14e,0xb784e0,0xffffff,0xf08a4b].map(c=>mat(c,{roughness:.5}));const lampM=mat(0xfff0c8,{emissive:0xffd890,emissiveIntensity:1.4});decoLamps.length=0;
+ for(let i=0;i<N;i++){const d=domes[i%domes.length],dd=d.g.position.clone().add(d.dir.clone().multiplyScalar(d.r+.6)),k=Math.floor(i/domes.length),f=.12+((k*.137)%0.8),p=houseDoor.clone().lerp(dd,f),dir=dd.clone().sub(houseDoor).normalize(),side=(k%2?1:-1)*(.62+((k*7)%5)*.09),x=p.x-dir.z*side,z=p.z+dir.x*side,kind=k%3;const g=new T.Group();
+  if(kind===0){for(let j=0;j<3;j++){const st=new T.Mesh(sg,stem);st.position.set((j-1)*.07,.13,(j%2)*.05);g.add(st);const fl=new T.Mesh(fg,cols[(i+j)%cols.length]);fl.position.set((j-1)*.07,.27,(j%2)*.05);fl.scale.set(1,.6,1);g.add(fl);}}
+  else if(kind===1){const ps=new T.Mesh(pg,post);ps.position.y=.31;g.add(ps);const b=new T.Mesh(bg,lampM);b.position.y=.66;g.add(b);decoLamps.push(b);}
+  else{const ls=new T.Mesh(lg,stoneM);ls.position.y=.04;ls.rotation.y=i;g.add(ls);const fl=new T.Mesh(fg,cols[i%cols.length]);fl.position.set(.06,.12,0);fl.scale.set(.8,.5,.8);g.add(fl);}
+  g.position.set(x,gh(x,z),z);sh(g);S.add(g);}}}
 // ---------- the gardener ----------
 const man=new T.Group();
 const suitT=tex(256,256,(x,w,h)=>{x.fillStyle='#efede7';x.fillRect(0,0,w,h);speck(x,w,h,2500,['#e2e0da','#f8f7f3','#d8d5ce'],1);x.strokeStyle='#bdb9b0';x.lineWidth=2;for(let i=0;i<4;i++){x.beginPath();x.moveTo(i*64+32,0);x.lineTo(i*64+32,h);x.stroke();}x.strokeStyle='#c9c5bc';x.setLineDash([4,4]);for(let j=0;j<5;j++){x.beginPath();x.moveTo(0,j*52+20);x.lineTo(w,j*52+20);x.stroke();}});
@@ -4815,7 +4875,24 @@ const GLT=window.THREE.GLTFLoader&&opts.base?new THREE.GLTFLoader():null;
 if(GLT)GLT.load(opts.base+'char/man.gltf',g=>{if(!alive)return;real=g.scene;real.traverse(o=>{if(o.isBone)RB[o.name]=o;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}});for(const k in RB)RB[k].userData.q0=RB[k].quaternion.clone();
  ['hair_buzzed','hair_beard','eyebrows_regular'].forEach(n=>GLT.load(opts.base+'char/'+n+'.gltf',h=>{if(!alive)return;const ms=[];h.scene.traverse(o=>{if(o.isSkinnedMesh)ms.push(o);});ms.forEach(o=>{o.bind(new T.Skeleton(o.skeleton.bones.map(b=>RB[b.name]||b),o.skeleton.boneInverses),o.bindMatrix);o.frustumCulled=false;o.castShadow=true;real.add(o);});},undefined,()=>{}));
  man.add(real);torso.children.forEach(o=>{if(o!==helmet&&o!==pack&&o!==hose)o.visible=false;});legL.a.visible=legR.a.visible=false;pack.position.z=-.24;
+ // real motion (Universal Animation Library): walk, jog, idle, reach; a wave made by hand on top
+ GLT.load(opts.base+'char/anims.glb',a=>{if(!alive||!real)return;mixer=new T.AnimationMixer(real);a.animations.forEach(c=>{c.tracks=c.tracks.filter(t=>!/^(Armature|root)\./.test(t.name));ACT[c.name]=mixer.clipAction(c);});for(const k in RB)if(/^(index|middle|ring|pinky|thumb)_0[1-3]_r$/.test(k))FING.push(RB[k]);['use','pick','sitIn','sitOut'].forEach(n=>{if(ACT[n]){ACT[n].setLoop(T.LoopOnce);ACT[n].clampWhenFinished=true;}});play('idle',0);},undefined,()=>{});
 },undefined,()=>{});
+let mixer=null,cur='';const ACT={};
+function play(n,fade){const a=ACT[n];if(!a||cur===n)return;const o=ACT[cur];a.reset();a.enabled=true;a.setEffectiveWeight(1);a.play();if(o&&fade)a.crossFadeFrom(o,fade,true);else if(o)o.stop();cur=n;}
+let waveW=0,waveT=0;const FING=[];
+const wq=new T.Quaternion();
+function animReal(dt,mv,speed,now,waving){let want='idle';if(mv)want=running&&speed>2.6?'jog':'walk';else if(reach>0)want='use';play(want,want==='use'?.2:.28);
+ const a=ACT[cur];if(a&&(cur==='walk'||cur==='jog'))a.timeScale=Math.max(.6,Math.min(1.5,speed/(cur==='jog'?3.6:1.45)));else if(a)a.timeScale=1;
+ mixer.update(dt);
+ // the wave: the right arm rises out to the side, the forearm stands up, and the hand swings softly from the elbow, three times
+ waveW+=((waving?1:0)-waveW)*Math.min(1,dt*(waving?5:6));if(waving)waveT+=dt;else if(waveW<.02)waveT=0;
+ if(waveW>.01){const e=waveW*waveW*(3-2*waveW),ua=RB.upperarm_r,la=RB.lowerarm_r,hd=RB.hand_r,sw=Math.sin(waveT*7.2)*Math.min(1,waveT*2);
+  if(ua){ua.rotateOnAxis(AXZ,-1.25*e*WS.uz);ua.rotateOnAxis(AXX,.25*e*WS.ux);}
+  if(la){la.rotateOnAxis(AXZ,(-1.45+sw*.32)*e*WS.lz);}
+  if(hd){hd.rotateOnAxis(AXX,sw*.18*e*WS.hx);}
+  FING.forEach(b=>b.quaternion.slerp(b.userData.q0,e*.85));}} // an open hand, not a fist
+const WS={uz:1,ux:1,lz:1,hx:1};
 function poseReal(s,mv,now,waving){const q=n=>{const b=RB[n];if(b)b.quaternion.copy(b.userData.q0);return b;},r=(b,ax,a)=>{if(b)b.rotateOnAxis(ax==='x'?AXX:ax==='y'?AXY:AXZ,a);};
  const ul=q('upperarm_l'),ur=q('upperarm_r'),lr=q('lowerarm_r'),tl=q('thigh_l'),tr=q('thigh_r'),cl=q('calf_l'),cr=q('calf_r'),sp=q('spine_02');q('lowerarm_l');
  r(ul,'z',-1.22);if(!waving)r(ur,'z',1.22);
@@ -4865,6 +4942,20 @@ box.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(3,Math.max(.4,
 const kd=e=>{if(!paused&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)))keys[e.key.toLowerCase()]=1;},ku=e=>{keys[e.key.toLowerCase()]=0;};addEventListener('keydown',kd);addEventListener('keyup',ku);
 if(coarse)$('joy').style.display='block';
 const rc=new T.Raycaster();let tagUntil=0;
+// the week squares: inside a glass house, tap Week 1 to 4 and the camera looks straight down on that bed, Gasim beside it.
+// Tap any tree there to see it, pick its fruit or water the house. Tap the week again (or walk) to go back.
+let weekV=null;const wks=document.createElement('div');wks.className='m-wks';wks.hidden=true;box.appendChild(wks);
+function weekOff(){if(weekV)pitch=weekV.p0;weekV=null;paintWks();}
+function paintWks(){const d=curDome(),show=awake&&!!d&&lie===0;wks.hidden=!show;if(!show){if(weekV)weekOff();return;}
+ const key=d.month+'|'+(weekV?weekV.w:0);if(wks.dataset.k===key)return;wks.dataset.k=key;
+ wks.innerHTML=[1,2,3,4].map(w=>{const b=d.beds.find(r=>r.w===w);return '<button data-w="'+w+'"'+(weekV&&weekV.w===w?' class="on"':'')+(b?'':' disabled')+'><b>Week '+w+'</b><small>'+(b?b.n+(b.n===1?' tree':' trees'):'empty')+'</small></button>';}).join('');}
+wks.addEventListener('pointerdown',e=>e.stopPropagation());
+wks.addEventListener('click',e=>{e.stopPropagation();const btn=e.target.closest('[data-w]');if(!btn||btn.disabled)return;const d=curDome(),w=+btn.dataset.w,b=d&&d.beds.find(r=>r.w===w);if(!b)return;
+ if(weekV&&weekV.w===w){weekOff();say('Walk view');return;}
+ $('card').hidden=true;const c=L2W(d,b.xc,b.zc);c.y=.5;const stand=L2W(d,b.side*(X0g(d)-.6),b.zc);route(stand);
+ const zw=d.g.localToWorld(V(0,0,1)).sub(d.g.position),yw=Math.atan2(zw.x,zw.z);/* the bed runs up the screen */weekV={w,c,dist:Math.max(6,b.L*1.25+3.8),p0:weekV?weekV.p0:pitch};yaw=yw;paintWks();say('Week '+w+' from above · tap a tree to see it');});
+function X0g(d){const b=d.beds.find(r=>r.side>0);return b?b.x0+.2:1;}
+setInterval(paintWks,400);
 function tap(x,y){if(!awake){say('Tap Wake up first.');return;}const v=new T.Vector2(x/W()*2-1,-y/H()*2+1);rc.setFromCamera(v,cam);
  const ht=rc.intersectObjects(tapTargets)[0];if(ht){if(ht.object.userData.man){tagUntil=performance.now()+2500;return;}const t=ht.object.userData.tree,d=domes[t.userData.dome];route(L2W(d,t.userData.stand.x,t.userData.stand.z),t);openCard(t);return;}
  const h=rc.intersectObjects([ground,hfloor,...domes.map(d=>d.floor)])[0];if(h){$('card').hidden=true;route(h.point.clone().setY(0));const w=inside(h.point);say(w&&w.dome?'Into the '+w.dome.month+' glass house, through its door':w?'Home, through the front door':'Walking');}}
@@ -4876,22 +4967,22 @@ let water=Math.max(0,opts.water|0),fruitN=opts.fruit|0,reach=0;const paintRes=()
 $('cGo').onclick=()=>{const t=cardTree;if(!t)return;const u=t.userData;fruitN+=u.fruit.count;u.ripeAt=Date.now()+u.K.fr[1]*60000;updFruit(t);opts.onFruit&&opts.onFruit(u.id,u.fruit.count,u.ripeAt);reach=1.2;paintRes();openCard(t);say('Collected. They grow back in '+u.K.fr[1]/60+' h');};
 $('cX').onclick=()=>{$('card').hidden=true;};
 let awake=false,lie=1,phase=0,wave=0;
-$('bWake').onclick=()=>{audio();if(awake)return;awake=true;wave=0;$('bWake').hidden=true;say(NAME?'Good morning, '+NAME:'Good morning');setTimeout(()=>route(V(HX,0,HZ+HR+2.4)),900);};
+$('bWake').onclick=()=>{audio();if(awake)return;awake=true;wave=0;$('bWake').hidden=true;say(NAME?'Good morning, '+NAME:'Good morning');setTimeout(()=>route(V(HX,0,HZ+HR+2.4)),900);}; // stands up, walks out of the door, then waves
 $('bHome').onclick=()=>{if(!awake)return;route(V(HX+.7,0,HZ-.3));say('Home, through the front door');};
 $('bOut').onclick=()=>{const w=inside(man.position);if(!w||!awake)return;route(doorPt(w,2.2));say('Out through the door');};
 const drops=[];const curDome=()=>{const w=inside(man.position);return w&&w.dome?w.dome:null;};
-$('bWater').onclick=()=>{const d=curDome();if(!d){say('Walk into a glass house to water it.');return;}if(water<20){say('Not enough water: sit longer to earn more.');return;}water-=20;paintRes();opts.onWater&&opts.onWater(d.month);const di=domes.indexOf(d);
+$('bWater').onclick=()=>{const d=curDome();if(!d){say('Walk into a glass house to water it.');return;}if(water<20){say('Not enough water: fill the tank in Your garden.');return;}water-=20;paintRes();opts.onWater&&opts.onWater(d.month);const di=domes.indexOf(d);
  for(let i=0;i<160;i++){const a=Math.random()*6.28,r=Math.random()*(d.r-.6),p=L2W(d,Math.cos(a)*r,Math.sin(a)*r);const dr=new T.Mesh(new T.CylinderGeometry(.006,.006,.12,4),mat(0xbfe6ff,{emissive:0x4a8ac0,emissiveIntensity:.4,transparent:true,opacity:.7}));dr.position.set(p.x,1.5+Math.random()*(d.r-1.5),p.z);dr.userData.v=Math.random()*2;S.add(dr);drops.push(dr);}
  setTimeout(()=>{trees.filter(t=>t.userData.dome===di&&t.userData.wilt).forEach(t=>wilt(t,false));d.wilted=false;},1500);say('Watered the '+d.month+' glass house: 20 water');};
 $('bView').onclick=()=>{view=view==='walk'?'top':'walk';$('bView').querySelector('span').textContent=view==='walk'?'View':'Top';say(view==='top'?'Top view: see your garden and Gasim from above':'Walk view: right thumb turns the camera');};
 const isPhone=coarse&&Math.min(screen.width,screen.height)<600;function chkRot(){$('rot').hidden=!(isPhone&&!opts.autoLand&&box.clientHeight>box.clientWidth);}addEventListener('resize',chkRot);chkRot();
 $('bFull').onclick=()=>{const d=document.documentElement;try{(d.requestFullscreen?d.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}};
-$('bNight').onclick=()=>{night=!night;S.background=sky(night);S.fog.color.copy(C(night?0x1c1636:0xecbb8b));sun.intensity=night?.25:2.4;sun.color.copy(C(night?0x9db0ff:0xffdcb0));hemi.intensity=night?.22:.95;sunSpr.visible=sunGlow.visible=!night;earthU.hazeK.value=night?0:.24;stars.material.opacity=night?1:0;winM.emissiveIntensity=night?2.2:.25;houseLight.intensity=night?1.6:0;plateLight.intensity=night?3:0;pBulb.material.emissiveIntensity=night?2.5:.2;hbulb.material.emissiveIntensity=night?3:.4;domes.forEach(d=>{d.lamp.intensity=night?2.2:0;d.bulb.material.emissiveIntensity=night?3:.15;});dust.material.opacity=night?.2:.55;};
+$('bNight').onclick=()=>{night=!night;S.background=sky(night);S.fog.color.copy(C(night?0x1c1636:0xecbb8b));sun.intensity=night?.25:2.4;sun.color.copy(C(night?0x9db0ff:0xffdcb0));hemi.intensity=night?.22:.95;sunSpr.visible=sunGlow.visible=!night;earthU.hazeK.value=night?0:.24;stars.material.opacity=night?1:0;winM.emissiveIntensity=night?2.2:.25;houseLight.intensity=night?1.6:0;plateLight.intensity=night?3:0;pBulb.material.emissiveIntensity=night?2.5:.2;decoLamps.forEach(b=>b.material.emissiveIntensity=night?2.6:.5);hbulb.material.emissiveIntensity=night?3:.4;domes.forEach(d=>{d.lamp.intensity=night?2.2:0;d.bulb.material.emissiveIntensity=night?3:.15;});dust.material.opacity=night?.2:.55;};
 // ---------- loop ----------
 const camT=V(0,1,4);let yawS=0,pitchS=.42,distS=46,view='walk',running=false;
 function camOK(c,dm,top){if(c.y<gh(c.x,c.z)+.35)return false;if(dm&&!top){const hd=Math.hypot(c.x-dm.g.position.x,c.z-dm.g.position.z);return hd<dm.r-.45&&c.y<Math.sqrt(Math.max(0,(dm.r-.3)**2-hd*hd));}
  if(dm)return true;const mw=inside(man.position);for(const w of walls){if(w===mw)continue;const hd=Math.hypot(c.x-w.x,c.z-w.z);if(hd<w.r+.25&&c.y<(w.house?2.1+Math.sqrt(Math.max(0,w.r*w.r-hd*hd)):Math.sqrt(Math.max(0,w.r*w.r-hd*hd)))+.25)return false;}return true;}let t0=performance.now(),lastStep=null,stuck=0;const steps=[];
-function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(frame);return;}const dt=Math.min(.05,(now-t0)/1000);t0=now;earth.rotation.y+=dt*.004;blink.material.emissiveIntensity=Math.sin(now/400)>.6?2:.1;
+function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(frame);return;}const dt=Math.min(.05,(now-t0)/1000);t0=now;earth.rotation.y+=dt*.004;earthU.spin.value+=dt*.0006;blink.material.emissiveIntensity=Math.sin(now/400)>.6?2:.1;
  const dpa=dg.attributes.position;for(let i=0;i<dpa.count;i++){let x=dpa.getX(i)+dt*.5;if(x>30)x=-30;dpa.setX(i,x);dpa.setY(i,dpa.getY(i)+Math.sin(now/1000+i)*.002);}dpa.needsUpdate=true;
  trees.forEach((t,i)=>{if(!t.userData.dead&&!t.userData.wilt)t.rotation.x=Math.sin(now/1400+i)*.008;});
  fallers.forEach(f=>{const u=f.userData,k=((now/1000+u.ph)%6)/6;f.position.set(Math.sin(k*9+u.ph)*u.r,u.top*(1-k)+.05,Math.cos(k*7+u.ph)*u.r);f.rotation.set(k*12,k*8,k*5);});
@@ -4902,7 +4993,7 @@ function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(fra
  // joystick / keys
  let jv=joyV.clone();const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(kx||ky)jv.set(kx,ky).normalize();
  let moving=false;const prev=man.position.clone();
- if(awake&&lie===0&&jv.length()>.15){path=[];faceTo=null;$('card').hidden=true;const f=V(Math.sin(yaw),0,Math.cos(yaw)),rt=V(-Math.cos(yaw),0,Math.sin(yaw)),mv=f.multiplyScalar(-jv.y).add(rt.multiplyScalar(jv.x));const jl=Math.min(1,jv.length());running=jl>.88||!!keys.shift;const sp=running?4.2:jl*2.2;
+ if(awake&&lie===0&&jv.length()>.15){path=[];faceTo=null;$('card').hidden=true;if(weekV)weekOff();const f=V(Math.sin(yaw),0,Math.cos(yaw)),rt=V(-Math.cos(yaw),0,Math.sin(yaw)),mv=f.multiplyScalar(-jv.y).add(rt.multiplyScalar(jv.x));const jl=Math.min(1,jv.length());running=jl>.88||!!keys.shift;const sp=running?4.2:jl*2.2;
   const nx=man.position.clone().addScaledVector(mv.normalize(),sp*dt);man.position.copy(collide(prev,nx));let a=Math.atan2(mv.x,mv.z)-man.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));man.rotation.y+=a*Math.min(1,dt*10);moving=true;}
  else if(path.length&&lie===0){const tg=path[0],d=tg.clone().sub(man.position);d.y=0;const L=d.length();if(L<.08){path.shift();stuck=0;if(!path.length&&faceTo){const wp=new T.Vector3();faceTo.getWorldPosition(wp);man.rotation.y=Math.atan2(wp.x-man.position.x,wp.z-man.position.z);}}
   else{d.normalize();const nx=man.position.clone().addScaledVector(d,Math.min(L,dt*2));man.position.copy(collide(prev,nx));const mvd=man.position.distanceTo(prev);if(mvd<dt*.3){stuck+=dt;if(stuck>1.2){path=[];stuck=0;}}else stuck=0;moving=mvd>1e-4;let a=Math.atan2(d.x,d.z)-man.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));man.rotation.y+=a*Math.min(1,dt*10);}}
@@ -4911,7 +5002,7 @@ function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(fra
  else{[legL,legR].forEach(l=>{l.a.rotation.x*=.85;l.j.rotation.x*=.85;});armL.a.rotation.x*=.85;armL.j.rotation.x*=.9;torso.rotation.y*=.85;const br=Math.sin(now/750)*.008;torso.position.y=.92+br;chest.scale.set(1+br,1,1+br);
   if(reach>0){reach-=dt;armR.a.rotation.x=-2.2;armR.j.rotation.x=-.4;armR.a.rotation.z=0;}
   else if(awake&&lie===0&&wave<2.2&&!inside(man.position)){wave+=dt;armR.a.rotation.z=2.6;armR.a.rotation.x=0;armR.j.rotation.z=Math.sin(now/120)*.5;}else{armR.a.rotation.z*=.85;armR.j.rotation.z*=.85;armR.a.rotation.x*=.85;armR.j.rotation.x*=.9;}}
- if(real)poseReal(Math.sin(phase),moving,now,!moving&&awake&&lie===0&&wave<2.2&&!inside(man.position)&&reach<=0);
+ {const wv=!moving&&awake&&lie===0&&wave<2.2&&!inside(man.position)&&reach<=0,spd=man.position.distanceTo(prev)/Math.max(dt,1e-3);if(real&&mixer)animReal(dt,moving,spd,now,wv);else if(real)poseReal(Math.sin(phase),moving,now,wv);}
  const inAir=!!inside(man.position);helmet.visible=!inAir;
  // footprints in the dust
  {const sg=Math.sign(Math.sin(phase));if(moving&&sg!==lastSg){lastSg=sg;stepSnd(inAir);}}if(windG)windG.gain.value+=((snd?(inAir?.012:.045):0)-windG.gain.value)*Math.min(1,dt*2);if(++mapN%6===0)drawMap();
@@ -4923,7 +5014,8 @@ function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(fra
  if(!awake){yaw+=dt*.05;camT.set(0,1,4);const dd=66*zoom;cam.position.copy(camT).add(V(-Math.sin(yaw)*Math.cos(.5),Math.sin(.5),-Math.cos(yaw)*Math.cos(.5)).multiplyScalar(dd));cam.lookAt(camT);yawS=yaw;distS=dd;}
  else{const top=view==='top';if(!top&&moving&&now-lastDrag>2500){let a=man.rotation.y-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));yaw+=a*Math.min(1,dt*.9);}
   let tgt=man.position.clone().add(V(0,1.25,0)),wD=(top?17:6)*zoom,wP=top?1.32:pitch;
-  if(cardTree&&!$('card').hidden){const wp=new T.Vector3();cardTree.getWorldPosition(wp);tgt=wp.add(V(0,1.3*Math.max(.55,cardTree.userData.s),0));wD=3.4*zoom;wP=Math.max(.15,Math.min(pitch,.8));}
+  if(weekV){tgt=weekV.c.clone();wD=weekV.dist*zoom;wP=1.38;}
+  else if(cardTree&&!$('card').hidden){const wp=new T.Vector3();cardTree.getWorldPosition(wp);tgt=wp.add(V(0,1.3*Math.max(.55,cardTree.userData.s),0));wD=3.4*zoom;wP=Math.max(.15,Math.min(pitch,.8));}
   camT.lerp(tgt,Math.min(1,dt*5));yawS+=Math.atan2(Math.sin(yaw-yawS),Math.cos(yaw-yawS))*Math.min(1,dt*10);pitchS+=(wP-pitchS)*Math.min(1,dt*8);
   const dv=V(-Math.sin(yawS)*Math.cos(pitchS),Math.sin(pitchS),-Math.cos(yawS)*Math.cos(pitchS));let okD=wD*.12;
   for(let k=1;k>=.12;k-=.04){if(camOK(camT.clone().addScaledVector(dv,wD*k),dm,top)){okD=wD*k;break;}}
@@ -4950,12 +5042,830 @@ kit('solarpanel_ground',2.4,HX-4.6,HZ-1.9,.4,1.1,()=>solarOld.forEach(o=>{S.remo
 kit('rover_1',3.6,HX+6.2,HZ+1.2,-.7,1.7);kit('rover_round',2.8,HX-7.4,HZ+4.6,.9,1.3);kit('roof_radar',2.2,HX-3.4,HZ-4.4,.3,1);
 kit('rock_large_1',5,30,-22,1,2.3);kit('rock_large_2',6,-34,-14,2,2.8);kit('rock_large_1',4,14,-32,3,1.9);kit('rock_large_2',4.5,-18,-30,.5,2);
 const ro=new ResizeObserver(()=>{if(!W()||!H())return;R.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix();chkRot();});ro.observe(box);
-$('base').textContent=BASE;paintRes();drawMap();$('tag').textContent=NAME||'You';$('bBack').onclick=()=>opts.onBack&&opts.onBack();
-window.__mars={idle:()=>!path.length,man,route,domes,trees,tap,inside,get awake(){return awake},walls,scene:S,solids,HX,HZ};
+$('base').textContent=BASE;paintRes();drawMap();
+{const th=domes.filter(d=>d.wilted).length,rp=trees.filter(t=>{const u=t.userData;return u.fruit&&!u.wilt&&!u.dead&&Date.now()>=u.ripeAt;}).length,parts=[];if(opts.robot)parts.push('The robot watered your garden');else if(th)parts.push(th+(th===1?' glass house is':' glass houses are')+' thirsty');if(rp)parts.push(rp+(rp===1?' tree is':' trees are')+' ready to pick');if(parts.length)say(parts.join(' · ')+'. Tap Wake up.');} // the morning check$('tag').textContent=NAME||'You';$('bBack').onclick=()=>opts.onBack&&opts.onBack();
+window.__mars={idle:()=>!path.length,man,route,domes,trees,tap,inside,get awake(){return awake},walls,scene:S,solids,HX,HZ,WS,RB,get weekV(){return weekV},wks,paintWks,dbg:()=>({awake,lie,cd:!!curDome()}),get mixer(){return mixer},get cur(){return cur}};
 return {pause(){paused=true;for(const k in keys)keys[k]=0;try{AC&&AC.suspend();}catch(e){}},resume(){paused=false;try{AC&&AC.resume();}catch(e){}},destroy(){alive=false;try{AC&&AC.close();}catch(e){}ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',chkRot);try{R.dispose();R.forceContextLoss();}catch(e){}}};
 };
 </script>
 
+<!--PLUS-->
+<style>
+/* ---- Focus Plus: Timeline, Challenges, Sounds, Wisdoms, focus tools. One look: the app's own colours, 8-pt spacing, soft springs */
+:root{--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:24px;--sp6:32px;--spring:cubic-bezier(.2,.9,.25,1.15);--soft:cubic-bezier(.22,.8,.3,1)}
+.fx-page{position:fixed;inset:0;z-index:60;background:var(--bg,#09090b);color:var(--fg);display:flex;flex-direction:column;animation:fxIn .42s var(--soft)}
+body.light .fx-page,html.light .fx-page{background:var(--bg)}
+.fx-page[hidden]{display:none}
+@keyframes fxIn{from{opacity:0;transform:translateY(18px) scale(.985)}}
+.fx-head{display:flex;align-items:center;gap:var(--sp3);padding:calc(14px + env(safe-area-inset-top,0px)) var(--sp4) var(--sp3);flex:0 0 auto}
+.fx-head h2{flex:1;margin:0;font:600 20px/1.2 var(--sans,inherit);letter-spacing:-.01em}
+.fx-back{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--fg);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.fx-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] .fx-back svg{transform:scaleX(-1)}
+.fx-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 var(--sp4) calc(32px + env(safe-area-inset-bottom,0px));max-width:620px;width:100%;margin:0 auto;box-sizing:border-box}
+.fx-sec{margin:var(--sp5) 0 var(--sp2);font:600 12px/1 var(--sans,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fx-card{background:var(--card);border-radius:18px;padding:var(--sp4);margin-bottom:var(--sp3)}
+.fx-empty{text-align:center;color:var(--muted);padding:48px 16px;line-height:1.6}
+.fx-empty b{display:block;color:var(--fg);font-size:17px;margin-bottom:6px}
+.fx-btn{border:0;border-radius:999px;padding:10px 18px;font:600 14px/1 var(--sans,inherit);background:var(--fg);color:var(--bg,#000);cursor:pointer;transition:transform .25s var(--spring),opacity .2s}
+.fx-btn:active{transform:scale(.95)}
+.fx-btn.ghost{background:var(--card);color:var(--fg)}
+.fx-btn[disabled]{opacity:.35;cursor:default}
+.fx-row{display:flex;align-items:center;gap:var(--sp3)}
+.fx-chip{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:8px 14px;font:500 13px/1 var(--sans,inherit);cursor:pointer;white-space:nowrap;transition:background-color .25s,border-color .25s,transform .25s var(--spring)}
+.fx-chip[aria-pressed=true]{background:var(--fg);color:var(--bg,#000);border-color:var(--fg)}
+.fx-chip:active{transform:scale(.95)}
+.fx-chips{display:flex;gap:var(--sp2);overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.fx-chips::-webkit-scrollbar{display:none}
+/* the drawer: the new pages */
+.dr-sep{height:1px;background:var(--line);margin:8px 14px}
+/* ---- Timeline */
+.tl-top{display:flex;align-items:center;justify-content:center;gap:var(--sp2);padding:0 var(--sp4) var(--sp3)}
+.tl-pill{border:0;background:var(--card);color:var(--fg);border-radius:999px;padding:10px 18px;font:600 15px/1 var(--sans,inherit);cursor:pointer;min-width:150px}
+.tl-nav{width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:var(--fg);cursor:pointer;font-size:20px}
+.tl-nav[disabled]{opacity:.25}
+.tl-day{margin-top:var(--sp5)}
+.tl-dayh{font:600 13px/1 var(--sans,inherit);color:var(--muted);margin:0 0 var(--sp3) 52px;display:flex;justify-content:space-between}
+[dir=rtl] .tl-dayh{margin:0 52px var(--sp3) 0}
+.tl-ev{position:relative;padding:0 0 var(--sp4) 52px}
+[dir=rtl] .tl-ev{padding:0 52px var(--sp4) 0}
+.tl-ev::before{content:'';position:absolute;left:19px;top:38px;bottom:-2px;width:2px;background:var(--line);border-radius:2px}
+[dir=rtl] .tl-ev::before{left:auto;right:19px}
+.tl-day .tl-ev:last-child::before{display:none}
+.tl-ic{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-size:18px}
+[dir=rtl] .tl-ic{left:auto;right:0}
+.tl-ic svg{width:20px;height:20px}
+.tl-line{display:flex;align-items:baseline;gap:8px;min-height:40px;padding-top:9px;box-sizing:border-box}
+.tl-time{font:500 13px/1 var(--mono,monospace);color:var(--muted);flex:0 0 auto}
+.tl-say{font:500 15px/1.35 var(--sans,inherit)}
+.tl-ticket{margin-top:var(--sp2);border-radius:18px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.tl-tk-top{display:flex;align-items:center;gap:var(--sp3);padding:var(--sp3) var(--sp4)}
+.tl-bub{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#dff5e6,#9fd8b4);flex:0 0 auto;overflow:hidden;display:grid;place-items:center}
+.tl-bub.dead{background:radial-gradient(circle at 50% 35%,#efe8d8,#cdbf9e)}
+.tl-bub svg{width:70px;height:70px;margin-top:-6px}
+.tl-range{flex:1;min-width:0}
+.tl-range b{display:block;font:600 16px/1.2 var(--sans,inherit)}
+.tl-range small{color:var(--muted);font-size:13px}
+.tl-share{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer;flex:0 0 auto}
+.tl-share svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tl-strip{background:#fff;color:#16181b;padding:10px var(--sp4);font:500 14px/1.3 var(--sans,inherit);display:flex;align-items:center;gap:8px;min-height:20px}
+.tl-strip i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.tl-strip span{opacity:.6}
+.tl-more{height:40px}
+.tl-cal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:grid;place-items:end center;animation:fxFade .25s}
+@keyframes fxFade{from{opacity:0}}
+.tl-calbox{background:var(--bg,#111);color:var(--fg);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:var(--sp4) var(--sp4) calc(20px + env(safe-area-inset-bottom,0px));animation:fxUp .38s var(--soft)}
+@keyframes fxUp{from{transform:translateY(40%)}}
+.tl-calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp3)}
+.tl-calh b{font:600 17px/1 var(--sans,inherit)}
+.tl-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.tl-grid span{font:500 11px/1 var(--sans,inherit);color:var(--muted);text-align:center;padding:4px 0}
+.tl-grid button{aspect-ratio:1;border:0;border-radius:12px;background:var(--card);color:var(--fg);font:500 14px/1 var(--sans,inherit);cursor:pointer;position:relative}
+.tl-grid button[data-m]{background:color-mix(in srgb,#34c08a calc(var(--k) * 100%),var(--card))}
+.tl-grid button.today{outline:2px solid var(--fg);outline-offset:-2px}
+.tl-grid button[disabled]{opacity:.3}
+/* ---- Challenges & plant book */
+.ch-item{display:flex;gap:var(--sp3);align-items:center}
+.ch-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;flex:0 0 auto;background:rgba(255,255,255,.08)}
+.ch-txt{flex:1;min-width:0}
+.ch-txt b{display:block;font:600 15px/1.3 var(--sans,inherit)}
+.ch-txt small{color:var(--muted);font-size:12.5px}
+.ch-bar{height:6px;border-radius:6px;background:var(--line);margin-top:8px;overflow:hidden}
+.ch-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#46c18f,#9be3a8);transition:width .8s var(--soft)}
+.ch-rw{font:600 13px/1 var(--sans,inherit);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ch-rw::before{content:"";width:12px;height:12px;border-radius:50%;background:#e8b84a;box-shadow:inset 0 0 0 2px #c9952a}
+.ch-claim{animation:chPulse 1.6s ease-in-out infinite}
+@keyframes chPulse{50%{box-shadow:0 0 0 6px rgba(232,184,74,.25)}}
+.ch-done{opacity:.55}
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:var(--sp2)}
+.pb-it{background:var(--card);border-radius:16px;padding:8px 6px 10px;text-align:center}
+.pb-it svg{width:84px;height:84px}
+.pb-it b{display:block;font:600 12px/1.25 var(--sans,inherit)}
+.pb-it small{color:var(--muted);font-size:11px}
+.pb-it.locked svg{filter:brightness(0) opacity(.28)}
+/* ---- Sounds */
+.sn-row{display:flex;align-items:center;gap:var(--sp3);padding:10px 0;border-bottom:1px solid var(--line)}
+.sn-row:last-child{border-bottom:0}
+.sn-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:rgba(255,255,255,.07);flex:0 0 auto;cursor:pointer;transition:background-color .3s,transform .25s var(--spring)}
+.sn-row.on .sn-ic{background:#2fae84}
+.sn-ic:active{transform:scale(.92)}
+.sn-name{flex:0 0 112px;font:500 14px/1.25 var(--sans,inherit)}
+.sn-row input[type=range]{flex:1;accent-color:#34c08a;min-width:0}
+.sn-row:not(.on) input[type=range]{opacity:.35}
+.fx-sndbtn{position:fixed;z-index:25;top:calc(64px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:var(--fg);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s var(--spring),background-color .3s}
+[dir=rtl] .fx-sndbtn{right:auto;left:max(18px,env(safe-area-inset-left,0px))}
+.fx-sndbtn:active{transform:scale(.92)}
+.fx-sndbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fx-sndbtn.on{background:#2fae84;color:#fff}
+.fx-sndbtn.on::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(47,174,132,.5);animation:snRing 2.4s ease-out infinite}
+@keyframes snRing{from{transform:scale(.9);opacity:1}to{transform:scale(1.35);opacity:0}}
+/* ---- Wisdom card */
+.ws-wrap{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(6,8,10,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fxFade .35s}
+.ws-card{width:100%;max-width:420px;background:linear-gradient(160deg,#f7f3ea,#ece3d1);color:#1f1a12;border-radius:28px;padding:30px 24px 20px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:wsIn .55s var(--spring);text-align:center}
+@keyframes wsIn{from{opacity:0;transform:translateY(24px) scale(.94)}}
+.ws-eb{font:600 11px/1 var(--sans,inherit);letter-spacing:.14em;text-transform:uppercase;color:#8a7a5c}
+.ws-ar{font:400 25px/1.75 'Amiri',serif;margin:18px 0 10px}
+.ws-en{font:400 18px/1.5 Georgia,serif;margin:18px 0 10px}
+.ws-src{font:500 13px/1.4 'IBM Plex Sans Arabic',var(--sans,inherit);color:#7a6a4c}
+.ws-act{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.ws-act button{border:0;border-radius:999px;padding:11px 18px;font:600 14px/1 var(--sans,inherit);cursor:pointer;background:rgba(31,26,18,.08);color:#1f1a12;display:inline-flex;align-items:center;gap:6px}
+.ws-act button.pri{background:#1f1a12;color:#f7f3ea}
+.ws-act svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.ws-act button[aria-pressed=true] svg{fill:#d8455b;stroke:#d8455b}
+.ws-list .fx-card{position:relative}
+.ws-list .ws-ar{font-size:20px;margin:0 0 6px;text-align:right}
+.ws-list .ws-en{font-size:16px;margin:0 0 6px;text-align:left}
+.ws-list .ws-src{text-align:right}
+.ws-heart{position:absolute;top:10px;left:10px;border:0;background:transparent;cursor:pointer;color:var(--muted);width:34px;height:34px}
+.ws-heart svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.ws-heart[aria-pressed=true] svg{fill:#e0566c;stroke:#e0566c}
+.ws-del{position:absolute;bottom:8px;left:10px;border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer}
+.ws-new textarea,.fx-in{width:100%;box-sizing:border-box;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:14px;padding:12px 14px;font:400 15px/1.5 var(--sans,inherit);resize:vertical}
+.ws-new textarea{min-height:84px}
+.ws-new .fx-row{margin-top:10px}
+/* ---- focus tools */
+.ft-sheet{position:fixed;inset:0;z-index:75;display:grid;place-items:end center;background:rgba(0,0,0,.42);animation:fxFade .25s}
+.ft-box{width:100%;max-width:520px;background:var(--bg,#111);color:var(--fg);border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));animation:fxUp .4s var(--soft)}
+.ft-box h3{margin:0 0 6px;font:600 19px/1.3 var(--sans,inherit)}
+.ft-box p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
+.ft-stars{display:flex;gap:8px;justify-content:center;margin:8px 0 14px}
+.ft-stars button{width:46px;height:46px;border-radius:14px;border:0;background:var(--card);color:var(--fg);font:600 17px/1 var(--sans,inherit);cursor:pointer;transition:transform .25s var(--spring),background-color .2s}
+.ft-stars button[aria-pressed=true]{background:#2fae84;color:#fff;transform:scale(1.06)}
+.ft-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.br-wrap{position:fixed;inset:0;z-index:78;display:grid;place-items:center;background:linear-gradient(180deg,#5bc39a,#158b74);color:#fff;animation:fxFade .5s}
+.br-ring{width:min(62vw,280px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,.12) 62%,transparent 70%);transform:scale(.55);transition:transform 4s cubic-bezier(.45,0,.55,1)}
+.br-ring.in{transform:scale(1)}
+.br-txt{position:absolute;text-align:center;font:500 22px/1.4 var(--sans,inherit)}
+.br-txt small{display:block;font-size:14px;opacity:.75;margin-top:6px}
+.br-skip{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom,0px));border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:12px 22px;font:600 14px/1 var(--sans,inherit);cursor:pointer}
+.ft-ref{margin:14px auto 0;max-width:360px;text-align:center}
+.ft-ref .ft-stars button{width:40px;height:40px;background:rgba(255,255,255,.14);color:inherit}
+.ft-ref input{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;text-align:center;padding:8px;font:400 15px/1.4 var(--sans,inherit)}
+.ft-ref .ft-q{font-size:13px;opacity:.75}
+.ft-int{margin-top:10px;font-size:14px;opacity:.9}
+.ft-int .fx-chips{justify-content:center;margin-top:8px}
+body.fx-night{--fx-night:1}
+body.fx-night .app,body.fx-night .run,body.fx-night .fx-page{filter:brightness(.82) sepia(.12)}
+/* settings rows for the tools */
+.ft-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;font-size:14px;border-bottom:1px solid var(--line);cursor:pointer}
+.ft-sw small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.ft-sw input{position:absolute;opacity:0;pointer-events:none}
+.ft-sw i{position:relative;flex:0 0 auto;width:44px;height:26px;border-radius:999px;background:var(--line);transition:background-color .3s}
+.ft-sw i::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .35s var(--spring)}
+.ft-sw input:checked + i{background:#34c759}
+.ft-sw input:checked + i::after{transform:translateX(18px)}
+/* ---- insights on Progress */
+.in-ring{display:flex;align-items:center;gap:var(--sp4)}
+.in-ring svg{width:92px;height:92px;flex:0 0 auto}
+.in-ring b{font:600 22px/1.1 var(--sans,inherit);display:block}
+.in-ring small{color:var(--muted);font-size:13px}
+.hm{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto;padding-bottom:4px;direction:ltr}
+.hm i{width:11px;height:11px;border-radius:3px;background:var(--line)}
+.hm i[data-l="1"]{background:#1f6b4e}.hm i[data-l="2"]{background:#2a9468}.hm i[data-l="3"]{background:#3fbf86}.hm i[data-l="4"]{background:#8fe6b4}
+.lb-bars{display:flex;flex-direction:column;gap:8px}
+.lb-bar{display:flex;align-items:center;gap:10px;font-size:13px}
+.lb-bar span{flex:0 0 84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-bar em{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden;font-style:normal}
+.lb-bar em i{display:block;height:100%;border-radius:5px}
+.lb-bar b{flex:0 0 54px;text-align:end;font-weight:500;color:var(--muted)}
+.dz-types button.fx-hold{position:relative;overflow:hidden}
+.dz-types button.fx-hold::after{content:'';position:absolute;inset:0;background:var(--c);opacity:.28;transform-origin:left;animation:fxHold .9s linear forwards}
+[dir=rtl] .dz-types button.fx-hold::after{transform-origin:right}
+@keyframes fxHold{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.dz-hint{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0}
+.mc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mc-row:last-child{border-bottom:0}
+.mc-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.mc-tank{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px;width:140px}
+.mc-tank i{display:block;height:100%;background:linear-gradient(90deg,#57b6f0,#8fd8ff)}
+@media (prefers-reduced-motion:reduce){.fx-page,.ws-card,.tl-calbox,.ft-box{animation:none}}
+body.tree-bg .fx-page{background:linear-gradient(180deg,#2f9f7d,#11735d)}
+body.tree-bg .tl-calbox,body.tree-bg .ft-box{background:#1c8f73}
+body.tree-bg .tl-strip{color:#16181b}
+.ws-list .fx-card{padding-left:48px}
+[dir=rtl] .ws-list .fx-card{padding-left:16px;padding-right:48px}
+.ws-list .ws-src{color:var(--muted)}
+.ws-list .ws-en{color:var(--fg)}
+.mc-row>span{flex:1;min-width:0}.mc-row .fx-btn{flex:0 0 auto}
+</style>
+<script>
+(() => {
+  // ---- Focus Plus: Timeline, Challenges, Sounds, Wisdoms and the focus tools, built on the app through window.FX
+  const F = window.FX; if (!F) return;
+  const $ = id => document.getElementById(id), esc = F.esc;
+  const st = () => F.S;
+  const AR_RE = /[؀-ۿ]/;
+  const pad = n => String(n).padStart(2, '0');
+  const t12 = t => { const d = new Date(t); let h = d.getHours(); const ap = h < 12 ? 'AM' : 'PM'; h = h % 12 || 12; return h + ':' + pad(d.getMinutes()) + ' ' + ap; };
+  const kDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+  const kAdd = (k, n) => { const d = kDate(k); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const kNice = k => kDate(k).toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' });
+  const today = () => F.dkey(Date.now());
+  const sits = () => F.allSits().filter(x => !x.hid);
+  const fmtMin = m => m >= 60 ? Math.floor(m / 60) + 'h ' + pad(m % 60) + 'm' : m + ' min';
+  const save = () => F.save();
+  const SVG = {
+    back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+    share: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>',
+    sound: '<svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/></svg>',
+    leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="#3fbf86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7M12 14c-4 0-6-3-6-6 3 0 6 2 6 6zm0-2c0-4 3-7 7-7 0 4-3 7-7 7z"/></svg>',
+    dry: '<svg viewBox="0 0 24 24" fill="none" stroke="#b49a70" stroke-width="2" stroke-linecap="round"><path d="M12 21V9M12 13l-4-4M12 11l4-5M8 9L6 6M16 6l2-1"/></svg>',
+    ring: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>',
+    zikr: '<svg viewBox="0 0 24 24" fill="#c4a8ea"><circle cx="12" cy="4.5" r="2"/><circle cx="18.5" cy="8.2" r="2"/><circle cx="18.5" cy="15.8" r="2"/><circle cx="12" cy="19.5" r="2"/><circle cx="5.5" cy="15.8" r="2"/><circle cx="5.5" cy="8.2" r="2"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="#e8b84a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>',
+    seed: '<svg viewBox="0 0 24 24" fill="none" stroke="#f2a7c3" stroke-width="2" stroke-linecap="round"><path d="M12 20c-4 0-6-3-6-7 0-5 6-9 6-9s6 4 6 9c0 4-2 7-6 7zM12 20v-9"/></svg>'
+  };
+  // a tiny sound kit (Kenney Interface Sounds, CC0): soft taps for buttons and the planting steps
+  const SFX = {}; let sfxCtx = null;
+  function sfx(name, vol) {
+    if (st().fxSfx === false) return;
+    try {
+      sfxCtx = sfxCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const play = b => { const s = sfxCtx.createBufferSource(), g = sfxCtx.createGain(); g.gain.value = vol || .5; s.buffer = b; s.connect(g).connect(sfxCtx.destination); s.start(); };
+      if (SFX[name] instanceof AudioBuffer) return play(SFX[name]);
+      if (SFX[name]) return;
+      SFX[name] = 1;
+      fetch('assets/sfx/' + name + '.ogg').then(r => r.arrayBuffer()).then(a => sfxCtx.decodeAudioData(a)).then(b => { SFX[name] = b; play(b); }).catch(() => { delete SFX[name]; });
+    } catch (e) {}
+  }
+  F.sfx = sfx;
+
+  // ---------- pages ----------
+  const pages = {};
+  function page(id, title) {
+    const el = document.createElement('section'); el.className = 'fx-page'; el.id = 'fx-' + id; el.hidden = true;
+    el.innerHTML = '<header class="fx-head"><button class="fx-back" aria-label="Back">' + SVG.back + '</button><h2>' + title + '</h2><span class="fx-tool"></span></header><div class="fx-top"></div><div class="fx-body"></div>';
+    document.body.appendChild(el);
+    el.querySelector('.fx-back').onclick = () => close(id);
+    pages[id] = { el, body: el.querySelector('.fx-body'), top: el.querySelector('.fx-top'), tool: el.querySelector('.fx-tool') };
+    return pages[id];
+  }
+  const openStack = [];
+  function open(id) { const p = pages[id]; if (!p) return; p.el.hidden = false; p.el.style.animation = 'none'; void p.el.offsetWidth; p.el.style.animation = ''; openStack.push(id); (p.paint || (() => {}))(); sfx('open_001', .25); }
+  function close(id) { const p = pages[id]; if (!p || p.el.hidden) return false; p.el.hidden = true; const i = openStack.lastIndexOf(id); if (i >= 0) openStack.splice(i, 1); sfx('close_001', .2); return true; }
+  const closeTop = () => { const l = document.querySelector('.tl-cal,.ft-sheet,.ws-wrap'); if (l) { l.remove(); return true; } while (openStack.length) { if (close(openStack[openStack.length - 1])) return true; } return false; };
+  const oldBack = window.focusBack;
+  window.focusBack = () => closeTop() || (oldBack ? oldBack() : false);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && (openStack.length || document.querySelector('.tl-cal,.ft-sheet,.ws-wrap'))) { closeTop(); e.stopPropagation(); } }, true);
+
+  // the side menu: the new pages under Your garden
+  const drw = $('drawer');
+  const item = (fx, label, svg) => '<button class="dr-item" data-fx="' + fx + '"><svg viewBox="0 0 24 24">' + svg + '</svg><span>' + label + '</span></button>';
+  drw.insertAdjacentHTML('beforeend', item('timeline', 'Timeline', '<path d="M6 4v16M6 7h10M6 12h12M6 17h8"/><circle cx="6" cy="7" r="1.5"/>') +
+    item('challenges', 'Challenges', '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>') +
+    item('sounds', 'Sounds', '<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10"/>') +
+    item('wisdoms', 'Wisdoms', '<path d="M5 5h10a4 4 0 0 1 4 4v10H9a4 4 0 0 1-4-4z"/><path d="M9 10h6M9 14h4"/>'));
+  drw.addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (!b) return; e.stopPropagation(); F.drawer(false); open(b.dataset.fx); }, true);
+
+  // ================= TIMELINE =================
+  const TL = page('timeline', 'Timeline');
+  TL.top.innerHTML = '<div class="tl-top"><button class="tl-nav" id="tlPrev" aria-label="Day before">‹</button><button class="tl-pill" id="tlPill"></button><button class="tl-nav" id="tlNext" aria-label="Day after">›</button></div>';
+  let tlFrom = null, tlShown = 0, tlObs = null;
+  function events() {
+    const S = st(), ev = [];
+    sits().forEach(s => ev.push({ t: s.start, k: 'sit', s }));
+    Object.entries(S.zikrDays || {}).forEach(([k, t]) => ev.push({ t, k: 'zikr' }));
+    (S.chLog || []).forEach(c => ev.push({ t: c.t, k: 'ch', c }));
+    Object.entries(S.plantAt || {}).forEach(([id, t]) => ev.push({ t, k: 'plant', id }));
+    return ev.sort((a, b) => b.t - a.t);
+  }
+  function evHTML(e) {
+    let ic = SVG.ring, say = '', card = '';
+    if (e.k === 'sit') {
+      const s = e.s, p = s.tree ? F.plant(s.plant) : null, end = s.start + (s.min || 0) * 60000;
+      ic = s.tree === 2 ? SVG.dry : s.tree ? SVG.leaf : SVG.ring;
+      say = s.tree === 2 ? 'You gave up' : s.tree ? p.name + ' planted' : 'You sat ' + fmtMin(s.min || 0);
+      const col = s.label ? F.labelColor(s.label) : '';
+      const bub = s.tree ? '<div class="tl-bub' + (s.tree === 2 ? ' dead' : '') + '">' + F.treeSVG(s.tree === 2 ? .45 : Math.max(.35, Math.min(1, (s.min || 0) / 60)), s.tree === 2, true, s.plant) + '</div>' : '';
+      card = '<div class="tl-ticket"><div class="tl-tk-top">' + bub + '<div class="tl-range"><b>' + t12(s.start) + ' – ' + t12(end) + '</b><small>' + fmtMin(s.min || 0) + (s.focus ? ' · focus ' + s.focus + '/5' : '') + '</small></div>' +
+        '<button class="tl-share" data-share="' + s.start + '" aria-label="Share">' + SVG.share + '</button></div>' +
+        ((s.label || s.title || s.note) ? '<div class="tl-strip">' + (col ? '<i style="background:' + col + '"></i>' : '') + esc(s.label || '') + (s.title ? '<span>' + (s.label ? ' · ' : '') + esc(s.title) + '</span>' : '') + (s.note ? '<span> · ' + esc(s.note) + '</span>' : '') + '</div>' : '') + '</div>';
+    } else if (e.k === 'zikr') { ic = SVG.zikr; say = 'Daily Zikr finished · 3 decorations for Mars'; }
+    else if (e.k === 'ch') { ic = SVG.trophy; say = 'Challenge done: ' + esc(e.c.title) + ' · +' + e.c.reward + ' coins' + (e.c.plant ? ' and a ' + F.plant(e.c.plant).name : ''); }
+    else if (e.k === 'plant') { ic = SVG.seed; say = 'New tree unlocked: ' + F.plant(e.id).name; }
+    return '<div class="tl-ev"><div class="tl-ic">' + ic + '</div><div class="tl-line"><span class="tl-time">' + t12(e.t) + '</span><span class="tl-say">' + say + '</span></div>' + card + '</div>';
+  }
+  function tlPaint() {
+    const tk = today(); tlFrom = tlFrom || tk;
+    $('tlPill').textContent = tlFrom === tk ? 'Today' : tlFrom === kAdd(tk, -1) ? 'Yesterday' : kNice(tlFrom);
+    $('tlNext').disabled = tlFrom >= tk;
+    TL.body.innerHTML = ''; tlShown = 0; tlMore();
+  }
+  function tlMore() {
+    const all = events(), by = {};
+    all.forEach(e => { const k = F.dkey(e.t); (by[k] = by[k] || []).push(e); });
+    const oldest = all.length ? F.dkey(all[all.length - 1].t) : tlFrom;
+    let k = kAdd(tlFrom, -tlShown), added = 0, html = '';
+    const sent = TL.body.querySelector('.tl-more'); if (sent) sent.remove();
+    while (added < 14 && k >= oldest) {
+      const list = by[k];
+      if (list) { const m = list.filter(e => e.k === 'sit').reduce((a, e) => a + (e.s.min || 0), 0);
+        html += '<div class="tl-day"><div class="tl-dayh"><span>' + (k === today() ? 'Today' : kNice(k)) + '</span><span>' + (m ? fmtMin(m) : '') + '</span></div>' + list.map(evHTML).join('') + '</div>'; }
+      k = kAdd(k, -1); tlShown++; added++;
+    }
+    if (!TL.body.children.length && !html && k < oldest) html = '<div class="fx-empty"><b>Nothing here yet</b>Every sit, tree and finished Zikr shows up here as it happens.</div>';
+    TL.body.insertAdjacentHTML('beforeend', html);
+    if (k >= oldest) { const m = document.createElement('div'); m.className = 'tl-more'; TL.body.appendChild(m); tlObs = tlObs || new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) tlMore(); }, { root: TL.body, rootMargin: '400px' }); tlObs.observe(m); }
+  }
+  TL.paint = tlPaint;
+  $('tlPrev').onclick = () => { tlFrom = kAdd(tlFrom, -1); tlPaint(); };
+  $('tlNext').onclick = () => { if (tlFrom < today()) { tlFrom = kAdd(tlFrom, 1); tlPaint(); } };
+  TL.body.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (!b) return;
+    const s = sits().find(x => String(x.start) === b.dataset.share); if (!s) return;
+    const txt = (s.tree === 2 ? 'I gave up a sit' : s.tree ? 'I grew a ' + F.plant(s.plant).name + ' in ' + fmtMin(s.min) : 'I focused for ' + fmtMin(s.min)) + (s.label ? ' · ' + s.label : '') + ' — Focus';
+    if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else { try { navigator.clipboard.writeText(txt); F.toast('Copied'); } catch (x) {} } });
+  // the calendar: jump to any day or month
+  $('tlPill').onclick = () => calendar(tlFrom || today());
+  function calendar(k) {
+    let m = kDate(k); m.setDate(1);
+    const w = document.createElement('div'); w.className = 'tl-cal';
+    const mins = {}; sits().forEach(s => { mins[s.d] = (mins[s.d] || 0) + (s.min || 0); });
+    const draw = () => {
+      const y = m.getFullYear(), mo = m.getMonth(), first = (new Date(y, mo, 1).getDay() + 6) % 7, n = new Date(y, mo + 1, 0).getDate(), tk = today();
+      let g = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => '<span>' + d + '</span>').join('') + '<i></i>'.repeat(first);
+      for (let d = 1; d <= n; d++) { const key = y + '-' + pad(mo + 1) + '-' + pad(d), v = mins[key] || 0;
+        g += '<button data-k="' + key + '"' + (v ? ' data-m style="--k:' + Math.min(1, .25 + v / 180).toFixed(2) + '"' : '') + (key === tk ? ' class="today"' : '') + (key > tk ? ' disabled' : '') + '>' + d + '</button>'; }
+      w.innerHTML = '<div class="tl-calbox"><div class="tl-calh"><button class="tl-nav" data-mv="-1">‹</button><b>' + m.toLocaleDateString('en', { month: 'long', year: 'numeric' }) + '</b><button class="tl-nav" data-mv="1">›</button></div><div class="tl-grid">' + g + '</div></div>';
+    };
+    draw();
+    w.onclick = e => { if (e.target === w) { w.remove(); return; } const mv = e.target.closest('[data-mv]'); if (mv) { m.setMonth(m.getMonth() + +mv.dataset.mv); draw(); return; }
+      const b = e.target.closest('[data-k]'); if (b && !b.disabled) { tlFrom = b.dataset.k; w.remove(); tlPaint(); } };
+    document.body.appendChild(w);
+  }
+
+  // ================= WISDOMS =================
+  const WS = page('wisdoms', 'Wisdoms');
+  const wkey = q => q.ar || q.en || '';
+  const wPool = () => F.wisdoms().map(a => Array.isArray(a) ? { ar: a[0], src: a[1] } : { ar: a.ar, src: a.src }).concat((st().wisMine || []).map(q => Object.assign({ mine: 1 }, q)));
+  const isFav = q => (st().wisFav || []).some(x => x.ar === wkey(q));
+  function toggleFav(q) { const S = st(); S.wisFav = S.wisFav || []; const i = S.wisFav.findIndex(x => x.ar === wkey(q)); if (i >= 0) S.wisFav.splice(i, 1); else S.wisFav.unshift({ ar: wkey(q), src: q.src || '' }); save(); }
+  function nextWis() { // never the same words too soon: the last 25 shown are skipped
+    const S = st(), seen = S.wisSeen || [], pool = wPool(), fresh = pool.filter(q => !seen.includes(wkey(q)));
+    const q = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length || pool.length))];
+    S.wisSeen = [wkey(q)].concat(seen).slice(0, Math.min(25, Math.max(1, pool.length - 3))); save();
+    return q;
+  }
+  const wText = q => { const t = wkey(q), ar = AR_RE.test(t); return '<div class="' + (ar ? 'ws-ar' : 'ws-en') + '"' + (ar ? ' lang="ar" dir="rtl"' : '') + ' data-no-tr>' + esc(t) + '</div>' + (q.src ? '<div class="ws-src" data-no-tr>' + esc(q.src) + '</div>' : ''); };
+  function wisCard(why) {
+    if (document.querySelector('.ws-wrap')) return;
+    let q = nextWis();
+    const w = document.createElement('div'); w.className = 'ws-wrap';
+    const draw = () => { w.innerHTML = '<div class="ws-card" role="dialog" aria-label="Wisdom"><div class="ws-eb">' + why + '</div>' + wText(q) +
+      '<div class="ws-act"><button data-a="fav" aria-pressed="' + isFav(q) + '">' + SVG.heart + '</button><button data-a="next">Another</button><button class="pri" data-a="ok">Thank you</button></div></div>'; };
+    draw();
+    w.onclick = e => { const b = e.target.closest('[data-a]'); if (e.target === w || (b && b.dataset.a === 'ok')) { w.remove(); return; } if (!b) return;
+      if (b.dataset.a === 'fav') { toggleFav(q); b.setAttribute('aria-pressed', isFav(q)); F.haptic(); }
+      if (b.dataset.a === 'next') { q = nextWis(); draw(); } };
+    document.body.appendChild(w); st().wisAt = Date.now(); save();
+  }
+  F.wisCard = wisCard;
+  let wsView = 'all';
+  WS.top.innerHTML = '<div class="fx-chips" style="padding:0 16px 10px" id="wsSeg"><button class="fx-chip" data-v="all">All</button><button class="fx-chip" data-v="fav">Favourites</button><button class="fx-chip" data-v="mine">Mine</button></div>';
+  $('wsSeg').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { wsView = b.dataset.v; WS.paint(); } };
+  WS.paint = () => {
+    $('wsSeg').querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === wsView));
+    const S = st(); let list = wsView === 'fav' ? (S.wisFav || []).map(x => ({ ar: x.ar, src: x.src })) : wsView === 'mine' ? (S.wisMine || []).map(x => Object.assign({ mine: 1 }, x)) : wPool();
+    let html = wsView === 'mine' ? '<div class="fx-card ws-new"><b>Add your own</b><textarea id="wsIn" placeholder="Words that help you, in Arabic or English" maxlength="400"></textarea><input class="fx-in" id="wsSrc" placeholder="Who said it (optional)" maxlength="80" style="margin-top:8px"><div class="fx-row" style="justify-content:flex-end"><button class="fx-btn" id="wsAdd">Add</button></div></div>' : '';
+    html += list.length ? '<div class="ws-list">' + list.map((q, i) => '<div class="fx-card">' + wText(q) + '<button class="ws-heart" data-i="' + i + '" aria-pressed="' + isFav(q) + '" aria-label="Favourite">' + SVG.heart + '</button>' + (q.mine ? '<button class="ws-del" data-d="' + i + '">Remove</button>' : '') + '</div>').join('') + '</div>'
+      : '<div class="fx-empty"><b>' + (wsView === 'fav' ? 'No favourites yet' : 'Nothing here yet') + '</b>' + (wsView === 'fav' ? 'Tap the heart on words you love and they wait for you here.' : 'Add words that help you, and they show up with the others.') + '</div>';
+    WS.body.innerHTML = html; WS.list = list;
+    const add = $('wsAdd'); if (add) add.onclick = () => { const t = $('wsIn').value.trim(); if (!t) { $('wsIn').focus(); return; } S.wisMine = [{ ar: t, src: $('wsSrc').value.trim() }].concat(S.wisMine || []); save(); F.toast('Added'); WS.paint(); };
+  };
+  WS.body.addEventListener('click', e => { const h = e.target.closest('[data-i]'); if (h) { const q = WS.list[+h.dataset.i]; toggleFav(q); h.setAttribute('aria-pressed', isFav(q)); F.haptic(); if (wsView === 'fav') WS.paint(); return; }
+    const d = e.target.closest('[data-d]'); if (d) { if (d.dataset.sure) { const S = st(); S.wisMine.splice(+d.dataset.d, 1); save(); WS.paint(); } else { d.dataset.sure = 1; d.textContent = 'Tap again to remove'; } } });
+  // a calm card when Focus opens (at most every 3 hours, never during a sit), and when the daily Zikr is done
+  setTimeout(() => { const S = st(); if (!S.running && (!S.wisAt || Date.now() - S.wisAt > 3 * 3600e3) && S.wisPop !== false && !document.querySelector('.offer:not([hidden])')) wisCard('A word for today'); }, 1400);
+  F.on('zikrDay', () => setTimeout(() => wisCard('Your daily Zikr is done'), 900));
+
+  // ================= CHALLENGES & PLANT BOOK =================
+  const CH = page('challenges', 'Challenges');
+  const weekStart = k => { const d = kDate(k), w = (d.getDay() + 6) % 7; return kAdd(k, -w); };
+  function chList() {
+    const S = st(), all = sits(), tk = today(), ws = weekStart(tk), st0 = F.stats();
+    const dayMin = all.filter(s => s.d === tk).reduce((a, s) => a + (s.min || 0), 0), dayN = all.filter(s => s.d === tk && s.min >= 1).length;
+    const wk = all.filter(s => s.d >= ws && s.d <= tk), wkMin = wk.reduce((a, s) => a + (s.min || 0), 0), wkLive = wk.filter(s => s.tree !== 2 && s.min >= 1).length, wkGave = wk.some(s => s.tree === 2);
+    const zDays = Object.values(S.zikrDays || {}), zToday = zDays.some(t => F.dkey(t) === tk);
+    const total = all.reduce((a, s) => a + (s.min || 0), 0), longest = all.reduce((a, s) => Math.max(a, s.tree === 2 ? 0 : s.min || 0), 0), grown = all.filter(s => s.tree === 1).length;
+    return [
+      { g: 'Today', id: 'd50:' + tk, ic: '⏱', title: 'Sit 50 minutes today', p: dayMin / 50, txt: Math.min(dayMin, 50) + ' of 50 min', r: 20 },
+      { g: 'Today', id: 'd2:' + tk, ic: '🌱', title: 'Two sits today', p: dayN / 2, txt: Math.min(dayN, 2) + ' of 2', r: 15 },
+      { g: 'Today', id: 'dz:' + tk, ic: '📿', title: 'Finish your daily Zikr', p: zToday ? 1 : 0, txt: zToday ? 'Done' : 'يا حي يا قيوم, يا لطيف and الصلاة الأمية', r: 15 },
+      { g: 'This week', id: 'w5:' + ws, ic: '🔥', title: '5 days in a row', p: Math.min(st0.streak || 0, 5) / 5, txt: Math.min(st0.streak || 0, 5) + ' of 5 days', r: 60 },
+      { g: 'This week', id: 'w300:' + ws, ic: '⌛', title: '5 hours this week', p: wkMin / 300, txt: fmtMin(Math.min(wkMin, 300)) + ' of 5h', r: 80 },
+      { g: 'This week', id: 'w7:' + ws, ic: '🌳', title: '7 trees, none given up', p: wkGave ? 0 : wkLive / 7, txt: wkGave ? 'A tree was given up this week' : Math.min(wkLive, 7) + ' of 7', r: 50 },
+      { g: 'Big goals', id: 'b2h', ic: '🌈', title: 'One sit of 2 hours', p: longest / 120, txt: 'Reward: Rainbow eucalyptus', r: 150, plant: 'rainbow' },
+      { g: 'Big goals', id: 'b7z', ic: '💜', title: 'Daily Zikr on 7 days', p: zDays.length / 7, txt: Math.min(zDays.length, 7) + ' of 7 · Reward: Jacaranda', r: 100, plant: 'jacaranda' },
+      { g: 'Big goals', id: 'b50t', ic: '🌲', title: '50 trees grown', p: grown / 50, txt: Math.min(grown, 50) + ' of 50 · Reward: Baobab', r: 200, plant: 'baobab' },
+      { g: 'Big goals', id: 'b30', ic: '📅', title: '30-day streak', p: (st0.best || 0) / 30, txt: Math.min(st0.best || 0, 30) + ' of 30 days · Reward: Weeping willow', r: 300, plant: 'willow' },
+      { g: 'Big goals', id: 'b100h', ic: '🏆', title: '100 hours in total', p: total / 6000, txt: fmtMin(Math.min(total, 6000)) + ' of 100h · Reward: Dragon blood tree', r: 500, plant: 'dragon' }];
+  }
+  const claimable = () => chList().filter(c => c.p >= 1 && !(st().chDone || {})[c.id]).length;
+  function claim(c) {
+    const S = st(); S.chDone = S.chDone || {}; if (S.chDone[c.id] || c.p < 1) return;
+    S.chDone[c.id] = Date.now(); S.bonus = (S.bonus || 0) + c.r;
+    if (c.plant && !(S.plants || []).includes(c.plant)) { S.plants = (S.plants || []).concat(c.plant); S.plantAt = Object.assign(S.plantAt || {}, { [c.plant]: Date.now() }); }
+    S.chLog = (S.chLog || []).concat({ t: Date.now(), id: c.id, title: c.title, reward: c.r, plant: c.plant || '' }).slice(-500);
+    save(); F.paintHome(); F.buzz('goal'); sfx('confirmation_002', .45);
+    F.toast('+' + c.r + ' coins' + (c.plant ? ' · ' + F.plant(c.plant).name + ' unlocked' : ''));
+    CH.paint(); dot();
+  }
+  CH.paint = () => {
+    const S = st(), done = S.chDone || {}, list = chList(); let g = '', html = '';
+    list.forEach((c, i) => {
+      if (c.g !== g) { html += '<div class="fx-sec">' + c.g + '</div>'; g = c.g; }
+      const ok = c.p >= 1, got = !!done[c.id];
+      html += '<div class="fx-card ch-item' + (got ? ' ch-done' : '') + '"><div class="ch-ic">' + c.ic + '</div><div class="ch-txt"><b>' + esc(c.title) + '</b><small>' + esc(c.txt) + '</small><div class="ch-bar"><i style="width:' + Math.round(Math.min(1, c.p) * 100) + '%"></i></div></div>' +
+        (got ? '<span class="ch-rw">Got it</span>' : ok ? '<button class="fx-btn ch-claim" data-c="' + i + '">+' + c.r + '</button>' : '<span class="ch-rw">' + c.r + '</span>') + '</div>';
+    });
+    // the plant book: every tree, the ones you haven't grown yet as silhouettes
+    const grown = {}; sits().forEach(s => { if (s.tree === 1) grown[s.plant || 'oak'] = (grown[s.plant || 'oak'] || 0) + 1; });
+    html += '<div class="fx-sec">Plant book · ' + Object.keys(grown).length + ' of ' + F.PLANTS.length + '</div><div class="pb-grid">' +
+      F.PLANTS.map(p => '<div class="pb-it' + (grown[p.id] ? '' : ' locked') + '">' + F.treeSVG(1, false, true, p.id) + '<b>' + (grown[p.id] ? esc(p.name) : '???') + '</b><small>' + (grown[p.id] ? grown[p.id] + (grown[p.id] === 1 ? ' tree' : ' trees') : (S.plants || []).includes(p.id) || !p.cost ? 'Not grown yet' : p.cost + ' coins') + '</small></div>').join('') + '</div>';
+    CH.body.innerHTML = html; CH.list = list;
+  };
+  CH.body.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) claim(CH.list[+b.dataset.c]); });
+  function dot() { const n = claimable(), b = drw.querySelector('[data-fx=challenges] span'); if (b) b.innerHTML = 'Challenges' + (n ? ' <em class="coins" style="margin-inline-start:6px">' + n + '</em>' : ''); }
+  F.on('sitEnd', () => setTimeout(dot, 50)); F.on('zikrDay', () => setTimeout(dot, 50)); setTimeout(dot, 800);
+
+  // ================= SOUNDS: rain, thunder, fire, ocean, stream, night, café, made live (no files) =================
+  const SN = page('sounds', 'Sounds');
+  const SOUNDS = [['rain', '🌧', 'Gentle rain'], ['storm', '⛈', 'Heavy rain & thunder'], ['window', '🪟', 'Rain on a window'], ['fire', '🔥', 'Crackling fire'],
+    ['ocean', '🌊', 'Ocean'], ['stream', '🏞', 'Forest stream'], ['night', '🦉', 'Crickets & owls'], ['cafe', '☕', 'Café']];
+  const SCENES = { 'Rainy cabin': { window: .7, fire: .55, rain: .35 }, 'Night camp': { night: .7, fire: .6 }, 'Ocean storm': { ocean: .8, storm: .5 }, 'Forest morning': { stream: .7, rain: .15 }, 'Study café': { cafe: .7, window: .3 } };
+  let AC = null, master = null, noise = {}, voices = {}, sched = null;
+  const mix = () => { const S = st(); S.snd = S.snd || { on: false, v: {} }; return S.snd; };
+  function ctx() {
+    if (AC) return AC;
+    AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination);
+    const mk = (kind, sec) => { const n = AC.sampleRate * sec, b = AC.createBuffer(2, n, AC.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let b0 = 0, b1 = 0, b2 = 0, last = 0;
+        for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1;
+          if (kind === 'white') d[i] = w * .5;
+          else if (kind === 'pink') { b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * .1848) * .16; }
+          else { last = (last + .02 * w) / 1.02; d[i] = last * 3.2; } } }
+      return b; };
+    noise = { white: mk('white', 6), pink: mk('pink', 8), brown: mk('brown', 8) };
+    return AC;
+  }
+  const src = (kind, rate) => { const s = AC.createBufferSource(); s.buffer = noise[kind]; s.loop = true; s.playbackRate.value = rate || 1; s.start(0, Math.random() * 4); return s; };
+  const filt = (type, f, q) => { const x = AC.createBiquadFilter(); x.type = type; x.frequency.value = f; if (q) x.Q.value = q; return x; };
+  const lfo = (rate, depth, target, base) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = rate; g.gain.value = depth; o.connect(g).connect(target); if (base != null) target.value = base; o.start(); return o; };
+  function burst(out, t, dur, type, f, q, vol, kind) { const s = AC.createBufferSource(); s.buffer = noise[kind || 'white']; const fl = filt(type, f, q), g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.004, dur / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(fl).connect(g).connect(out); s.start(t, Math.random() * 3, dur + .05); }
+  function tone(out, t, f, dur, vol, f2) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(out); o.start(t); o.stop(t + dur + .05); }
+  const BUILD = {
+    rain(o) { const a = src('pink'), h = filt('highpass', 500), l = filt('lowpass', 7000), g = AC.createGain(); g.gain.value = .55; a.connect(h).connect(l).connect(g).connect(o); return { tick(t) { for (let i = 0; i < 6; i++) if (Math.random() < .5) burst(o, t + Math.random() * .25, .03 + Math.random() * .03, 'bandpass', 2000 + Math.random() * 4000, 2, .08 + Math.random() * .1); }, nodes: [a] }; },
+    storm(o) { const a = src('pink', .8), l = filt('lowpass', 2600), g = AC.createGain(); g.gain.value = .9; a.connect(l).connect(g).connect(o); const r = src('brown', .7), rl = filt('lowpass', 160), rg = AC.createGain(); rg.gain.value = .35; r.connect(rl).connect(rg).connect(o); let next = AC.currentTime + 6 + Math.random() * 10;
+      return { tick(t) { if (t > next) { next = t + 18 + Math.random() * 30; const s = AC.createBufferSource(); s.buffer = noise.brown; const f = filt('lowpass', 260), gg = AC.createGain(); gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(1.8, t + .25); gg.gain.setValueAtTime(1.4, t + .9); gg.gain.exponentialRampToValueAtTime(.001, t + 6); f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(140, t + 4); s.connect(f).connect(gg).connect(o); s.start(t, Math.random() * 3, 6.2); } }, nodes: [a, r] }; },
+    window(o) { const a = src('pink'), l = filt('lowpass', 1400), g = AC.createGain(); g.gain.value = .25; a.connect(l).connect(g).connect(o); return { tick(t) { for (let i = 0; i < 3; i++) if (Math.random() < .45) { const f = 1800 + Math.random() * 3200; tone(o, t + Math.random() * .25, f, .05 + Math.random() * .05, .05 + Math.random() * .05, f * .8); } if (Math.random() < .08) burst(o, t + .1, .25, 'bandpass', 900, 1.5, .08); }, nodes: [a] }; },
+    fire(o) { const a = src('brown'), l = filt('lowpass', 520), g = AC.createGain(); g.gain.value = .9; a.connect(l).connect(g).connect(o); const m = lfo(.3, .25, g.gain, .9);
+      return { tick(t) { for (let i = 0; i < 4; i++) if (Math.random() < .55) burst(o, t + Math.random() * .25, .006 + Math.random() * .02, 'highpass', 2500 + Math.random() * 2500, .8, .25 + Math.random() * .4); if (Math.random() < .06) burst(o, t + .1, .12, 'bandpass', 600, 1, .3, 'pink'); }, nodes: [a, m] }; },
+    ocean(o) { const a = src('pink', .9), l = filt('lowpass', 900), g = AC.createGain(); a.connect(l).connect(g).connect(o); const m1 = lfo(.085, .55, g.gain, .6), m2 = lfo(.085, 650, l.frequency, 1000); const b = src('brown'), bl = filt('lowpass', 200), bg = AC.createGain(); bg.gain.value = .4; b.connect(bl).connect(bg).connect(o); return { tick() {}, nodes: [a, m1, m2, b] }; },
+    stream(o) { const out = AC.createGain(); out.gain.value = .9; out.connect(o); const ns = [];
+      [700, 1300, 2300, 3400].forEach((f, i) => { const a = src('white', .9 + i * .05), b = filt('bandpass', f, 3.5), g = AC.createGain(); g.gain.value = .25; a.connect(b).connect(g).connect(out); ns.push(a, lfo(2.5 + i * 1.7, f * .35, b.frequency, f), lfo(1.3 + i * .9, .2, g.gain, .25)); });
+      return { tick(t) { if (Math.random() < .35) tone(out, t + Math.random() * .2, 600 + Math.random() * 900, .08, .03, 1400 + Math.random() * 900); }, nodes: ns }; },
+    night(o) { const a = src('pink', .5), l = filt('lowpass', 600), g = AC.createGain(); g.gain.value = .12; a.connect(l).connect(g).connect(o); let owl = AC.currentTime + 8 + Math.random() * 10, chirp = 0;
+      return { tick(t) { if (t > chirp) { chirp = t + .9 + Math.random() * 1.6; const f = 4300 + Math.random() * 500, n = 3 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) tone(o, t + i * .07, f, .045, .035); if (Math.random() < .5) { const f2 = 5200 + Math.random() * 300; for (let i = 0; i < n; i++) tone(o, t + .4 + i * .06, f2, .04, .02); } }
+        if (t > owl) { owl = t + 22 + Math.random() * 25; tone(o, t, 410, .35, .12, 370); tone(o, t + .55, 400, .7, .12, 340); tone(o, t + 1.5, 395, .3, .08, 360); } }, nodes: [a] }; },
+    cafe(o) { const out = AC.createGain(); out.gain.value = .8; out.connect(o); const ns = [];
+      [380, 620, 950, 1500].forEach((f, i) => { const a = src('pink', .95 + i * .03), b = filt('bandpass', f, 1.4), g = AC.createGain(); g.gain.value = .18; a.connect(b).connect(g).connect(out); ns.push(a, lfo(.35 + i * .23, .14, g.gain, .18), lfo(.6 + i * .3, f * .25, b.frequency, f)); });
+      return { tick(t) { if (Math.random() < .05) { const f = 2600 + Math.random() * 2400; tone(out, t + Math.random() * .2, f, .4, .025); tone(out, t + Math.random() * .2, f * 1.52, .3, .012); } if (Math.random() < .03) burst(out, t + .1, .08, 'bandpass', 1800, 2, .05); }, nodes: ns }; }
+  };
+  function voice(id, on) {
+    const v = voices[id];
+    if (on && !v) { ctx(); const g = AC.createGain(); g.gain.value = 0; g.connect(master); const b = BUILD[id](g); voices[id] = { g, b }; g.gain.linearRampToValueAtTime(mix().v[id] || .6, AC.currentTime + 1.2); }
+    else if (!on && v) { const t = AC.currentTime; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + .8); setTimeout(() => { v.b.nodes.forEach(n => { try { n.stop(); } catch (e) {} }); v.g.disconnect(); }, 900); delete voices[id]; }
+  }
+  function apply(fadeIn) {
+    const m = mix(), any = m.on && Object.keys(m.v).some(k => m.v[k] > 0);
+    if (any) { ctx(); if (AC.state === 'suspended') AC.resume(); const t = AC.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(.9, t + (fadeIn ? 2 : .3)); }
+    SOUNDS.forEach(([id]) => { const on = !!(m.on && m.v[id] > 0); voice(id, on); if (on && voices[id]) voices[id].g.gain.setTargetAtTime(m.v[id], AC.currentTime, .15); });
+    if (any && !sched) sched = setInterval(() => { if (!AC) return; const t = AC.currentTime + .05; Object.values(voices).forEach(v => v.b.tick(t)); }, 250);
+    if (!any && sched) { clearInterval(sched); sched = null; }
+    sndBtn.classList.toggle('on', !!any);
+  }
+  function fadeOut(sec) { const m = mix(); if (!m.on || !AC) return; const t = AC.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + sec); setTimeout(() => { m.on = false; save(); apply(); paintSN(); }, sec * 1000 + 100); }
+  function paintSN() {
+    const m = mix(), mine = st().sndScenes || {};
+    SN.tool.innerHTML = '<button class="fx-btn' + (m.on ? '' : ' ghost') + '" id="snAll">' + (m.on ? 'Playing' : 'Off') + '</button>';
+    $('snAll').onclick = () => { m.on = !m.on; if (m.on && !Object.values(m.v).some(x => x > 0)) m.v = Object.assign({}, SCENES['Rainy cabin']); save(); apply(true); paintSN(); };
+    SN.body.innerHTML = '<div class="fx-sec">Scenes</div><div class="fx-chips">' + Object.keys(SCENES).concat(Object.keys(mine)).map(n => '<button class="fx-chip" data-sc="' + esc(n) + '">' + esc(n) + '</button>').join('') + '<button class="fx-chip" data-save="1">+ Save this mix</button></div>' +
+      '<div class="fx-sec">Mix</div><div class="fx-card" style="padding:4px 14px">' + SOUNDS.map(([id, ic, name]) => { const v = m.v[id] || 0; return '<div class="sn-row' + (v > 0 ? ' on' : '') + '"><button class="sn-ic" data-t="' + id + '" aria-label="' + name + '">' + ic + '</button><span class="sn-name">' + name + '</span><input type="range" min="0" max="100" value="' + Math.round((v || 0) * 100) + '" data-v="' + id + '" aria-label="' + name + ' volume"></div>'; }).join('') + '</div>' +
+      '<label class="ft-sw"><span>Fade out when a sit ends<small>The sounds soften over 6 seconds</small></span><input type="checkbox" id="snFade"' + (m.fade !== false ? ' checked' : '') + '><i></i></label>' +
+      '<p class="hint" style="text-align:start;margin-top:14px;color:var(--muted);font-size:12.5px;line-height:1.5">Made live on your phone, so they never repeat. They keep playing in Deep focus. On some phones Android pauses them when the screen turns off.</p>';
+    $('snFade').onchange = e => { m.fade = e.target.checked; save(); };
+  }
+  SN.paint = paintSN;
+  SN.body.addEventListener('click', e => {
+    const m = mix(), t = e.target.closest('[data-t]'), sc = e.target.closest('[data-sc]'), sv = e.target.closest('[data-save]');
+    if (t) { const id = t.dataset.t; m.v[id] = m.v[id] > 0 ? 0 : .6; m.on = true; save(); apply(true); paintSN(); F.haptic(); }
+    if (sc) { const n = sc.dataset.sc, mine = st().sndScenes || {}; m.v = Object.assign({}, SCENES[n] || mine[n]); m.on = true; save(); apply(true); paintSN(); F.haptic(); }
+    if (sv) { const w = document.createElement('div'); w.className = 'ft-sheet';
+      w.innerHTML = '<div class="ft-box"><h3>Name this mix</h3><input class="fx-in" id="snName" maxlength="24" placeholder="For example: Exam night"><div class="ft-acts"><button class="fx-btn ghost" id="snNo">Cancel</button><button class="fx-btn" id="snOk">Save</button></div></div>';
+      document.body.appendChild(w); setTimeout(() => $('snName').focus(), 200);
+      $('snNo').onclick = () => w.remove(); w.onclick = ev => { if (ev.target === w) w.remove(); };
+      $('snOk').onclick = () => { const n = $('snName').value.trim(); if (!n) { $('snName').focus(); return; } const S = st(); S.sndScenes = Object.assign(S.sndScenes || {}, { [n.slice(0, 24)]: Object.assign({}, m.v) }); save(); w.remove(); paintSN(); }; }
+  });
+  SN.body.addEventListener('input', e => { const r = e.target.closest('[data-v]'); if (!r) return; const m = mix(); m.v[r.dataset.v] = r.value / 100; m.on = true; r.closest('.sn-row').classList.toggle('on', r.value > 0); save(); apply(); });
+  // the sound button on the Sit page and in Deep focus: change or mute the sounds without stopping the timer
+  const sndBtn = document.createElement('button'); sndBtn.className = 'fx-sndbtn'; sndBtn.setAttribute('aria-label', 'Sounds'); sndBtn.innerHTML = SVG.sound; document.body.appendChild(sndBtn);
+  sndBtn.onclick = () => open('sounds');
+  const sndVis = () => { const onSit = F.curTab() === 'sit' && $('done').hidden, run = !$('run').hidden; sndBtn.hidden = !(onSit || run) || openStack.length > 0 || !$('marsLayer').hidden; };
+  setInterval(sndVis, 500); sndVis();
+  F.on('sitEnd', () => { if (mix().on && mix().fade !== false) fadeOut(6); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && AC && mix().on) AC.resume(); });
+  if (mix().on) { const go = () => { apply(true); removeEventListener('pointerdown', go, true); }; addEventListener('pointerdown', go, true); } // browsers start sound only after a tap
+
+  // ================= FOCUS TOOLS =================
+  const S0 = st(); if (S0.ftReflect === undefined) S0.ftReflect = true;
+  // settings rows, in the Settings sheet
+  const TOOLS = [['ftIntent', 'Intention before Start', 'What will you finish? Asked again at the end'], ['ftBreath', 'Three breaths before the timer', 'A calm 24 seconds to arrive'],
+    ['ftReflect', 'Reflection after each sit', 'Focus from 1 to 5 and what got done'], ['ftPulse', 'Soft buzz every 5 minutes', 'A light tap to bring you back'],
+    ['ftNight', 'Calm night mode after 10 pm', 'Dimmer and warmer until 5 am'], ['restDay', 'One rest day a week', 'Missing one day in seven keeps your streak'], ['wisPop', 'A word when Focus opens', 'A calm card, at most every 3 hours']];
+  const setBox = document.createElement('div');
+  setBox.innerHTML = '<div class="label" style="margin-top:18px">Focus tools</div>' + TOOLS.map(([k, n, h]) => '<label class="ft-sw"><span>' + n + '<small>' + h + '</small></span><input type="checkbox" data-k="' + k + '"><i></i></label>').join('');
+  const sheet = $('sitSheet'); sheet.insertBefore(setBox, sheet.querySelector('.hint'));
+  const paintTools = () => setBox.querySelectorAll('[data-k]').forEach(c => { const k = c.dataset.k; c.checked = k === 'wisPop' ? st()[k] !== false : !!st()[k]; });
+  setBox.addEventListener('change', e => { const c = e.target.closest('[data-k]'); if (!c) return; st()[c.dataset.k] = c.checked; save(); night(); });
+  paintTools();
+  // intention and breaths come before Start
+  let pass = false;
+  $('startBtn').addEventListener('click', e => {
+    if (pass || F.running) return;
+    const S = st(); if (!S.ftIntent && !S.ftBreath) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const go = intent => { const run = () => { pass = true; $('startBtn').click(); pass = false; if (intent && F.running) { F.running.intent = intent; save(); } }; if (S.ftBreath) breathe(run); else run(); };
+    if (S.ftIntent) intention(go); else go('');
+  }, true);
+  function intention(done) {
+    const w = document.createElement('div'); w.className = 'ft-sheet';
+    w.innerHTML = '<div class="ft-box"><h3>What will you finish?</h3><p>One small, clear thing. You\'ll be asked about it at the end.</p><input class="fx-in" id="ftIn" maxlength="80" placeholder="For example: read chapter 3"><div class="ft-acts"><button class="fx-btn ghost" id="ftSkip">Skip</button><button class="fx-btn" id="ftGo">Start</button></div></div>';
+    document.body.appendChild(w); setTimeout(() => $('ftIn').focus(), 200);
+    const fin = v => { w.remove(); done(v); };
+    $('ftGo').onclick = () => fin($('ftIn').value.trim().slice(0, 80)); $('ftSkip').onclick = () => fin('');
+    $('ftIn').onkeydown = e => { if (e.key === 'Enter') $('ftGo').click(); };
+    w.onclick = e => { if (e.target === w) w.remove(); };
+  }
+  function breathe(done) {
+    const w = document.createElement('div'); w.className = 'br-wrap';
+    w.innerHTML = '<div class="br-ring"></div><div class="br-txt"><span id="brT">Breathe in</span><small id="brN">1 of 3</small></div><button class="br-skip">Skip</button>';
+    document.body.appendChild(w);
+    const ring = w.querySelector('.br-ring'); let n = 0, stop = false, tm = [];
+    const end = () => { if (stop) return; stop = true; tm.forEach(clearTimeout); w.remove(); done(); };
+    w.querySelector('.br-skip').onclick = end;
+    const cycle = () => { if (stop) return; if (n >= 3) { end(); return; } n++; $('brN').textContent = n + ' of 3'; $('brT').textContent = 'Breathe in'; ring.classList.add('in'); F.buzz('tap');
+      tm.push(setTimeout(() => { $('brT').textContent = 'Breathe out'; ring.classList.remove('in'); }, 4000)); tm.push(setTimeout(cycle, 8000)); };
+    tm.push(setTimeout(cycle, 300));
+  }
+  // reflection on the done screen
+  F.on('sitEnd', x => {
+    const old = $('ftRef'); if (old) old.remove();
+    const S = st(), s = x.s; if (!s || !(S.ftReflect || (x.r && x.r.intent))) return;
+    const box = document.createElement('div'); box.className = 'ft-ref'; box.id = 'ftRef';
+    let h = '';
+    if (x.r && x.r.intent) { s.intent = x.r.intent; h += '<div class="ft-int">Did you finish: <b>' + esc(x.r.intent) + '</b>?<div class="fx-chips" id="ftGot"><button class="fx-chip" data-g="yes">Yes</button><button class="fx-chip" data-g="part">Partly</button><button class="fx-chip" data-g="no">No</button></div></div>'; }
+    if (S.ftReflect && !x.early) h += '<div class="ft-q" style="margin-top:12px">How was your focus?</div><div class="ft-stars" id="ftStars">' + [1, 2, 3, 4, 5].map(n => '<button data-n="' + n + '" aria-pressed="false">' + n + '</button>').join('') + '</div><input id="ftNote" maxlength="120" placeholder="What got done?" autocomplete="off">';
+    if (!h) return;
+    box.innerHTML = h; $('done').insertBefore(box, $('doneBtn')); save();
+    box.addEventListener('click', e => { const n = e.target.closest('[data-n]'), g = e.target.closest('[data-g]');
+      if (n) { s.focus = +n.dataset.n; box.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n <= s.focus)); save(); F.haptic(); }
+      if (g) { s.got = g.dataset.g; box.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', b === g)); save(); F.haptic(); } });
+    const note = box.querySelector('#ftNote'); if (note) note.addEventListener('change', () => { s.note = note.value.trim().slice(0, 120); save(); });
+  });
+  $('doneBtn').addEventListener('click', () => { const n = $('ftNote'); if (n && n.value.trim()) { const S = st(), s = S.sessions[S.sessions.length - 1]; if (s) { s.note = n.value.trim().slice(0, 120); save(); } } setTimeout(() => { const b = $('ftRef'); if (b) b.remove(); }, 400); }, true);
+  // a soft buzz every 5 minutes while you sit
+  let lastPulse = -1;
+  setInterval(() => { const r = F.running, S = st(); if (!r || !S.ftPulse || r.pausedAt) { lastPulse = -1; return; } const m = Math.floor((Date.now() - r.startAt) / 60000); if (m > 0 && m % 5 === 0 && m !== lastPulse) { lastPulse = m; F.buzz('tap'); } }, 1000);
+  // calm night mode
+  function night() { const h = new Date().getHours(); document.body.classList.toggle('fx-night', !!st().ftNight && (h >= 22 || h < 5)); }
+  night(); setInterval(night, 60000);
+
+  // ================= INSIGHTS on Progress: weekly goal ring, labels this week, best hours, heatmap, last week's letter =================
+  const insight = document.createElement('div'); insight.id = 'fxInsight';
+  const prog = $('myProg'); if (prog) prog.appendChild(insight);
+  function paintInsight() {
+    if (!prog || $('progress').hidden) return;
+    const S = st(), all = sits(), tk = today(), ws = weekStart(tk), wk = all.filter(s => s.d >= ws && s.d <= tk), wkMin = wk.reduce((a, s) => a + (s.min || 0), 0), goal = S.weekGoal || 600;
+    const k = Math.min(1, wkMin / goal), C = 2 * Math.PI * 40;
+    // labels
+    const byL = {}; wk.forEach(s => { const l = s.label || 'No label'; byL[l] = (byL[l] || 0) + (s.min || 0); });
+    const ls = Object.entries(byL).sort((a, b) => b[1] - a[1]), mx = ls.length ? ls[0][1] : 1;
+    // best hours, last 60 days
+    const hrs = new Array(24).fill(0); all.filter(s => s.start > Date.now() - 60 * 864e5 && s.tree !== 2).forEach(s => { hrs[new Date(s.start).getHours()] += s.min || 0; });
+    let bh = -1, bv = 0; for (let h = 0; h < 24; h++) { const v = hrs[h] + hrs[(h + 1) % 24]; if (v > bv) { bv = v; bh = h; } }
+    const hName = h => { const ap = h < 12 ? 'AM' : 'PM'; return (h % 12 || 12) + ' ' + ap; };
+    // heatmap: the last 53 weeks
+    const day = {}; all.forEach(s => { day[s.d] = (day[s.d] || 0) + (s.min || 0); });
+    let start = kAdd(tk, -364); start = kAdd(start, -((kDate(start).getDay() + 6) % 7)); let cells = '';
+    for (let d = start; d <= tk; d = kAdd(d, 1)) { const v = day[d] || 0, l = !v ? 0 : v < 20 ? 1 : v < 45 ? 2 : v < 90 ? 3 : 4; cells += '<i data-l="' + l + '" title="' + d + ' · ' + v + ' min"></i>'; }
+    // last week's letter
+    const lws = kAdd(ws, -7), lwe = kAdd(ws, -1), pws = kAdd(ws, -14), lw = all.filter(s => s.d >= lws && s.d <= lwe), pw = all.filter(s => s.d >= pws && s.d < lws);
+    const lwm = lw.reduce((a, s) => a + (s.min || 0), 0), pwm = pw.reduce((a, s) => a + (s.min || 0), 0), byD = {}; lw.forEach(s => { byD[s.d] = (byD[s.d] || 0) + (s.min || 0); });
+    const best = Object.entries(byD).sort((a, b) => b[1] - a[1])[0], trees = lw.filter(s => s.tree === 1).length;
+    const letter = lwm ? 'Last week you focused for <b>' + fmtMin(lwm) + '</b>' + (pwm ? (lwm >= pwm ? ', ' + fmtMin(lwm - pwm) + ' more than the week before' : ', ' + fmtMin(pwm - lwm) + ' less than the week before') : '') + '. ' + (best ? 'Your best day was ' + kNice(best[0]) + ' with ' + fmtMin(best[1]) + '. ' : '') + (trees ? trees + (trees === 1 ? ' tree' : ' trees') + ' grew in your garden.' : '') : 'Once you have a full week of sits, a short letter about it waits here every Monday.';
+    insight.innerHTML = '<div class="fx-sec">This week</div><div class="fx-card in-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="#3fbf86" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (C * k).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 50 50)"/></svg><div><b>' + fmtMin(wkMin) + '</b><small>of your ' + fmtMin(goal) + ' weekly goal</small><div class="fx-chips" style="margin-top:8px" id="inGoal">' + [300, 600, 900, 1200].map(g => '<button class="fx-chip" data-g="' + g + '" aria-pressed="' + (g === goal) + '">' + g / 60 + 'h</button>').join('') + '</div></div></div>' +
+      (ls.length ? '<div class="fx-card"><div class="lb-bars">' + ls.map(([l, m]) => '<div class="lb-bar"><span>' + esc(l) + '</span><em><i style="width:' + Math.max(4, m / mx * 100) + '%;background:' + (l === 'No label' ? 'var(--muted)' : F.labelColor(l)) + '"></i></em><b>' + fmtMin(m) + '</b></div>').join('') + '</div></div>' : '') +
+      (bh >= 0 && bv >= 30 ? '<div class="fx-card"><b>Your best hours: ' + hName(bh) + ' – ' + hName((bh + 2) % 24) + '</b><div style="color:var(--muted);font-size:13px;margin-top:4px">You focus most then. Plan your hardest work for that time.</div></div>' : '') +
+      '<div class="fx-sec">Weekly letter</div><div class="fx-card" style="line-height:1.55;font-size:14.5px">' + letter + '</div>' +
+      '<div class="fx-sec">Your year</div><div class="fx-card"><div class="hm">' + cells + '</div></div>';
+    const hm = insight.querySelector('.hm'); if (hm) hm.scrollLeft = hm.scrollWidth;
+  }
+  insight.addEventListener('click', e => { const g = e.target.closest('[data-g]'); if (g) { st().weekGoal = +g.dataset.g; save(); paintInsight(); } });
+  new MutationObserver(() => { if (!$('progress').hidden) setTimeout(paintInsight, 60); }).observe($('progress'), { attributes: true, attributeFilter: ['hidden'] });
+  F.on('sitEnd', () => setTimeout(paintInsight, 100));
+
+  // ================= DHIKR: press and hold an item to mark it done outside the app =================
+  const dzt = $('dzTypes');
+  if (dzt) {
+    const hint = document.createElement('p'); hint.className = 'dz-hint'; hint.textContent = 'Hold an item to mark it done outside the app'; dzt.after(hint);
+    let ht = null, hb = null, held = false;
+    const cancel = () => { clearTimeout(ht); ht = null; if (hb) hb.classList.remove('fx-hold'); hb = null; };
+    dzt.addEventListener('pointerdown', e => { const b = e.target.closest('[data-type]'); if (!b || b.dataset.type === 'other' || b.getAttribute('aria-description') === 'Done today') return; held = false; hb = b; b.classList.add('fx-hold');
+      ht = setTimeout(() => { held = true; const id = b.dataset.type; b.classList.remove('fx-hold'); if (F.dhikrOutside(id)) { F.buzz('goal'); sfx('confirmation_001', .4); F.toast('Marked done'); } else F.toast('Already done for now'); hb = null; }, 900); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => dzt.addEventListener(ev, cancel));
+    dzt.addEventListener('contextmenu', e => { if (e.target.closest('[data-type]')) e.preventDefault(); });
+    dzt.addEventListener('click', e => { if (held) { held = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  }
+
+
+  // ================= MARS CARE: the tank, the robot, the weekly market (on the garden page) =================
+  const garden = $('garden'), marsGo = $('marsGo');
+  const care = document.createElement('div'); care.className = 'fx-card'; care.id = 'fxCare'; care.style.margin = '12px 0';
+  if (garden && marsGo) marsGo.before(care);
+  const M = () => { F.marsWater(); return st().mars; }; // makes the tank (moving the old water into it) if needed
+  const cap = () => 100 + 60 * (M().tankLv || 0);
+  const marketOpen = () => { const d = new Date().getDay(); return d === 5 || d === 6; }; // the market rover visits on Friday and Saturday
+  function paintCare() {
+    const m = M(), c = F.coins(), tank = Math.min(m.tank, cap()), up = 150 * ((m.tankLv || 0) + 1), robot = (m.robotUntil || 0) > Date.now();
+    care.innerHTML = '<div class="mc-row"><span>Water tank<small>' + tank + ' of ' + cap() + ' · 20 waters a glass house</small><div class="mc-tank"><i style="width:' + Math.round(tank / cap() * 100) + '%"></i></div></span><button class="fx-btn" data-mc="buy"' + (c < 10 || tank >= cap() ? ' disabled' : '') + '>+20 · 10</button></div>' +
+      '<div class="mc-row"><span>Bigger tank<small>Holds ' + (cap() + 60) + '</small></span><button class="fx-btn ghost" data-mc="up"' + (c < up ? ' disabled' : '') + '>' + up + ' coins</button></div>' +
+      '<div class="mc-row"><span>Watering robot<small>' + (robot ? 'Charged until ' + new Date(m.robotUntil).toLocaleDateString('en', { day: 'numeric', month: 'short' }) + '. It waters; you pick the fruit.' : 'Waters every glass house for a month. When it runs out, trees get thirsty, never die.') + '</small></span><button class="fx-btn ghost" data-mc="robot"' + (c < 50 ? ' disabled' : '') + '>' + (robot ? '+1 month · 50' : '50 coins') + '</button></div>' +
+      '<div class="mc-row"><span>Market rover<small>' + (marketOpen() ? 'Here today: 2 coins for each fruit.' : 'Comes on Friday and Saturday.') + ' You have ' + (m.fruit || 0) + ' fruit.</small></span><button class="fx-btn ghost" data-mc="sell"' + (!marketOpen() || !(m.fruit > 0) ? ' disabled' : '') + '>Sell</button></div>' +
+      '<div class="mc-row"><span>Zikr decorations<small>' + (m.deco || 0) + ' placed along your paths · 3 more each day your daily Zikr is done</small></span></div>';
+  }
+  const spend = n => { const S = st(); S.spent = (S.spent || 0) + n; };
+  care.addEventListener('click', e => { const b = e.target.closest('[data-mc]'); if (!b || b.disabled) return; const m = M(), c = F.coins(), k = b.dataset.mc;
+    if (k === 'buy' && c >= 10) { spend(10); m.tank = Math.min(cap(), (m.tank || 0) + 20); sfx('drop_002', .4); }
+    if (k === 'up') { const up = 150 * ((m.tankLv || 0) + 1); if (c < up) return; spend(up); m.tankLv = (m.tankLv || 0) + 1; sfx('confirmation_001', .4); }
+    if (k === 'robot' && c >= 50) { spend(50); m.robotUntil = Math.max(Date.now(), m.robotUntil || 0) + 30 * 864e5; sfx('confirmation_001', .4); }
+    if (k === 'sell' && marketOpen() && m.fruit > 0) { const S = st(); S.bonus = (S.bonus || 0) + m.fruit * 2; F.toast('Sold ' + m.fruit + ' fruit · +' + m.fruit * 2 + ' coins'); m.fruit = 0; sfx('confirmation_002', .4); }
+    save(); F.haptic(); F.paintHome(); paintCare(); });
+  if (garden) new MutationObserver(() => { if (!garden.hidden) paintCare(); }).observe(garden, { attributes: true, attributeFilter: ['hidden'] });
+  F.on('zikrDay', () => { const m = M(); m.deco = Math.min(300, (m.deco || 0) + 3); save(); });
+
+  // soft sounds on the main buttons
+  document.addEventListener('click', e => { const b = e.target.closest('#startBtn,#doneBtn,.dr-item,.fx-chip,.fx-btn'); if (b) sfx(b.id === 'startBtn' ? 'select_001' : 'toggle_001', .16); }, true);
+})();
+
+(() => {
+  // ---- Grove: the Sit page tree in 3D. A soft round island of grass and soil, a Kenney Nature Kit tree (CC0) that grows with
+  // the sit, blossom at half way, its own fruit near the end, a golden one after long sits, dry wood when you give up.
+  // One WebGL renderer draws every tree on screen; it redraws smoothly when something changes and about once a second during a sit.
+  const F = window.FX; if (!F) return;
+  const G = window.Grove = { ok: false, failed: false, show, setModel: (k, n) => { TREE[k] = n; for (const b in built) delete built[b]; } };
+  // Stylized Nature MegaKit by Quaternius (CC0): soft trees with real leaf cards, recoloured for each plant
+  const TREE = { oak: 'CommonTree_2', pine: 'Pine_2', cherry: 'CommonTree_1', maple: 'CommonTree_5', birch: 'CommonTree_3', lemon: 'CommonTree_2', jacaranda: 'TwistedTree_2',
+    ginkgo: 'CommonTree_1', bluespruce: 'Pine_1', jmaple: 'TwistedTree_1', willow: 'CommonTree_5', baobab: 'CommonTree_2', rainbow: 'TwistedTree_2', dragon: 'CommonTree_1' };
+  const DECOR = ['Grass_Common_Short', 'Grass_Wispy_Short', 'Clover_1', 'Fern_1', 'Flower_3_Group', 'Flower_4_Group', 'Bush_Common_Flowers', 'Mushroom_Common', 'Rock_Medium_1', 'Plant_1'];
+  const FRUIT = { oak: ['#d8443c', .045], cherry: ['#b0122d', .04], lemon: ['#f5d33b', .05, 1.25], maple: ['#c0392b', .045], birch: ['#e9e2c9', .035], pine: ['#8a5a32', .045, 1.5], jacaranda: ['#7c58c9', .04],
+    ginkgo: ['#f0b43a', .045], bluespruce: ['#7a5534', .045, 1.5], jmaple: ['#7d1222', .04], willow: ['#cfe7a0', .035], baobab: ['#c9a06a', .07, 1.6], rainbow: ['#ff8a5b', .05], dragon: ['#c43a2f', .05] };
+  const BLOOM = { cherry: '#fbd0e0', jacaranda: '#d9c8ff', lemon: '#ffffff', oak: '#f7f3e8', maple: '#fff1c9', jmaple: '#ffd6dc', willow: '#fff9d6', rainbow: '#fff', baobab: '#fff', dragon: '#fff6c8', birch: '#fffbe6', ginkgo: '#fff6cc', pine: null, bluespruce: null };
+  let T, R, scene, cam, sun, hemi, island, ground, flag, ready = false, loading = false;
+  const models = {}, built = {}, targets = new Set(), pend = {}; let LOADER = null;
+  const get = n => pend[n] || (pend[n] = new Promise(res => LOADER.load('assets/grove2/' + n + '.gltf', g => { models[n] = g.scene; res(); }, undefined, () => res())));
+  function show(el, f, dead, kind, done) {
+    if (G.failed || F.S.g3d === false) return false;
+    if (!ready) { load(); return false; }
+    let c = el.querySelector(':scope > canvas.g3');
+    if (!c) { el.innerHTML = ''; delete el.dataset.sig; c = document.createElement('canvas'); c.className = 'g3'; c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; el.appendChild(c); }
+    const s = el._g3 || (el._g3 = { cf: f < 0 ? 0 : f, t0: performance.now() });
+    Object.assign(s, { f, dead: !!dead, kind: kind || F.S.plant || 'oak', done: !!done, label: el.id === 'srTree' || el.id === 'runTree' ? (F.running && F.running.label) || '' : '', min: done && F.S.sessions.length ? (F.S.sessions[F.S.sessions.length - 1].min || 0) : (F.running ? F.running.planned : 0) });
+    s.wake = performance.now(); targets.add(el); el.classList.toggle('t-dead', !!dead);
+    return true;
+  }
+  function load() {
+    if (loading) return; loading = true;
+    F.loadThree(() => {
+      const gl = window.THREE.GLTFLoader ? Promise.resolve() : new Promise(res => { const sc = document.createElement('script'); sc.src = 'third-party/GLTFLoader.js'; sc.onload = sc.onerror = () => res(); document.head.appendChild(sc); });
+      gl.then(() => {
+        T = window.THREE; if (!T.GLTFLoader) { G.failed = true; return; }
+        try { init(); } catch (e) { G.failed = true; return; }
+        LOADER = new T.GLTFLoader();
+        const want = DECOR.concat(['DeadTree_1', TREE[F.S.plant] || TREE.oak]);
+        Promise.all(want.map(get)).then(() => {
+          if (!models[TREE[F.S.plant] || TREE.oak]) { G.failed = true; return; }
+          dress(); ready = G.ok = true; F.repaintTrees(); requestAnimationFrame(loop);
+        });
+      });
+    }, () => { G.failed = true; });
+  }
+  function init() {
+    R = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+    R.setClearColor(0, 0); R.outputEncoding = T.sRGBEncoding; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+    R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+    scene = new T.Scene(); cam = new T.PerspectiveCamera(28, 1, .1, 50); cam.position.set(0, 1.35, 5.5); cam.lookAt(0, .45, 0);
+    hemi = new T.HemisphereLight(0xfffaf0, 0x6a8a5a, .95); scene.add(hemi);
+    sun = new T.DirectionalLight(0xfff1dc, 1.6); sun.position.set(2.2, 4.5, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 4; sun.shadow.bias = -.0006;
+    Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2.6, bottom: -1.2, near: .5, far: 12 }); scene.add(sun);
+    const rim = new T.DirectionalLight(0xcfe8ff, .45); rim.position.set(-3, 2, -2); scene.add(rim);
+    // the island: a soft grass top with a rounded edge, layered soil below that narrows to a point
+    const top = [], soil = [];
+    [[.97, -.1], [1.0, -.06], [1, -.02], [.95, .012], [.86, .03], [.62, .035], [0, .03]].forEach(([r, y]) => top.push(new T.Vector2(r, y))); // outside in, so it faces up
+    [[.97, -.1], [.95, -.2], [.86, -.36], [.7, -.55], [.5, -.72], [.28, -.86], [.1, -.95], [0, -.97]].forEach(([r, y]) => soil.push(new T.Vector2(r, y)));
+    const gTop = new T.LatheGeometry(top, 48), gSoil = new T.LatheGeometry(soil, 24);
+    const cols = []; const p = gSoil.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), band = Math.sin(y * 34) * .5 + .5, k = .78 + band * .12 - (-y) * .25; cols.push(Math.pow(.5 * k, 2.2), Math.pow(.33 * k, 2.2), Math.pow(.2 * k, 2.2)); }
+    gSoil.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
+    island = new T.Group();
+    ground = new T.Mesh(gTop, new T.MeshStandardMaterial({ color: new T.Color('#6cc04f').convertSRGBToLinear(), roughness: .9 })); ground.receiveShadow = true; island.add(ground);
+    const sm = new T.Mesh(gSoil, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true })); island.add(sm);
+    scene.add(island);
+  }
+  const tintAll = (o, fn) => o.traverse(m => { if (m.isMesh) { m.material = Array.isArray(m.material) ? m.material.map(x => x.clone()) : m.material.clone(); (Array.isArray(m.material) ? m.material : [m.material]).forEach(mt => { mt.metalness = 0; mt.roughness = .85; }); fn(m); m.castShadow = true; m.receiveShadow = true; } });
+  function dress() { // a lush top: grass tufts all over, clover, ferns, flowers, a flowering bush, a mushroom and a mossy rock
+    const add = (n, x, z, s, ry) => { const m = models[n]; if (!m) return; const o = m.clone(); tintAll(o, () => {}); const bb = new T.Box3().setFromObject(o); o.scale.setScalar(s); o.position.set(x, .03 - bb.min.y * s, z); o.rotation.y = ry; island.add(o); };
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 46; i++) { const a = rnd() * 6.283, r = .25 + Math.sqrt(rnd()) * .68; add(i % 3 ? 'Grass_Common_Short' : 'Grass_Wispy_Short', Math.cos(a) * r, Math.sin(a) * r, .11 + rnd() * .06, rnd() * 6.3); }
+    [['Clover_1', .45, .5, .12], ['Clover_1', -.5, -.35, .12], ['Fern_1', -.66, .3, .16], ['Flower_3_Group', .68, -.1, .13], ['Flower_4_Group', -.25, .72, .12], ['Flower_3_Group', .2, .76, .1],
+      ['Bush_Common_Flowers', .6, .45, .09], ['Mushroom_Common', -.55, .55, .09], ['Rock_Medium_1', .62, -.52, .1], ['Plant_1', -.7, -.1, .14], ['Flower_4_Group', -.62, -.58, .1]].forEach(([n, x, z, s], i) => add(n, x, z, s, i * 1.9));
+    // a small flag in the soil with the sit's label colour
+    flag = new T.Group(); const pole = new T.Mesh(new T.CylinderGeometry(.008, .008, .42, 6), new T.MeshStandardMaterial({ color: 0xf3efe6 })); pole.position.y = .21; flag.add(pole);
+    const cloth = new T.Mesh(new T.PlaneGeometry(.17, .11), new T.MeshStandardMaterial({ color: 0xffffff, side: T.DoubleSide, roughness: .7 })); cloth.position.set(.085, .36, 0); flag.add(cloth); flag.cloth = cloth;
+    flag.position.set(-.52, .03, .05); flag.rotation.y = .5; flag.traverse(m => { if (m.isMesh) m.castShadow = true; }); island.add(flag);
+  }
+  const leafTex = {};
+  function tinted(map, hex) { // the leaf texture in the plant's own colour: its light and shade kept, the hue changed
+    const k = map.uuid + hex; if (leafTex[k]) return leafTex[k];
+    const im = map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height), p = d.data, col = new T.Color(hex), R0 = col.r * 255, G0 = col.g * 255, B0 = col.b * 255;
+    let sum = 0, n = 0; for (let i = 0; i < p.length; i += 16) if (p[i + 3] > 128) { sum += p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11; n++; } const avg = Math.max(30, sum / Math.max(1, n));
+    for (let i = 0; i < p.length; i += 4) { const l = Math.pow((p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / avg, .8) * .95; p[i] = Math.min(255, R0 * l); p[i + 1] = Math.min(255, G0 * l); p[i + 2] = Math.min(255, B0 * l); }
+    x.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.flipY = map.flipY; t.wrapS = map.wrapS; t.wrapT = map.wrapT; return (leafTex[k] = t);
+  }
+  const KEEP = { oak: 1, pine: 1, lemon: 1, jmaple: 1 }; // these keep the kit's own greens
+  function tree(kind, dead) { // one prepared tree per kind (and dry wood), sized to the island
+    const key = kind + (dead ? '-d' : ''); if (built[key]) return built[key];
+    const name = dead ? 'DeadTree_1' : TREE[kind] || TREE.oak; if (!models[name]) { get(name).then(() => targets.forEach(el => { if (el._g3) el._g3.wake = performance.now(); })); return null; } // still loading: the island waits a moment
+    const P = F.plant(kind), o = models[name].clone(), leaves = [];
+    tintAll(o, m => { (Array.isArray(m.material) ? m.material : [m.material]).forEach(mt => { const n = mt.name || '';
+      if (/leaf|leaves/i.test(n)) { leaves.push(m); mt.side = T.DoubleSide; mt.alphaToCoverage = true; mt.alphaTest = .45; if (P.L && !KEEP[kind] && mt.map && mt.map.image) mt.map = tinted(mt.map, P.L[1]); }
+      else if (/bark/i.test(n) && P.bark) mt.color = new T.Color(P.bark[0]).convertSRGBToLinear().lerp(new T.Color(1, 1, 1), .4); }); });
+    const bb = new T.Box3().setFromObject(o), h = bb.max.y - bb.min.y, k = (dead ? 1.35 : 1.75) / h, cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+    o.scale.setScalar(k); o.position.set(-cx * k, .03 - bb.min.y * k, -cz * k);
+    const g = new T.Group(); g.add(o);
+    // points on the crown's surface, for blossom and fruit
+    const pts = [], rc = new T.Raycaster(); o.updateMatrixWorld(true); const lb = new T.Box3(); leaves.forEach(m => lb.expandByObject(m));
+    if (!lb.isEmpty()) { const c = lb.getCenter(new T.Vector3()), sz = lb.getSize(new T.Vector3()), R0 = Math.max(sz.x, sz.y, sz.z);
+      for (let i = 0; i < 500 && pts.length < 60; i++) { const a = i * 2.39996, y = .85 - (i / 499) * 1.5, r = Math.sqrt(Math.max(0, 1 - y * y)), d = new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+        if (d.z < -.35) continue; // only the side you see
+        rc.set(c.clone().addScaledVector(d, R0), d.clone().negate()); const hit = rc.intersectObjects(leaves, false)[0]; if (hit) pts.push(hit.point.clone().addScaledVector(d, .015)); } }
+    const bloomG = new T.Group(), fruitG = new T.Group(), gold = new T.Mesh(new T.SphereGeometry(.07, 16, 12), new T.MeshStandardMaterial({ color: 0xffd34d, metalness: .85, roughness: .25, emissive: 0x6b4a00, emissiveIntensity: .35 }));
+    const FR = FRUIT[kind] || FRUIT.oak, fm = new T.MeshStandardMaterial({ color: new T.Color(FR[0]).convertSRGBToLinear(), roughness: .45 }), fg = new T.SphereGeometry(FR[1], 14, 10);
+    const bc = BLOOM[kind], bm = bc ? new T.MeshStandardMaterial({ color: new T.Color(bc).convertSRGBToLinear(), roughness: .6, emissive: 0x222222 }) : null, bgm = new T.IcosahedronGeometry(.035, 0);
+    pts.forEach((p, i) => { if (bm && i % 2 === 0 && bloomG.children.every(q => q.position.distanceTo(p) > .1)) { const b = new T.Mesh(bgm, bm); b.position.copy(p); b.rotation.set(i, i * 2, 0); bloomG.add(b); }
+      if (i % 2 === 1 && fruitG.children.every(q => q.position.distanceTo(p) > .22)) { const f = new T.Mesh(fg, fm); f.position.copy(p).y -= FR[1] * .6; if (FR[2]) f.scale.set(1, FR[2], 1); f.castShadow = true; fruitG.add(f); } });
+    if (pts.length) { gold.position.copy(pts[Math.floor(pts.length / 2)]); }
+    g.add(bloomG, fruitG, gold); return (built[key] = { g, o, leaves, bloomG, fruitG, gold });
+  }
+  const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
+  let cur = null, last = 0;
+  function sky() { const h = new Date().getHours(); return h >= 19 || h < 6 ? 'night' : h >= 17 ? 'dusk' : 'day'; }
+  function draw(el, now) {
+    const s = el._g3, c = el.querySelector(':scope > canvas.g3'); if (!c) return;
+    const w = Math.max(1, Math.round(el.clientWidth * Math.min(2, devicePixelRatio || 1))), h = Math.max(1, Math.round(el.clientHeight * Math.min(2, devicePixelRatio || 1)));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    // light by the real time of day
+    const sk = sky(); sun.color.set(sk === 'night' ? 0x9fb4ff : sk === 'dusk' ? 0xffc48a : 0xfff1dc); sun.intensity = sk === 'night' ? .55 : sk === 'dusk' ? 1.3 : 1.6; hemi.intensity = sk === 'night' ? .45 : .95;
+    s.cf += (Math.max(0, s.f) - s.cf) * Math.min(1, (now - (s.lt || now)) / 600); s.lt = now; if (Math.abs(s.cf - Math.max(0, s.f)) < .002) s.cf = Math.max(0, s.f);
+    const t = tree(s.kind, s.dead); if (!t) { if (cur) { scene.remove(cur); cur = null; } R.render(scene, cam); const x0 = c.getContext('2d'); x0.clearRect(0, 0, w, h); x0.drawImage(R.domElement, 0, 0, w, h); return; }
+    if (cur && cur !== t.g) scene.remove(cur); if (cur !== t.g) { scene.add(t.g); cur = t.g; }
+    const grow = s.f < 0 ? 0 : s.dead ? Math.max(.45, s.cf) : .3 + .7 * ease(s.cf);
+    t.g.visible = s.f >= 0; t.g.scale.setScalar(grow);
+    const sway = Math.sin(now / 1300 + (el.id.length)) * .025; t.o.rotation.z = s.dead ? 0 : sway; t.o.rotation.x = s.dead ? 0 : Math.cos(now / 1700) * .012;
+    t.bloomG.visible = !s.dead && s.cf >= .5 && s.cf < .9; t.bloomG.children.forEach((b, i) => b.scale.setScalar(Math.min(1, Math.max(0, (s.cf - .5) * 10 - i * .05))));
+    const nF = !s.dead && s.cf >= .75 && t.fruitG ? Math.min(t.fruitG.children.length, Math.round(3 + (s.min || 30) / 15 + (s.cf - .75) * 12)) : 0;
+    t.fruitG.children.forEach((f, i) => { f.visible = i < nF; f.rotation.z = sway * 2; }); t.fruitG.rotation.z = sway;
+    t.gold.visible = !s.dead && s.cf >= .99 && (s.min || 0) >= 90; if (t.gold.visible) t.gold.rotation.y = now / 900;
+    ground.material.color.set(s.dead ? '#b3ad74' : '#6cc04f').convertSRGBToLinear();
+    flag.visible = !!s.label && s.f >= 0; if (flag.visible) { flag.cloth.material.color.set(F.labelColor(s.label)); flag.cloth.rotation.y = Math.sin(now / 400) * .3; }
+    island.position.y = Math.sin(now / 2200) * .025; t.g.position.y = island.position.y;
+    R.render(scene, cam);
+    const x = c.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(R.domElement, 0, 0, w, h);
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (document.hidden) return;
+    const ml = document.getElementById('marsLayer'); if (ml && !ml.hidden) return; // Mars is open: the island rests
+    const deep = F.running && !document.getElementById('run').hidden && !F.running.pausedAt && performance.now() - [...targets].reduce((a, el) => Math.max(a, (el._g3 || {}).wake || 0), 0) > 3000;
+    if (now - last < (deep ? 1000 : 33)) return; // a sit in Deep focus: about once a second, to save the battery
+    last = now;
+    targets.forEach(el => { if (!el.isConnected) { targets.delete(el); return; } if (!el.getClientRects().length || el.hidden || !el.querySelector(':scope > canvas.g3')) return; try { draw(el, now); } catch (e) { console.error(e); } });
+  }
+  // start loading once the Forest look is in use
+  const kick = () => { if (F.S.look === 'tree' && F.S.g3d !== false) load(); };
+  setTimeout(kick, 300); setInterval(kick, 5000);
+})();
+</script>
+<!--/PLUS-->
 <script>
   // offline support + updates: the browser keeps a copy and refreshes it whenever you're online
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

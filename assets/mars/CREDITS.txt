@@ -2,3 +2,7 @@
 - Ground, bark and leaf textures: Poly Haven (polyhaven.com): red_sand, tree_small_02
 - Character, hair: Universal Base Characters by Quaternius (quaternius.com)
 - Rovers, solar panel, radar, antenna, rocks: Ultimate Space Kit by Quaternius
+- Earth: Blue Marble: Next Generation, NASA Earth Observatory (Reto Stöckli), public domain
+- Walk, run, wave and other moves: Universal Animation Library by Quaternius (CC0)
+- Interface and planting sounds: Interface Sounds by Kenney (kenney.nl, CC0)
+- Sit page trees, grass, flowers, rocks: Stylized Nature MegaKit by Quaternius (CC0), in assets/grove2
