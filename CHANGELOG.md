@@ -18,6 +18,14 @@
 
 
 
+## 2026-12-05 · web · app
+- Mars: the doubled solar panels near the base are gone, along with the invisible walls where the old panels stood.
+- Mars: a new Earth, big and far away in the sky, lit by the sun with a soft blue edge; a cleaner sun with a white core, a thin blue halo (as on Mars) and a wide warm glow.
+- Forest look: the planting animation no longer starts over when you switch to Deep focus or back; it carries on.
+- Giving up in the first minute (after the free 10 seconds) now leaves a dry tree in your garden. It adds no time and no streak day.
+- Android app: opens straight into the page's own colours (green for the Forest look), so no black flash; the bars at the top and bottom take the Forest green.
+- Android app: the back button now leaves Deep focus (and closes Mars, the menu or the Give up question) instead of closing Focus.
+
 ## 2026-12-04 · web (4)
 - Mars gets real 3D models and photo textures (all free CC0, see assets/mars/CREDITS.txt): a real person with a face, beard and hair in a white suit (Quaternius), real red-sand ground and real bark and leaves (Poly Haven), rovers, solar panels, a radar and big rocks (Quaternius).
 - Glass houses are much bigger; small and medium pots now stand in the beds (no shelf).

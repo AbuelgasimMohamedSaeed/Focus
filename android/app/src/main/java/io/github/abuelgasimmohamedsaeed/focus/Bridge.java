@@ -58,6 +58,12 @@ final class Bridge {
         activity.runOnUiThread(() -> activity.barColor(hex));
     }
 
+    /** The page's colours at the top and the bottom of the screen. */
+    @JavascriptInterface
+    public void barColors(String top, String bottom) {
+        activity.runOnUiThread(() -> activity.barColors(top, bottom));
+    }
+
     /** A vibration made by Android itself: "tap" (short and strong), "goal" or "end". */
     @JavascriptInterface
     public void vibrate(String kind) {

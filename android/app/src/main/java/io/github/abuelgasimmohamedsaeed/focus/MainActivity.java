@@ -82,9 +82,12 @@ public class MainActivity extends Activity {
         getWindow().setDecorFitsSystemWindows(false);
         getWindow().setNavigationBarContrastEnforced(false);
         root = new FrameLayout(this);
-        root.setBackgroundColor(BG);
+        // open in the page's last colours (green for the Forest look), so there is no black flash before the page draws
+        int top = prefs().getInt("bgTop", BG), bot = prefs().getInt("bgBot", top);
+        pageColor = top;
+        paintRoot(top, bot);
         web = new WebView(this);
-        web.setBackgroundColor(BG);
+        web.setBackgroundColor(Color.TRANSPARENT); // until the page paints, the colours behind it show
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -170,8 +173,41 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (custom != null) exitFullScreen();
-        else moveTaskToBack(true); // keep Focus as it is, like Home
+        if (custom != null) { exitFullScreen(); return; }
+        // the page goes back one step first (Deep focus to the Sit page, Mars to the garden, a menu closes); otherwise like Home
+        web.evaluateJavascript("(window.focusBack && focusBack()) ? 1 : 0", v -> {
+            if (!"1".equals(v)) moveTaskToBack(true);
+        });
+    }
+
+    private void paintRoot(int top, int bot) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bot});
+        root.setBackground(g);
+        getWindow().setBackgroundDrawable(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bot}));
+    }
+
+    /** The page's colours at the top and bottom (the Forest look is a green gradient). */
+    void barColors(String topHex, String botHex) {
+        int top, bot;
+        try {
+            top = Color.parseColor(topHex);
+            bot = Color.parseColor(botHex);
+        } catch (Exception e) {
+            return;
+        }
+        pageColor = top;
+        paintRoot(top, bot);
+        prefs().edit().putInt("bgTop", top).putInt("bgBot", bot).apply();
+        paintMini();
+        lightBars(top);
+    }
+
+    private void lightBars(int color) {
+        WindowInsetsController bars = getWindow().getInsetsController();
+        if (bars != null) {
+            int dark = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            bars.setSystemBarsAppearance(Color.luminance(color) > .5f ? dark : 0, dark); // dark icons on a light background
+        }
     }
 
     void barColor(String hex) {
@@ -182,7 +218,8 @@ public class MainActivity extends Activity {
             return;
         }
         pageColor = color;
-        root.setBackgroundColor(color);
+        paintRoot(color, color);
+        prefs().edit().putInt("bgTop", color).putInt("bgBot", color).apply();
         paintMini();
         WindowInsetsController bars = getWindow().getInsetsController();
         if (bars != null) {
