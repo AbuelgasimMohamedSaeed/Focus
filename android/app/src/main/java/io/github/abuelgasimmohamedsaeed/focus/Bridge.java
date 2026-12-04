@@ -32,6 +32,14 @@ final class Bridge {
         return true;
     }
 
+    /** Mars, the 3D garden, plays sideways like a game: true turns the phone to landscape, false lets it turn freely again. */
+    @JavascriptInterface
+    public void landscape(boolean on) {
+        activity.runOnUiThread(() -> activity.setRequestedOrientation(on
+                ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED));
+    }
+
     /** Automatic backup to Download › Focus backups. */
     @JavascriptInterface
     public void saveBackup(String json) {

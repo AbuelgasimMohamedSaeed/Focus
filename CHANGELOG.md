@@ -18,6 +18,13 @@
 
 
 
+## 2026-12-04 · web (3) · app
+- Mars, your 3D garden: Your garden › "Walk inside on Mars". Built from your real sits: one glass house per month (last 3), 4 weeks inside, a tree for every sit (short = small pot, medium = medium pot, long = big tree in the soil, gave up = dry wood). Tap a tree for its date, time, title, label and minutes.
+- GTA-style camera (left thumb walks, push far to run, right thumb looks, pinch zooms), Walk / Top view, cliffs, low sun and haze, big roomy glass houses, mini map, wind, footsteps and door sounds.
+- Water is earned by sitting (1 per minute of a tree that lived) and saved; watering a glass house costs 20. No sit for 2 days and the trees get thirsty. Fruit you collect is saved with its regrow timer.
+- Phones: the new app version turns Mars sideways by itself; older versions ask you to turn the phone.
+- Forest look: the first 10 seconds plant a seed and water it; cancelling then is free (the sprout wilts and blows away, nothing saved). After that, stopping means giving up. No +5 / -5 once a sit starts. While a sit runs, the bubble is gone and the land sits in the middle.
+
 ## 2026-12-04 · web
 - Review pass. All settings in one place: Theme, Language, Background, App Time and Backup moved from Progress into Settings (side menu).
 - Arabic: the menu button and side menu are on the right, coins on the left; garden and "no streak yet" lines translated.

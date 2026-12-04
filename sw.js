@@ -1,7 +1,7 @@
 // Focus service worker: network first (so updates arrive as soon as you're online), cached copy when offline.
 const CACHE = 'focus-v1'; // the name stays, so the saved copy survives updates
 const PHOTOS = 'focus-photos'; // background photos, kept across updates
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'third-party/three.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
