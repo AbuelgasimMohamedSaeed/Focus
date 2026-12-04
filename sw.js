@@ -1,7 +1,7 @@
 // Focus service worker: network first (so updates arrive as soon as you're online), cached copy when offline.
 const CACHE = 'focus-v1'; // the name stays, so the saved copy survives updates
 const PHOTOS = 'focus-photos'; // background photos, kept across updates
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'third-party/three.min.js'];
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'third-party/three.min.js', 'third-party/GLTFLoader.js', 'assets/mars/sand.jpg', 'assets/mars/sand_n.jpg', 'assets/mars/bark.jpg', 'assets/mars/leaf_atlas.png', 'assets/mars/leaf_atlas_g.png', 'assets/mars/char/man.gltf', 'assets/mars/char/man.bin', 'assets/mars/char/body.jpg', 'assets/mars/char/body_n.jpg', 'assets/mars/char/body_r.jpg', 'assets/mars/char/hair.png', 'assets/mars/char/eye.png', 'assets/mars/char/hair_buzzed.gltf', 'assets/mars/char/hair_buzzed.bin', 'assets/mars/char/hair_beard.gltf', 'assets/mars/char/hair_beard.bin', 'assets/mars/char/eyebrows_regular.gltf', 'assets/mars/char/eyebrows_regular.bin', 'assets/mars/kit/solarpanel_ground.gltf', 'assets/mars/kit/rover_1.gltf', 'assets/mars/kit/rover_round.gltf', 'assets/mars/kit/roof_radar.gltf', 'assets/mars/kit/rock_large_1.gltf', 'assets/mars/kit/rock_large_2.gltf'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

@@ -18,6 +18,12 @@
 
 
 
+## 2026-12-04 · web (4)
+- Mars gets real 3D models and photo textures (all free CC0, see assets/mars/CREDITS.txt): a real person with a face, beard and hair in a white suit (Quaternius), real red-sand ground and real bark and leaves (Poly Haven), rovers, solar panels, a radar and big rocks (Quaternius).
+- Glass houses are much bigger; small and medium pots now stand in the beds (no shelf).
+- Solid things: he bumps into the bench, tank, panels, rovers, rocks, nameplate, watering can and signs instead of walking through them.
+- New controls: a round back button, a big "Wake up", and a round glass dock with icons (Water, View, Night, Home, Leave, Sound).
+
 ## 2026-12-04 · web (3) · app
 - Mars, your 3D garden: Your garden › "Walk inside on Mars". Built from your real sits: one glass house per month (last 3), 4 weeks inside, a tree for every sit (short = small pot, medium = medium pot, long = big tree in the soil, gave up = dry wood). Tap a tree for its date, time, title, label and minutes.
 - GTA-style camera (left thumb walks, push far to run, right thumb looks, pinch zooms), Walk / Top view, cliffs, low sun and haze, big roomy glass houses, mini map, wind, footsteps and door sounds.

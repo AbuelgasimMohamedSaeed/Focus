@@ -1,0 +1,4 @@
+3D models and textures used for Mars, all CC0 (public domain):
+- Ground, bark and leaf textures: Poly Haven (polyhaven.com): red_sand, tree_small_02
+- Character, hair: Universal Base Characters by Quaternius (quaternius.com)
+- Rovers, solar panel, radar, antenna, rocks: Ultimate Space Kit by Quaternius
