@@ -14,6 +14,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (req.headers.has('range')) return; // long sounds stream in parts: let the browser handle them
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     // the app itself: try the network and keep the fresh copy; offline, or on a network so slow it takes
@@ -35,7 +36,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
     })));
-  } else if ((url.hostname === 'picsum.photos' && url.pathname.startsWith('/id/')) || url.hostname === 'upload.wikimedia.org') {
+  } else if ((url.hostname === 'picsum.photos' && url.pathname.startsWith('/id/')) || url.hostname === 'upload.wikimedia.org' || url.hostname === 'images.unsplash.com') {
     // background photos: saved the first time, then they work offline
     e.respondWith(caches.open(PHOTOS).then(c => c.match(req.url).then(r => r || fetch(req).then(res => {
       if (res.ok || res.type === 'opaque') c.put(req.url, res.clone());

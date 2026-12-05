@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05.13
+- Sounds page redesigned: 8 cards with real photos (Soft Rain, Thunderstorm, Rain on Glass, Fireside, Ocean Shore, Forest Stream, Summer Night, Corner Café). One sound at a time: tap to play, tap again to stop. Loudness is the phone's volume buttons.
+- Removed: Scenes, saved mixes, volume sliders and playing several sounds together.
+- Focus sounds and the Mars wind/inside now play the full recordings (10 to 92 minutes), then blend smoothly into their beginning, for as long as the sit runs; next time they carry on where they stopped. They stream, so they need internet.
+
 ## 2026-12-05.12
 - New sounds everywhere, all real recordings Gasim chose, cleaned and levelled:
   - The sit: new start bell, new end bell (rings twice, the second softer), new tick-tock clock. Android uses the same bells.

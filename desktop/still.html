@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.12">
+<meta name="focus-build" content="2026-12-05.13">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -4510,7 +4510,7 @@ let alive=true,paused=false;
 let AC=null,noiseBuf=null,windG=null,insideG=null,snd=true,wasH=false,lastSg=1,mapN=0,breathAt=0;const MB={};
 function mbuf(n){if(MB[n])return MB[n];return(MB[n]=fetch('assets/sfx/mars/'+n+'.ogg').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).catch(e=>{delete MB[n];throw e;}));}
 function mplay(n,vol,rate){if(!AC||!snd||paused)return;mbuf(n).then(b=>{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;if(rate)s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(AC.destination);s.start();}).catch(()=>{});}
-function mloop(n,g){mbuf(n).then(b=>{const s=AC.createBufferSource();s.buffer=b;s.loop=true;s.connect(g);s.start(0,Math.random()*b.duration);}).catch(()=>{});}
+const ML=[];function mloop(n,g){try{window.longLoop&&ML.push(window.longLoop(AC,'assets/sfx/mars/'+n+'.ogg',g,'mars-'+n));}catch(e){}} /* the full recordings (wind 67 min, inside 15 min), end blending into start */
 function audio(){if(AC||!snd)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();windG=AC.createGain();windG.gain.value=0;windG.connect(AC.destination);insideG=AC.createGain();insideG.gain.value=0;insideG.connect(AC.destination);
  mloop('wind',windG);mloop('inside',insideG);['door','water','pick','robot','breath'].forEach(n=>mbuf(n));['dust-walk','dust-run','floor-walk','floor-run'].forEach(c=>stepBufs(c));}catch(e){AC=null;}}
 hiss=()=>mplay('door',.55);const NAME=opts.name||'',BASE=NAME?NAME+"'s base":'My base';
@@ -5039,7 +5039,7 @@ function drawMap(){const w=240,c=120,sc=2.2,cz=10,P=(x,z)=>[c+x*sc,c+(z-cz)*sc];
  const h=P(HX,HZ);mx.fillStyle='#f2efe9';mx.beginPath();mx.arc(h[0],h[1],HR*sc,0,7);mx.fill();
  const m=P(man.position.x,man.position.z);mx.fillStyle='#5fe08a';mx.strokeStyle='#08200f';mx.lineWidth=2;mx.beginPath();mx.arc(m[0],m[1],8,0,7);mx.fill();mx.stroke();
  mx.strokeStyle='#5fe08a';mx.lineWidth=4;mx.beginPath();mx.moveTo(m[0],m[1]);mx.lineTo(m[0]+Math.sin(man.rotation.y)*16,m[1]+Math.cos(man.rotation.y)*16);mx.stroke();mx.restore();}
-$('bSnd').onclick=()=>{snd=!snd;$('bSnd').classList.toggle('off',!snd);if(snd)audio();};
+$('bSnd').onclick=()=>{snd=!snd;$('bSnd').classList.toggle('off',!snd);if(snd){audio();ML.forEach(l=>l.resume());}else ML.forEach(l=>l.pause());};
 function kit(name,target,x,z,ry,rad,after,fail){if(!GLT){fail&&fail();return;}GLT.load(opts.base+'kit/'+name+'.gltf',g=>{if(!alive)return;const o=g.scene;const bb=new T.Box3().setFromObject(o),sz=bb.getSize(V(0,0,0)),k=target/Math.max(sz.x,sz.z);o.scale.setScalar(k);o.rotation.y=ry;o.position.set(x,gh(x,z)-bb.min.y*k,z);sh(o);S.add(o);if(rad)solids.push({x,z,r:rad});after&&after(o);},undefined,()=>{fail&&fail();});}
 kit('solarpanel_ground',2.4,HX-4.6,HZ-1.9,.4,1.1,()=>solarOld.forEach(o=>{S.remove(o);}),()=>solarOld.forEach(o=>solids.push({x:o.position.x,z:o.position.z,r:.95})));kit('solarpanel_ground',2.4,HX-4.6,HZ+.9,.4,1.1);
 kit('rover_1',3.6,HX+6.2,HZ+1.2,-.7,1.7);kit('rover_round',2.8,HX-7.4,HZ+4.6,.9,1.3);kit('roof_radar',2.2,HX-3.4,HZ-4.4,.3,1);
@@ -5048,7 +5048,7 @@ const ro=new ResizeObserver(()=>{if(!W()||!H())return;R.setSize(W(),H());cam.asp
 $('base').textContent=BASE;paintRes();drawMap();
 {let rob=0;if(opts.robot)trees.forEach(t=>{rob+=pickTree(t,true);});const th=domes.filter(d=>d.wilted).length,rp=trees.filter(t=>{const u=t.userData;return u.fruit&&!u.wilt&&!u.dead&&Date.now()>=u.ripeAt;}).length,parts=[];if(opts.robot)parts.push(rob?'The robot watered your garden and picked '+rob+' fruit':'The robot watered your garden');else if(th)parts.push(th+(th===1?' glass house is':' glass houses are')+' thirsty');if(rp)parts.push(rp+(rp===1?' tree is':' trees are')+' ready to pick');if(parts.length)say(parts.join(' · ')+'. Tap Wake up.');}/* the morning check */$('tag').textContent=NAME||'You';$('bBack').onclick=()=>opts.onBack&&opts.onBack();
 window.__mars={idle:()=>!path.length,inside,fl:()=>floorY,man,helmet,pack,cam,signs,signAt,W,H,footDown,ACT,mixer:()=>mixer,route,domes,trees,tap,inside,get awake(){return awake},walls,scene:S,solids,HX,HZ,WS,RB,get weekV(){return weekV},wks,paintWks,dbg:()=>({awake,lie,cd:!!curDome()}),rewave:()=>{wave=0;},get mixer(){return mixer},get cur(){return cur}};
-return {pause(){paused=true;for(const k in keys)keys[k]=0;try{AC&&AC.suspend();}catch(e){}},resume(){paused=false;try{AC&&AC.resume();}catch(e){}},destroy(){alive=false;try{AC&&AC.close();}catch(e){}ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',chkRot);try{R.dispose();R.forceContextLoss();}catch(e){}}};
+return {pause(){paused=true;for(const k in keys)keys[k]=0;ML.forEach(l=>l.pause());try{AC&&AC.suspend();}catch(e){}},resume(){paused=false;ML.forEach(l=>l.resume());try{AC&&AC.resume();}catch(e){}},destroy(){alive=false;ML.forEach(l=>l.stop());try{AC&&AC.close();}catch(e){}ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',chkRot);try{R.dispose();R.forceContextLoss();}catch(e){}}};
 };
 </script>
 
@@ -5266,6 +5266,35 @@ button.mc-b{all:unset;box-sizing:border-box;margin-top:auto;align-self:flex-star
 button.mc-b:active{transform:scale(.94)}
 button.mc-b[disabled]{opacity:.3;cursor:default}
 .mc-note{color:var(--muted);font-size:12.5px;line-height:1.5;margin:12px 4px 0}
+
+/* sounds: one at a time, illustrated cards */
+.sn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 22px}
+@media(min-width:720px){.sn-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sn-tile{position:relative;display:block;aspect-ratio:4/4.4;border:0;padding:0;border-radius:20px;overflow:hidden;cursor:pointer;text-align:start;color:#fff;background:#111;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 8px 24px rgba(0,0,0,.28);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.sn-tile:active{transform:scale(.97)}
+.sn-art{position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter .4s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.sn-tile:not(.on) .sn-art{filter:saturate(.85) brightness(.8)}
+.sn-tile.on .sn-art{transform:scale(1.05)}
+.sn-tile::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.72));pointer-events:none}
+.sn-tile.on{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 12px 34px rgba(0,0,0,.45)}
+.sn-txt{position:absolute;left:14px;right:12px;bottom:12px;z-index:1;display:flex;flex-direction:column;gap:2px}
+.sn-txt b{font:600 16px/1.2 var(--sans,inherit);letter-spacing:-.01em}
+.sn-txt small{font:400 12px/1.3 var(--sans,inherit);color:rgba(255,255,255,.72)}
+[dir=rtl] .sn-txt{left:12px;right:14px}
+.sn-eq{position:absolute;top:12px;right:12px;z-index:1;display:flex;align-items:flex-end;gap:3px;height:16px;padding:6px 7px;border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transform:scale(.8);transition:opacity .3s,transform .3s;box-sizing:content-box}
+[dir=rtl] .sn-eq{right:auto;left:12px}
+.sn-eq i{width:3px;height:100%;border-radius:2px;background:#fff;transform-origin:bottom;animation:snEq 1s ease-in-out infinite;animation-play-state:paused}
+.sn-eq i:nth-child(2){animation-delay:-.35s}.sn-eq i:nth-child(3){animation-delay:-.7s}
+.sn-tile.on .sn-eq{opacity:1;transform:none}
+.sn-tile.on .sn-eq i{animation-play-state:running}
+@keyframes snEq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.sn-hint{text-align:start;margin-top:14px;color:var(--muted);font-size:12.5px;line-height:1.5}
+/* photos: fade in when loaded; the playing one drifts slowly closer */
+.sn-art{object-fit:cover;opacity:0;transition:opacity .5s,filter .4s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.sn-art.ok{opacity:1}
+.sn-tile.on .sn-art{animation:snKen 18s ease-in-out infinite alternate}
+@keyframes snKen{from{transform:scale(1.04)}to{transform:scale(1.14) translateY(-2%)}}
+@media(prefers-reduced-motion:reduce){.sn-tile.on .sn-art{animation:none}}
 </style>
 <script>
 (() => {
@@ -5511,7 +5540,6 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
   const SN = page('sounds', 'Sounds');
   const SOUNDS = [['rain', '🌧', 'Gentle rain'], ['storm', '⛈', 'Heavy rain & thunder'], ['window', '🪟', 'Rain on a window'], ['fire', '🔥', 'Crackling fire'],
     ['ocean', '🌊', 'Ocean'], ['stream', '🏞', 'Forest stream'], ['night', '🦉', 'Crickets & owls'], ['cafe', '☕', 'Café']];
-  const SCENES = { 'Rainy cabin': { window: .7, fire: .55, rain: .35 }, 'Night camp': { night: .7, fire: .6 }, 'Ocean storm': { ocean: .8, storm: .5 }, 'Forest morning': { stream: .7, rain: .15 }, 'Study café': { cafe: .7, window: .3 } };
   let AC = null, master = null, voices = {}, sched = null;
   const mix = () => { const S = st(); S.snd = S.snd || { on: false, v: {} }; return S.snd; };
   function ctx() {
@@ -5519,13 +5547,27 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
     AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination);
     return AC;
   }
-  // the focus sounds are real recordings (assets/sfx/ambient), each a seamless 5-minute loop, all set to the same calm loudness
-  const AMB = {};
-  function ambBuf(id) { if (AMB[id]) return AMB[id]; return (AMB[id] = fetch('assets/sfx/ambient/' + id + '.ogg').then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => AC.decodeAudioData(a, ok, no))).catch(e => { delete AMB[id]; throw e; })); }
+  // the focus sounds are the full recordings (assets/sfx/ambient/*.opus, 10 to 92 minutes each). Each plays to its very end, then
+  // blends smoothly into its own beginning (3 s), again and again for as long as the sit runs. Next time it carries on where it stopped
+  window.longLoop = function (ac, url, out, key) {
+    const X = 3, pos = (() => { try { return JSON.parse(localStorage.getItem('focus.loopPos') || '{}'); } catch (e) { return {}; } })();
+    const mk = () => { const a = new Audio(); a.preload = 'auto'; a.src = url; a.addEventListener('ended', () => { if (!dead && !busy && el[cur].a === a) hand(.4); }); /* safety: if the end came first, start again at once */ const g = ac.createGain(); g.gain.value = 0; ac.createMediaElementSource(a).connect(g).connect(out); return { a, g }; };
+    const el = [mk(), mk()]; let cur = 0, dead = false, busy = false;
+    const curve = up => { const c = new Float32Array(64); for (let i = 0; i < 64; i++) { const x = i / 63; c[i] = up ? Math.sin(x * Math.PI / 2) : Math.cos(x * Math.PI / 2); } return c; };
+    const ramp = (g, up, sec) => { const t = ac.currentTime; g.gain.cancelScheduledValues(t); try { g.gain.setValueCurveAtTime(curve(up), t, sec); } catch (e) { g.gain.setValueAtTime(up ? 1 : 0, t); } };
+    const go = (i, at, fade) => { const e = el[i]; const play = () => { try { e.a.currentTime = at; } catch (x) {} e.a.play().catch(() => {}); ramp(e.g, true, fade); };
+      if (e.a.readyState >= 1) play(); else e.a.addEventListener('loadedmetadata', play, { once: true }); };
+    const keep = () => { if (key) { const e = el[cur]; pos[key] = e.a.currentTime || 0; try { localStorage.setItem('focus.loopPos', JSON.stringify(pos)); } catch (x) {} } };
+    function hand(f) { busy = true; const e = el[cur], n = 1 - cur; go(n, f < 1 ? 0 : X, f); ramp(e.g, false, f); setTimeout(() => { e.a.pause(); busy = false; }, f * 1000 + 200); cur = n; }
+    const watch = setInterval(() => { if (dead) return; const e = el[cur], d = e.a.duration; if (!d || e.a.paused || busy) return;
+      if (isFinite(d) && d - e.a.currentTime < X + 4.5) hand(X); // the end flows into the start
+      if (Math.random() < .1) keep(); }, 500);
+    let start = key && pos[key] > X ? pos[key] : 0;
+    go(cur, start, start ? 1.5 : .05); // the very first play starts with the recording's own soft fade-in
+    return { dbg: () => ({ cur, t: el.map(e => [+e.a.currentTime.toFixed(1), e.a.paused, +e.g.gain.value.toFixed(2)]) }), pause() { el.forEach(e => e.a.pause()); keep(); }, resume() { if (!dead) el[cur].a.play().catch(() => {}); }, stop() { if (dead) return; keep(); dead = true; clearInterval(watch); el.forEach(e => { try { e.a.pause(); e.a.removeAttribute('src'); e.a.load(); } catch (x) {} }); } };
+  };
   const BUILD = {};
-  SOUNDS.forEach(([id]) => { BUILD[id] = o => { const v = { tick() {}, nodes: [] }, g = AC.createGain(); g.gain.value = 1.5; g.connect(o);
-    ambBuf(id).then(b => { if (v.dead) return; const s = AC.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(0, Math.random() * b.duration); v.nodes.push(s); }).catch(() => {});
-    v.nodes.push({ stop() { v.dead = true; } }); return v; }; });
+  SOUNDS.forEach(([id]) => { BUILD[id] = o => { const g = AC.createGain(); g.gain.value = 1.5; g.connect(o); const L = window.longLoop(AC, 'assets/sfx/ambient/' + id + '.ogg', g, id); return { tick() {}, nodes: [L] }; }; });
   function voice(id, on) {
     const v = voices[id];
     if (on && !v) { ctx(); const g = AC.createGain(); g.gain.value = 0; g.connect(master); const b = BUILD[id](g); voices[id] = { g, b }; g.gain.linearRampToValueAtTime(mix().v[id] || .6, AC.currentTime + 1.2); }
@@ -5540,28 +5582,32 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
     sndBtn.classList.toggle('on', !!any);
   }
   function fadeOut(sec) { const m = mix(); if (!m.on || !AC) return; const t = AC.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + sec); setTimeout(() => { m.on = false; save(); apply(); paintSN(); }, sec * 1000 + 100); }
+  // the sounds page: one sound at a time, picked from illustrated cards. Loudness is the phone's own volume buttons
+  const SNI = {
+    rain: ['Soft Rain', 'Steady rain on the leaves'], storm: ['Thunderstorm', 'Heavy rain, far thunder'], window: ['Rain on Glass', 'Drops on the window, warm inside'],
+    fire: ['Fireside', 'A slow wood fire'], ocean: ['Ocean Shore', 'Long waves on the sand'], stream: ['Forest Stream', 'Clear water over stones'],
+    night: ['Summer Night', 'Crickets and a far owl'], cafe: ['Corner Café', 'Soft voices and cups'] };
+  // real photos (Unsplash, free to use; credits in assets/sfx/README.txt). Loaded once, then kept for offline
+  const PHOTO = { rain: '1655519490479-4dff885fe2d4', storm: '1527572232473-494f1e9c7917', window: '1515694346937-94d85e41e6f0', fire: '1660621776119-498c0884e334',
+    ocean: '1584358838337-8f86d1b3922e', stream: '1765338023180-ce64e870f259', night: '1718215005635-5b9210806aec', cafe: '1685439001399-882607f3703a' };
+  const TINT = { rain: '#1f3a24', storm: '#15131c', window: '#2a2f4a', fire: '#2a1208', ocean: '#5a4a52', stream: '#1f3a24', night: '#0b1430', cafe: '#3a2a1c' };
+  const pic = (id, w) => 'https://images.unsplash.com/photo-' + PHOTO[id] + '?w=' + w + '&h=' + Math.round(w * 1.1) + '&fit=crop&auto=format&q=70';
+  const cur = () => { const m = mix(); if (!m.on) return null; let b = null; for (const k in m.v) if (m.v[k] > 0 && (!b || m.v[k] > m.v[b])) b = k; return b; };
   function paintSN() {
-    const m = mix(), mine = st().sndScenes || {};
-    SN.tool.innerHTML = '<button class="fx-btn' + (m.on ? '' : ' ghost') + '" id="snAll">' + (m.on ? 'Playing' : 'Off') + '</button>';
-    $('snAll').onclick = () => { m.on = !m.on; if (m.on && !Object.values(m.v).some(x => x > 0)) m.v = Object.assign({}, SCENES['Rainy cabin']); save(); apply(true); paintSN(); };
-    SN.body.innerHTML = '<div class="fx-sec">Scenes</div><div class="fx-chips">' + Object.keys(SCENES).concat(Object.keys(mine)).map(n => '<button class="fx-chip" data-sc="' + esc(n) + '">' + esc(n) + '</button>').join('') + '<button class="fx-chip" data-save="1">+ Save this mix</button></div>' +
-      '<div class="fx-sec">Mix</div><div class="fx-card" style="padding:4px 14px">' + SOUNDS.map(([id, ic, name]) => { const v = m.v[id] || 0; return '<div class="sn-row' + (v > 0 ? ' on' : '') + '"><button class="sn-ic" data-t="' + id + '" aria-label="' + name + '">' + ic + '</button><span class="sn-name">' + name + '</span><input type="range" min="0" max="100" value="' + Math.round((v || 0) * 100) + '" data-v="' + id + '" aria-label="' + name + ' volume"></div>'; }).join('') + '</div>' +
-      '<label class="ft-sw"><span>Fade out when a sit ends<small>The sounds soften over 6 seconds</small></span><input type="checkbox" id="snFade"' + (m.fade !== false ? ' checked' : '') + '><i></i></label>' +
-      '<p class="hint" style="text-align:start;margin-top:14px;color:var(--muted);font-size:12.5px;line-height:1.5">Real recordings, looped so you never hear where they start again. The first time you pick one it downloads (about 4 MB), then it works offline. They keep playing in Deep focus. On some phones Android pauses them when the screen turns off.</p>';
+    const m = mix(), c = cur();
+    SN.tool.innerHTML = c ? '<button class="fx-btn ghost" id="snAll">Stop</button>' : '';
+    if (c) $('snAll').onclick = () => { m.on = false; save(); apply(); paintSN(); };
+    SN.body.innerHTML = '<div class="sn-grid">' + SOUNDS.map(([id]) => '<button class="sn-tile' + (c === id ? ' on' : '') + '" style="background:' + TINT[id] + '" data-pick="' + id + '" aria-pressed="' + (c === id) + '"><img class="sn-art" alt="" loading="lazy" decoding="async" src="' + pic(id, 360) + '" srcset="' + pic(id, 360) + ' 360w, ' + pic(id, 720) + ' 720w" sizes="(min-width:720px) 25vw, 50vw" onload="this.classList.add(\'ok\')"><span class="sn-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="sn-txt"><b>' + SNI[id][0] + '</b><small>' + SNI[id][1] + '</small></span></button>').join('') + '</div>' +
+      '<label class="ft-sw"><span>Fade out when a sit ends<small>The sound softens over 6 seconds</small></span><input type="checkbox" id="snFade"' + (m.fade !== false ? ' checked' : '') + '><i></i></label>' +
+      '<p class="hint sn-hint">Tap one to play, tap it again to stop. Set how loud with your phone’s volume buttons. Each is the full recording, 10 to 90 minutes, and starts again smoothly when it ends. It needs internet while it plays.</p>';
     $('snFade').onchange = e => { m.fade = e.target.checked; save(); };
   }
   SN.paint = paintSN;
   SN.body.addEventListener('click', e => {
-    const m = mix(), t = e.target.closest('[data-t]'), sc = e.target.closest('[data-sc]'), sv = e.target.closest('[data-save]');
-    if (t) { const id = t.dataset.t; m.v[id] = m.v[id] > 0 ? 0 : .6; m.on = true; save(); apply(true); paintSN(); F.haptic(); }
-    if (sc) { const n = sc.dataset.sc, mine = st().sndScenes || {}; m.v = Object.assign({}, SCENES[n] || mine[n]); m.on = true; save(); apply(true); paintSN(); F.haptic(); }
-    if (sv) { const w = document.createElement('div'); w.className = 'ft-sheet';
-      w.innerHTML = '<div class="ft-box"><h3>Name this mix</h3><input class="fx-in" id="snName" maxlength="24" placeholder="For example: Exam night"><div class="ft-acts"><button class="fx-btn ghost" id="snNo">Cancel</button><button class="fx-btn" id="snOk">Save</button></div></div>';
-      document.body.appendChild(w); setTimeout(() => $('snName').focus(), 200);
-      $('snNo').onclick = () => w.remove(); w.onclick = ev => { if (ev.target === w) w.remove(); };
-      $('snOk').onclick = () => { const n = $('snName').value.trim(); if (!n) { $('snName').focus(); return; } const S = st(); S.sndScenes = Object.assign(S.sndScenes || {}, { [n.slice(0, 24)]: Object.assign({}, m.v) }); save(); w.remove(); paintSN(); }; }
+    const t = e.target.closest('[data-pick]'); if (!t) return; const m = mix(), id = t.dataset.pick;
+    if (cur() === id) m.on = false; else { m.v = { [id]: .8 }; m.on = true; }
+    save(); apply(true); paintSN(); F.haptic();
   });
-  SN.body.addEventListener('input', e => { const r = e.target.closest('[data-v]'); if (!r) return; const m = mix(); m.v[r.dataset.v] = r.value / 100; m.on = true; r.closest('.sn-row').classList.toggle('on', r.value > 0); save(); apply(); });
   // the sound button on the Sit page and in Deep focus: change or mute the sounds without stopping the timer
   const sndBtn = document.createElement('button'); sndBtn.className = 'fx-sndbtn'; sndBtn.setAttribute('aria-label', 'Sounds'); sndBtn.innerHTML = SVG.sound; document.body.appendChild(sndBtn);
   sndBtn.onclick = () => open('sounds');
