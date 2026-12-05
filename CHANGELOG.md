@@ -18,6 +18,10 @@
 
 
 
+## 2026-12-05 · web (10)
+- Dhikr: hold an item again to take back a quick "done outside" mark (toast "Unmarked"). Only quick marks can be taken back; a dhikr counted in the app is never touched. The removal syncs to your other devices.
+- Mars: Gasim's feet stand on the floor he is on (glass house floor, house floor, dust) and on top of the stepping stones, which now lie flush with the ground instead of standing up like slabs.
+
 ## 2026-12-05 · web (9) + Android app
 - Mars glass houses: each week is a square bed. Its trees stand in rows, each with clear soil around it (leaves never touch), and the square grows with more trees. The glass houses grow to hold them and stand round the base on flat ground.
 - Tap a week's bed (from beside it or anywhere) to choose that week, not only the Week buttons. Empty weeks open too ("no trees here yet"). The chosen bed gets a soft light along its edge.
