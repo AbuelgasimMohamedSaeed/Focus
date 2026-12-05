@@ -18,6 +18,12 @@
 
 
 
+## 2026-12-05 · web (6)
+- Fixed: "Enter Mars" (was "Walk inside on Mars") did nothing on phones held upright and on laptops: the garden island was lying over the button. One tap now opens Mars straight away; phones turn sideways by themselves.
+- Fixed: the back button inside Mars and the name tag stopped working in the last update.
+- A double click no longer switches to full screen. Full screen and the mini window only come from their own buttons.
+- Garden page: the care panel is now four calm tiles under the island (Water, Robot, Market, Bigger tank) with your coins at the top.
+
 ## 2026-12-05 · web (5)
 - Mars: Gasim wears a proper white work suit now (fabric, not bare skin), with grey gloves and boots, a belt and an orange stripe on each arm.
 
