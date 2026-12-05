@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.16">
+<meta name="focus-build" content="2026-12-05.17">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -967,8 +967,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
         <div class="tree" id="srTree" aria-hidden="true"></div>
         <div class="ring-mid"><div class="ring-clock" id="srClock">0:00</div><div class="ring-sub" id="srSub"></div></div>
       </div>
-      <div class="ctl3"><button class="c-side" id="srMinus" aria-label="5 minutes less">−5</button><button class="c-main" id="srEnd" aria-label="Pause"><svg class="hring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg><svg class="ic i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="c-side" id="srPlus" aria-label="5 minutes more">+5</button></div>
-      <div class="c-cap" id="srCap"></div>
+      <div class="ctl3"><button class="c-side" id="srMinus" aria-label="5 minutes less">−5</button><button class="c-stop" id="srStop" aria-label="Give up"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.6"/></svg></button><button class="c-main" id="srEnd" aria-label="Pause"><svg class="hring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg><svg class="ic i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="c-side" id="srPlus" aria-label="5 minutes more">+5</button></div>
+      <div class="c-cap" id="srCap"></div><button class="c-free" id="srFree">Cancel</button>
     </div>
     <div class="start-row">
       <button class="pill" id="startBtn">Start</button>
@@ -984,7 +984,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     </div>
     <p class="hint" style="text-align:start">You earn 1 coin for every minute of a sit whose tree lives. All trees are free to unlock.</p>
   </div>
-  <div class="giveup" id="giveup" hidden><div class="gu-card"><b>Give up?</b><p>Your tree will wither.</p><div class="gu-row"><button class="mini" id="guYes">Give up</button><button class="pill" id="guNo">Keep going</button></div></div></div>
+  <div class="giveup" id="giveup" hidden><div class="gu-card" role="alertdialog" aria-labelledby="guT"><b id="guT">Give up this session?</b><p id="guP">Your tree will wither in your garden.</p><div class="gu-row"><button class="gu-no" id="guNo">No</button><button class="gu-yes" id="guYes">Give up</button></div></div></div>
   <div class="at-pick sheet garden-sheet" id="garden" hidden>
     <header><h2>Your garden</h2><button class="mini" id="gardenDone">Done</button></header>
     <div class="seg small" id="gardenSeg" role="group" aria-label="Period"><button data-p="day" aria-pressed="false">Day</button><button data-p="week" aria-pressed="true">Week</button><button data-p="month" aria-pressed="false">Month</button><button data-p="year" aria-pressed="false">Year</button></div>
@@ -1309,13 +1309,15 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   <div class="run-sub" id="runSub">of 2:00 hr</div>
   <p class="run-warn" id="runWarn" hidden>This browser can't keep the screen on. Set Auto-Lock to Never while you sit.</p>
   <div class="run-ctl" id="adj">
-    <div class="ctl3"><button class="c-side" id="minus5" aria-label="5 minutes less">−5</button><button class="c-main" id="holdBtn" aria-label="Pause"><svg class="hring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg><svg class="ic i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="c-side" id="plus5" aria-label="5 minutes more">+5</button></div>
-    <div class="c-cap" id="runCap"></div>
+    <div class="ctl3"><button class="c-side" id="minus5" aria-label="5 minutes less">−5</button><button class="c-stop" id="runStop" aria-label="Give up"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.6"/></svg></button><button class="c-main" id="holdBtn" aria-label="Pause"><svg class="hring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg><svg class="ic i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="c-side" id="plus5" aria-label="5 minutes more">+5</button></div>
+    <div class="c-cap" id="runCap"></div><button class="c-free" id="runFree">Cancel</button>
   </div>
 </div>
 
 <div class="run" id="done" hidden>
   <div class="done-tree" id="doneTree" aria-hidden="true" hidden></div>
+  <div class="done-ok" id="doneOk">It’s okay. Try again next time.</div>
+  <div class="done-card" id="doneCard"><span class="dc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="dc-l">Focus</span><b id="dcTime">0s</b></div>
   <div class="clock small" id="doneTime">2:00 hr</div>
   <div class="run-sub" id="doneSub">Session complete</div>
   <div class="done-cap" id="doneCap">Today 2h · 1 day streak</div>
@@ -1983,7 +1985,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     $('runSub').textContent = r.over ? overSub(r) : r.pausedAt ? 'Paused' : r.up ? 'counting up to ' + n + ' ' + u : 'Ends at ' + endsAt(r.endAt);
     const paused = !!r.pausedAt && !r.over;
     [hold, $('srEnd')].forEach(h => { h.classList.toggle('tap', !!r.over); h.classList.toggle('paused', paused); h.setAttribute('aria-label', r.over ? 'Done' : paused ? 'Resume' : 'Pause'); });
-    $('srCap').textContent = $('runCap').textContent = r.over ? 'Tap the check when you’re ready' : paused ? 'Paused · hold to end' : 'Tap to pause · hold to end';
+    $('srCap').textContent = $('runCap').textContent = r.over ? 'Tap the check when you’re ready' : paused ? 'Paused' : 'Tap to pause';
     $('sitRun').classList.toggle('paused', paused); $('run').classList.toggle('paused', paused);
   }
   // pause: the clock, the ring and the bells stop; going on moves the start and the end later by the pause
@@ -1991,7 +1993,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const r = S.running;
     if (!r || r.over) return;
     const now = Date.now();
-    if (r.pausedAt) { const d = Math.max(0, now - r.pausedAt); r.startAt += d; r.endAt += d; delete r.pausedAt; }
+    if (r.pausedAt) { const d = Math.max(0, now - r.pausedAt); r.startAt += d; r.endAt += d; if (r.free) r.free += d; delete r.pausedAt; }
     else r.pausedAt = now;
     save(); overUI(!!r.over); paintAdj(); tick(); paintMini();
     if (!$('run').hidden) wake();
@@ -2029,14 +2031,14 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const tree = S.look === 'tree';
     $('srWrap').classList.toggle('treeview', tree); $('runTree').hidden = !tree; paintTreeBg();
     if (tree) { // the tree grows with the time sat, whichever way the clock runs
-      const g = now < r.startAt ? -1 : r.over ? 1 : (now - r.startAt) / len, k = g < 0 ? 's' : String(Math.round(Math.min(1, g) * 1000)) + plant(S.plant).id;
+      const g = now < (S.look === 'tree' ? freeEnd(r) : r.startAt) ? -1 : r.over ? 1 : (now - r.startAt) / len, k = g < 0 ? 's' : String(Math.round(Math.min(1, g) * 1000)) + plant(S.plant).id;
       if (k !== treeKey) { treeKey = k; treeScene($('srTree'), g, false); treeScene($('runTree'), g, false); }
     }
     const n = (r.label || '').trim();
     const c = n ? labelColor(n, false) : '';
     $('sitRun').style.setProperty('--c', c); $('run').style.setProperty('--c', c);
     $('srWrap').classList.toggle('over', !!r.over);
-    const settling = !r.pausedAt && Date.now() < r.startAt;
+    const settling = !r.pausedAt && Date.now() < (S.look === 'tree' ? freeEnd(r) : r.startAt);
     $('srWrap').classList.toggle('settle', settling); $('run').classList.toggle('settle', settling);
     $('srClock').textContent = $('clock').textContent;
     $('srSub').textContent = $('runSub').textContent;
@@ -2055,20 +2057,20 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   function plantFx(el, r) { // the seed going in and being watered, over the ground, during the settle
     if (!el || (r && r.cancelling)) return;
     let o = el.querySelector('.pfx');
-    const on = r && S.look === 'tree' && !r.pausedAt && Date.now() < r.startAt;
+    const on = r && S.look === 'tree' && !r.pausedAt && Date.now() < freeEnd(r);
     if (!on) { if (o) o.remove(); el.classList.remove('planting'); return; }
     if (!el.getClientRects().length) { if (o) o.remove(); return; } // hidden (Deep focus or the Sit page behind it): a hidden animation would restart from the top when shown, so it is made when it shows
     if (o && +o.dataset.at === r.startAt) return;
     if (o) o.remove();
     o = document.createElement('div'); o.className = 'pfx'; o.dataset.at = r.startAt; o.innerHTML = PFX;
-    o.style.setProperty('--d', (-(Date.now() - (r.startAt - SETTLE)) / 1000).toFixed(2) + 's'); // reopened halfway: carry on from the right moment
+    o.style.setProperty('--d', (-(Date.now() - (freeEnd(r) - 10000)) / 1000).toFixed(2) + 's'); // reopened halfway: carry on from the right moment
     el.appendChild(o); el.classList.add('planting');
   }
   function cancelEarly() { // cancelled in the first 10 seconds: the sprout wilts and blows away. Nothing is saved: the goal hadn't started.
     const r = S.running; if (!r || r.cancelling) return;
     r.cancelling = true; r.pausedAt = Date.now(); // freezes the clock while it plays (not saved)
     [$('srTree'), $('runTree')].forEach(el => { const o = el && el.querySelector('.pfx'); if (o) { o.classList.add('wilt'); setTimeout(() => o.classList.add('gone'), 1450); } if (el) el.classList.add('withering'); });
-    $('runSub').textContent = $('srSub').textContent = 'Cancelled · nothing was planted'; $('srCap').textContent = $('runCap').textContent = '';
+    $('runSub').textContent = $('srSub').textContent = S.look === 'tree' ? 'Cancelled · nothing was planted' : 'Cancelled · nothing was saved'; $('srCap').textContent = $('runCap').textContent = '';
     setTimeout(() => {
       [$('srTree'), $('runTree')].forEach(el => { if (!el) return; el.classList.remove('withering', 'planting'); const o = el.querySelector('.pfx'); if (o) o.remove(); });
       if (S.running !== r) return;
@@ -2115,7 +2117,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     $('run').hidden = false;
     tick(); wake(); replant();
   }
-  function replant() { const r = S.running; if (r && S.look === 'tree' && Date.now() < r.startAt) { plantFx($('srTree'), r); plantFx($('runTree'), r); } }
+  function freeEnd(r) { return r.free || r.startAt; } // until then a Forest sit can be cancelled for free
+  function replant() { const r = S.running; if (r && S.look === 'tree' && Date.now() < freeEnd(r)) { plantFx($('srTree'), r); plantFx($('runTree'), r); } }
   function timesUp(loud) {
     overUI(true); wake(); replay($('clock'), 'pop');
     if (!loud) return; // Focus was in the background and Android already rang the bell
@@ -2146,6 +2149,13 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     }
     if (!r.begun) { r.begun = true; save(); overUI(!!r.over); if (!late) bell('start', .8); }
     const left = r.endAt - now;
+    { // the first 10 seconds are free: the clock already runs (5:00, 4:59 ...), and Cancel costs nothing
+      const fr = !!r.free && now < r.free && !r.cancelling && !r.pausedAt && !r.over;
+      $('srWrap').classList.toggle('free', fr); $('sitRun').classList.toggle('free', fr); $('run').classList.toggle('free', fr);
+      if (fr) { const sec = Math.ceil((r.free - now) / 1000); $('srFree').textContent = $('runFree').textContent = 'Cancel (' + sec + ')';
+        $('runSub').textContent = $('srSub').textContent = S.look === 'tree' ? 'Planting your seed · cancel costs nothing' : 'Get settled · cancel costs nothing'; if (S.look === 'tree') replant(); r.wasFree = 1; }
+      else if (r.wasFree) { delete r.wasFree; overUI(!!r.over); }
+    }
     if (left > 0) {
       const iv = (S.interval || 0) * 60000;
       if (iv) {
@@ -2190,6 +2200,10 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       : extra > 0 ? 'Session complete · ' + extra + ' min extra' : 'Session complete');
     render(); paintLabelChip();
     $('doneCap').textContent = todayLine(stats());
+    const gone = (r.pausedAt || Date.now()) - r.startAt, gs = Math.max(0, Math.floor(gone / 1000));
+    $('dcTime').textContent = gs < 60 ? gs + 's' : gs < 3600 ? Math.floor(gs / 60) + 'm ' + (gs % 60) + 's' : Math.floor(gs / 3600) + 'h ' + Math.floor(gs % 3600 / 60) + 'm';
+    $('doneOk').textContent = tree ? 'It’s okay. Try again next time.' : 'Ended early · every minute counts';
+    $('done').classList.toggle('gaveup', !!early); $('doneBtn').textContent = early ? 'Continue' : 'Done';
     $('done').hidden = false; replay($('done'), 'glow'); paintTreeBg();
   }
 
@@ -2226,7 +2240,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const now = Date.now();
     const label = (S.label || '').trim().slice(0, 40);
     if (label) labelColor(label, true);
-    S.running = { startAt: now + SETTLE, endAt: now + SETTLE + S.pick * 60000, planned: S.pick, up: !!S.countUp && S.look !== 'tree' }; // the Forest look always counts down: the tree grows toward the end
+    S.running = { startAt: now, endAt: now + S.pick * 60000, free: now + SETTLE, planned: S.pick, up: !!S.countUp && S.look !== 'tree' }; // the Forest look always counts down: the tree grows toward the end
     if (label) S.running.label = label;
     const title = ($('sessTitle').value || '').trim().slice(0, 60); if (title) S.running.title = title;
     save(); resumeSit(); window.FX && FX.emit('sitStart', S.running);
@@ -3131,6 +3145,15 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   $('doneBtn').addEventListener('click', () => { $('done').hidden = true; paintTreeBg(); paintHome(); });
   $('sitSheet').appendChild($('appSet')); // all settings in one place: the Settings sheet in the side menu
   document.body.appendChild($('giveup')); // above Deep focus too (the page behind it is hidden there)
+  // give up: asked first, in both looks
+  function askGiveUp() {
+    if (!S.running) return;
+    if (S.running.over) { finish(false); return; }
+    $('guP').textContent = S.look === 'tree' ? 'There will be a withered tree in your garden.' : 'Your sit ends now. The minutes so far still count.';
+    $('giveup').hidden = false;
+  }
+  [$('srStop'), $('runStop')].forEach(b => b.addEventListener('click', e => { e.stopPropagation(); askGiveUp(); }));
+  [$('srFree'), $('runFree')].forEach(b => b.addEventListener('click', e => { e.stopPropagation(); cancelEarly(); }));
   $('guYes').addEventListener('click', () => { $('giveup').hidden = true; finish(true); });
   $('guNo').addEventListener('click', () => { $('giveup').hidden = true; });
   $('run').addEventListener('pointerdown', wake);
@@ -3141,9 +3164,9 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       e.preventDefault(); if (h === hold) wake();
       if (!S.running || holdAt) return;
       if (S.running.over) { finish(false); return; }
-      if (S.look === 'tree' && !S.running.pausedAt && Date.now() < S.running.startAt) { cancelEarly(); return; } // the free 10 seconds
+      if (!S.running.pausedAt && Date.now() < freeEnd(S.running) && (S.running.free || S.look === 'tree')) { cancelEarly(); return; } // the free 10 seconds
       holdAt = Date.now(); h.classList.add('on');
-      holdT = setTimeout(() => { holdAt = 0; h.classList.remove('on'); if (S.look === 'tree') $('giveup').hidden = false; else finish(true); }, 1500);
+      holdT = setTimeout(() => { holdAt = 0; h.classList.remove('on'); askGiveUp(); }, 1500);
     };
     const holdEnd = e => {
       if (!holdAt) return;
@@ -5355,6 +5378,35 @@ body.snd-lab .coin-top{visibility:hidden} /* inside a sit the name takes this pl
 .snp-row span{flex:1}
 .snp-row.on{background:rgba(255,255,255,.07);font-weight:500}
 .snp-row svg{width:18px;height:18px;fill:none;stroke:#8fe0bd;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* the sit controls: stop (give up) beside pause; the first 10 seconds show only a free Cancel */
+.c-stop{width:52px;height:52px;border-radius:50%;border:1px solid color-mix(in srgb,var(--fg) 14%,transparent);background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s var(--spring,ease),background-color .3s}
+.c-stop:active{transform:scale(.9)}
+.c-stop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2}
+.c-free{display:none;height:46px;padding:0 26px;border-radius:999px;border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg);font:500 16px/1 var(--sans,inherit);letter-spacing:.01em;font-variant-numeric:tabular-nums;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:8px auto 0;animation:fxFade .3s}
+.c-free:active{transform:scale(.96)}
+.free .ctl3,.free .c-cap{display:none!important}
+.free .c-free{display:flex;align-items:center;justify-content:center}
+/* give up: a calm glass card */
+.giveup{background:rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.gu-card{width:min(330px,100%);padding:26px 22px 20px;border-radius:26px;text-align:center;color:var(--fg);background:color-mix(in srgb,var(--bg) 86%,transparent);border:1px solid color-mix(in srgb,var(--fg) 10%,transparent);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,var(--fg) 8%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+body.tree-bg .gu-card{background:rgba(236,244,240,.94);color:#0d3b33;border-color:rgba(255,255,255,.6)}
+.gu-card b{display:block;font:600 20px/1.25 var(--sans,inherit);letter-spacing:-.01em}
+.gu-card p{margin:10px 0 22px;font-size:15px;line-height:1.45;color:var(--muted)}
+body.tree-bg .gu-card p{color:rgba(13,59,51,.7)}
+.gu-card .gu-row{display:flex;gap:12px}
+.gu-no,.gu-yes{flex:1;height:50px;border-radius:999px;border:0;font:600 16px/1 var(--sans,inherit);cursor:pointer}
+.gu-no{background:transparent;color:inherit;opacity:.75}
+.gu-yes{background:#ef6461;color:#fff;box-shadow:0 8px 20px rgba(239,100,97,.3)}
+.gu-no:active,.gu-yes:active{transform:scale(.96)}
+/* after giving up: a kind line and how long you focused */
+.done-ok,.done-card{display:none}
+#done.gaveup #doneTime,#done.gaveup #doneSub,#done.gaveup #doneCap,#done.gaveup #dWisdom{display:none!important}
+#done.gaveup .done-ok{display:block;font:500 21px/1.3 var(--sans,inherit);letter-spacing:-.01em;text-align:center;margin:6px 24px 22px}
+#done.gaveup .done-card{display:flex;align-items:center;gap:14px;width:min(360px,calc(100% - 40px));margin:0 auto 34px;padding:18px 22px;border-radius:24px;background:color-mix(in srgb,var(--fg) 8%,transparent);border:1px solid color-mix(in srgb,var(--fg) 10%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.dc-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ffd96a,#f2b632);box-shadow:0 0 0 3px rgba(255,255,255,.85);color:#7a5200}
+.dc-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.dc-l{flex:1;font:400 17px/1 var(--sans,inherit)}
+#dcTime{font:500 26px/1 var(--sans,inherit);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 </style>
 <script>
 (() => {

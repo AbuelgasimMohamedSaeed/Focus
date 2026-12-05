@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05.17
+- 5 is 5: the clock starts at the full time the moment you press Start (no extra 10 seconds). The first 10 seconds (5:00 to 4:50) are free: only a "Cancel (9)" button shows, and cancelling saves nothing. Both looks.
+- After that: a stop button beside pause. Stop (or holding pause) asks "Give up this session?" with No / Give up. Forest: "There will be a withered tree in your garden." Classic: "Your sit ends now. The minutes so far still count."
+- After giving up: "It's okay. Try again next time." (Classic: "Ended early · every minute counts"), a card with how long you focused (for example 20s), and Continue.
+
 ## 2026-12-05.16
 - Inside a sit, the sound's name shows beside the speaker: "Playing: Soft Rain · Long press to change sounds". Tap the speaker: the sound and the name go; tap again: they come back.
 - Hold the speaker: a small list of the sounds over the sit, each name with a tiny round photo the size of the letters and a check on the one playing. The sound rests while the list is open; choosing one closes the list and plays it; tapping outside brings the sound back.
