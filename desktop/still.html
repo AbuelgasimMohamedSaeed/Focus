@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
-<meta name="focus-build" content="2026-12-01.1">
+<script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
+<style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
+<meta name="focus-build" content="2026-12-05.7">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -78,6 +80,7 @@ button:focus-visible,.ruler:focus-visible,summary:focus-visible{outline:2px soli
 
 /* Sit */
 .dial{flex:1;display:flex;flex-direction:column;justify-content:center;gap:30px;min-height:300px}
+body.tree-bg #sit .dial{min-height:170px;gap:14px}
 .dial{cursor:ns-resize}
 /* a running sit, right on the Sit page: the ring empties as the time runs out (fills when counting up) */
 #sit.running .dial,#sit.running #sitSetBtn{display:none}
@@ -95,16 +98,154 @@ button:focus-visible,.ruler:focus-visible,summary:focus-visible{outline:2px soli
 .ring .ring-fg{stroke:var(--c,var(--fg));stroke-linecap:round;stroke-dasharray:100 100;transition:stroke-dashoffset .3s linear,stroke .4s;filter:drop-shadow(0 0 6px var(--glow))}
 .ring-wrap.over .ring-fg{animation:ringPulse 2.4s ease-in-out infinite}
 @keyframes ringPulse{50%{opacity:.45}}
+.tree{display:none}
+.tree,.run-tree,.done-tree,.idle-tree{position:relative}
+.t-bg,.t-sway,.t-sway svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.t-sway{transform-origin:50% 74%;animation:tSway 7s ease-in-out infinite}
+.t-float{position:absolute;inset:0;animation:tGlow 8s ease-in-out infinite}
+.t-bg{filter:drop-shadow(0 0 22px rgba(225,255,200,.45))}
+@keyframes tGlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}} /* the island floats */
+@keyframes tSway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+.t-sway svg{transition:opacity .4s}
+.g-seed,.g-trunk,.g-br,.g-x,.g-tier,.g-glow{transition:opacity 1.6s ease}
+.g-shadow{transition:rx 2.2s linear,ry 2.2s linear}
+.g-glow{animation:gGlow 3.2s ease-in-out infinite;transform-origin:100px 140px}
+@keyframes gGlow{0%,100%{transform:scale(.92)}50%{transform:scale(1.06)}}
+.g-trunk,.g-br,.g-wp,.g-tier path{transition:d 2.2s linear,stroke-width 2.2s linear,opacity 1.6s ease}
+.g-l{transition:transform 2.2s linear}
+.g-l use{transform:rotate(var(--r)) scale(0);opacity:0;transition:transform 2.4s cubic-bezier(.2,.8,.3,1),opacity 1.8s ease}
+.g-l.on use{transform:rotate(var(--r)) scale(var(--s));opacity:1}
+.g-tier{opacity:0;transform-origin:100px 148px;transform:scale(.6)}.g-tier.on{opacity:1;transform:none;transition:opacity 2s ease,transform 2.4s cubic-bezier(.2,.8,.3,1)}
+.g-inst,.g-inst *{transition:none!important}
+.t-fly,.t-leaf,.t-spark{position:absolute;pointer-events:none;border-radius:50%}
+.t-fly{width:4px;height:4px;background:#fff6c2;box-shadow:0 0 6px 2px rgba(255,236,150,.55);opacity:0;animation:tFly 9s ease-in-out infinite}
+.t-fly:nth-of-type(1){left:28%;top:62%}.t-fly:nth-of-type(2){left:70%;top:55%;animation-delay:2.2s}.t-fly:nth-of-type(3){left:40%;top:40%;animation-delay:4.6s}.t-fly:nth-of-type(4){left:62%;top:30%;animation-delay:6.8s}
+@keyframes tFly{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}60%{opacity:.6}100%{opacity:0;transform:translate(10px,-34px)}}
+.t-leaf{width:6px;height:4px;border-radius:60% 0;background:#a89874;top:38%;opacity:0;animation:tLeaf 5s ease-in infinite}
+.t-leaf:nth-of-type(1){left:42%}.t-leaf:nth-of-type(2){left:55%;animation-delay:1.7s}.t-leaf:nth-of-type(3){left:48%;animation-delay:3.4s}
+@keyframes tLeaf{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:.9}100%{opacity:0;transform:translate(14px,60px) rotate(220deg)}}
+.t-dead .t-sway{animation:none;transform:rotate(-2deg)}
+.t-spark{width:5px;height:5px;background:#fff;box-shadow:0 0 8px 2px var(--c,#ffe28a);left:50%;top:38%;opacity:0;animation:tSpark 1.6s var(--ease) .3s 2 both}
+.t-spark:nth-of-type(1){--x:-60px;--y:-30px}.t-spark:nth-of-type(2){--x:55px;--y:-40px}.t-spark:nth-of-type(3){--x:-40px;--y:-70px}.t-spark:nth-of-type(4){--x:35px;--y:-75px}.t-spark:nth-of-type(5){--x:-70px;--y:10px}.t-spark:nth-of-type(6){--x:68px;--y:5px}
+@keyframes tSpark{0%{opacity:0;transform:translate(0,0) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+.run.paused .t-sway,.paused .t-sway{animation-play-state:paused}
+.t-star{animation:tTwinkle 3.4s ease-in-out infinite}
+@keyframes tTwinkle{0%,100%{opacity:.35}50%{opacity:1}}
+/* butterflies drifting around the tree while it grows */
+.t-bfly{position:absolute;left:30%;top:40%;width:12px;height:9px;pointer-events:none;animation:tBflyPath 14s ease-in-out infinite;z-index:2}
+.t-bfly.b2{left:62%;top:52%;animation-duration:17s;animation-delay:-6s;transform:scale(.8)}
+.t-bfly i{position:absolute;top:0;width:6px;height:9px;border-radius:60% 40% 50% 50%;background:#f7c948;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);animation:tFlap .28s ease-in-out infinite alternate}
+.t-bfly.b2 i{background:#9fd3ff}
+.t-bfly i:first-child{left:0;transform-origin:100% 50%}.t-bfly i:last-child{right:0;transform-origin:0 50%;border-radius:40% 60% 50% 50%}
+@keyframes tFlap{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
+@keyframes tBflyPath{0%{translate:0 0}25%{translate:38px -22px}50%{translate:12px -46px}75%{translate:-26px -18px}100%{translate:0 0}}
+/* a sit done: a light rain waters the tree */
+.t-drop{position:absolute;top:14%;width:2.5px;height:9px;border-radius:2px;background:linear-gradient(#bfe6ff,#6fb8ef);opacity:0;animation:tRain 1.3s ease-in .2s 3 both}
+.t-drop:nth-of-type(1){left:34%}.t-drop:nth-of-type(2){left:42%;animation-delay:.45s}.t-drop:nth-of-type(3){left:50%;animation-delay:.3s}.t-drop:nth-of-type(4){left:58%;animation-delay:.6s}.t-drop:nth-of-type(5){left:66%;animation-delay:.38s}.t-drop:nth-of-type(6){left:46%;animation-delay:.8s}.t-drop:nth-of-type(7){left:62%;animation-delay:.95s}
+@keyframes tRain{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(120px)}}
+.run.paused .t-float,.paused .t-float{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.t-bfly,.t-drop,.t-float,.t-sway,.t-fly,.t-leaf,.t-spark{animation:none!important}.t-fly,.t-leaf,.t-spark{display:none}}
+/* the tree look: a tree on a little island in a soft bubble, growing as the sit goes on */
+#srWrap.treeview{aspect-ratio:auto;width:min(84vw,340px);flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#srWrap.treeview .ring{display:none}
+#srWrap.treeview .tree{display:block;flex:1 1 0;min-height:90px;max-height:min(86vw,340px);aspect-ratio:1;width:auto;max-width:100%}
+#srWrap.treeview .ring-mid{position:static;padding:0}
+.run-tree,.done-tree{width:min(76vw,320px,36vh);aspect-ratio:1;margin-bottom:6px}
+.run-tree:not([hidden]) ~ .clock{font-size:clamp(56px,min(21vw,12vh),112px)} /* with the tree, the clock gives it room */
+.run-tree[hidden],.done-tree[hidden]{display:none}
+.plant-row span{display:flex;align-items:center;justify-content:space-between}
+.coins{font-style:normal;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.coins::before{content:"";width:11px;height:11px;border-radius:50%;background:#e8b84a;box-shadow:inset 0 0 0 2px #c9952a}
+.plants{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px} /* 2 rows of 4 */
+.plants button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 8px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--fg);font:500 11px var(--sans)}
+.plants button[aria-pressed="true"]{border-color:var(--fg)}
+.plants button svg{width:48px;height:48px}
+.plants button.locked svg{opacity:.35;filter:grayscale(1)}
+.plants button small{color:var(--muted);font-size:11px}
+.plants button.shake{animation:hzShake .35s}
+.at-pick.garden-sheet{background:radial-gradient(circle at 90% 30%,#d9653b 0 34px,#b8492a 35px,rgba(184,73,42,.35) 37px,transparent 60px),radial-gradient(ellipse 120% 70% at 50% 110%,#2a2f6b,transparent 70%),linear-gradient(180deg,#070b1f 0%,#121a3d 55%,#1d2250 100%);color:#fff;--fg:#fff;--muted:rgba(255,255,255,.78);--faint:rgba(255,255,255,.45);--line:rgba(255,255,255,.22);--pill-fg:#127a63;overflow-y:auto}
+.garden-sheet .seg{margin-top:6px}
+.garden-sheet::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 28% 64%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 12%,#fff,transparent),radial-gradient(1px 1px at 67% 38%,#fff,transparent),radial-gradient(1px 1px at 88% 72%,#fff,transparent),radial-gradient(1.5px 1.5px at 18% 86%,#fff,transparent),radial-gradient(1px 1px at 55% 90%,#fff,transparent),radial-gradient(1px 1px at 76% 8%,#fff,transparent),radial-gradient(1px 1px at 6% 48%,#fff,transparent),radial-gradient(1px 1px at 94% 44%,#fff,transparent);opacity:.8;animation:tTwinkle 5s ease-in-out infinite} /* the garden floats in space, Mars behind it */
+.garden-sheet > *{position:relative;flex-shrink:0}.at-pick.garden-sheet{overflow-y:auto}
+.garden-plot svg{filter:drop-shadow(0 18px 30px rgba(120,160,255,.25))}
+.garden-sum{margin:16px 0 4px;font-size:14px;color:var(--muted);text-align:center}
+.garden-sum b{display:block;color:#fff;font-size:30px;font-weight:600;letter-spacing:-.02em}
+.garden-sheet > *{max-width:560px;margin-inline:auto;width:100%}
+.garden-plot svg{max-height:46vh}
+.garden-plot{display:flex;align-items:center;justify-content:center;padding:6px 0 8px;min-height:240px}
+.garden-chart{margin:4px auto 28px;padding:14px 16px 10px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.garden-chart svg{width:100%;height:auto;max-height:170px;display:block}
+.gc-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;font-size:13px;color:var(--muted)}.gc-head b{color:#fff;font-size:18px}
+.garden-plot svg{width:min(100%,520px);height:auto;overflow:visible;animation:textIn .6s var(--ease)}
+.garden-plot p{color:var(--muted);text-align:center;font-size:14px;max-width:260px}
+.fc-more{margin-top:10px;font-size:13px;color:var(--muted);text-align:end}
+.menu-btn{position:fixed;top:12px;left:max(12px,env(safe-area-inset-left,0px));z-index:25;width:40px;height:40px;border-radius:12px;border:0;background:none;color:var(--fg);display:grid;place-items:center}
+.menu-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.coin-top{position:fixed;top:20px;right:max(16px,env(safe-area-inset-right,0px));z-index:24;font-size:15px}
+#sitSetBtn.top-set{position:fixed;top:12px;right:max(12px,env(safe-area-inset-right,0px));z-index:25;width:40px;height:40px;border:0;background:none;color:var(--fg)}
+#sitSetBtn.top-set svg{width:22px;height:22px}
+body:has(#sit.running) #sitSetBtn,body:has(#sit[hidden]) #sitSetBtn{display:none} /* only on the Sit page, before you start */
+body:has(#moreBtn:not([hidden])) .coin-top{right:64px}
+#sitSetBtn{display:none!important} /* settings live in the side menu */
+body:has(.run:not([hidden])) .menu-btn{display:none} /* Deep focus and the done screen: no menu over the mute button */
+body:has(#sit:not([hidden])) #moreBtn{display:none!important} /* the Sit page: only your coins at the top right */
+body:has(#sit:not([hidden])) .coin-top{right:max(16px,env(safe-area-inset-right,0px))!important}
+.coin-top .coins{font-size:15px;color:var(--fg);gap:7px}.coin-top .coins::before{width:16px;height:16px}
+.drawer-bg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);animation:fadeIn .25s}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:41;width:min(76vw,290px);background:var(--bg);border-right:1px solid var(--line);padding:calc(22px + env(safe-area-inset-top,0px)) 14px 20px;display:flex;flex-direction:column;gap:4px;animation:drIn .32s var(--ease)}
+body.tree-bg .drawer{background:#1c8f73}
+@keyframes drIn{from{transform:translateX(-100%)}to{transform:none}}
+[dir=rtl] .drawer{animation-name:drInR;border-right:0;border-left:1px solid var(--line)}
+@keyframes drInR{from{transform:translateX(100%)}to{transform:none}}
+[dir=rtl] .menu-btn{left:auto;right:max(12px,env(safe-area-inset-right,0px))}
+[dir=rtl] .coin-top,[dir=rtl] body:has(#sit:not([hidden])) .coin-top{right:auto!important;left:max(16px,env(safe-area-inset-left,0px))}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.dr-brand{font-size:22px;font-weight:600;letter-spacing:-.02em;padding:6px 12px 16px}
+.dr-item{display:flex;align-items:center;gap:14px;height:48px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--fg);font:500 16px var(--sans);text-align:start}
+.dr-item svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dr-item[aria-current="true"]{background:var(--line)}
+.tabs{display:none!important} /* pages live in the side menu now */
+.screen{padding-top:58px}
+#sit > header.cap,#sit .wisdom{display:none} /* the Sit page stays open: totals live in Progress, the saying comes when a sit ends */
+.cap{padding-inline-start:0}
+.sess-title{align-self:stretch;margin-top:6px;border:0;background:none;color:var(--fg);font:400 17px var(--sans);padding:4px 2px;outline:none}
+.sess-title::placeholder{color:var(--muted)}
+#sit.running .sess-title{pointer-events:none}
+#sit.running .sess-title:placeholder-shown{display:none}
+.idle-tree{display:block;margin:8px auto 0;width:min(78vw,300px,38vh);aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer}
+.idle-tree[hidden]{display:none}
+#sit.running .idle-tree{display:none}
+.sit-sheet #appSet{margin-top:22px}
+.sit-sheet #setBox > .label:first-child{display:none} /* already under Settings */
+.sit-sheet #appSet .label{margin-top:18px}
+.sit-sheet{overflow-y:auto}
+.plant-sheet .plant-row{margin-top:8px;display:block}
+.plant-sheet .plant-row > span{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:12px;color:var(--muted)}
+.plant-sheet .plants{grid-template-columns:repeat(3,minmax(0,1fr))}
+.plant-sheet .plants button svg{width:64px;height:64px}
+.giveup{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:24px;animation:fadeIn .2s}
+.giveup[hidden]{display:none}
+.gu-card{width:min(320px,100%);background:var(--card-solid,#17171b);color:#fff;border-radius:20px;padding:22px 20px 18px;text-align:center;animation:pop .3s var(--ease)}
+.gu-card b{font-size:20px}.gu-card p{color:rgba(255,255,255,.7);margin:8px 0 18px;font-size:14px}
+.gu-row{display:flex;gap:10px}.gu-row .mini{flex:1;height:44px;color:#fff;border-color:rgba(255,255,255,.3)}.gu-row .pill{flex:1.4;height:44px;background:#fff;color:#111}
+button.forest-card{display:block;width:100%;text-align:start;color:var(--fg);font:inherit;cursor:pointer}
+.forest-card{margin-top:12px;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.forest-card[hidden]{display:none}
+.fc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.fc-head span{color:var(--muted);font-size:13px;text-align:end}
+.fc-grid{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:12px;padding:10px 10px 4px;border-radius:14px;background:color-mix(in srgb,#6fc27c 16%,transparent)} /* this week's grass plot */
+.fc-grid svg{width:46px;height:46px}
+.fc-grid p{margin:0;color:var(--muted);font-size:13px}
 .ring-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 14%}
 .ring-clock{font:300 clamp(36px,min(12vw,7vh),60px)/1 var(--mono);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .ring-sub{color:var(--muted);font-size:13px;line-height:1.35}
 /* the controls: −5 and +5 as quiet circles, pause / play as the big one in the label's colour; hold it to end */
-.ctl3{display:flex;align-items:center;justify-content:center;gap:30px;direction:ltr} /* −5 left, +5 right in Arabic too */
-.c-side{width:52px;height:52px;border-radius:50%;border:1px solid var(--faint);background:transparent;color:var(--fg);font:300 15px var(--mono);letter-spacing:-.03em;display:grid;place-items:center;transition:transform .3s var(--ease),opacity .4s,border-color .3s}
+.ctl3{display:flex;align-items:center;justify-content:center;gap:26px;direction:ltr} /* −5 left, +5 right in Arabic too */
+.c-side{width:44px;height:44px;border-radius:50%;border:1px solid var(--faint);background:transparent;color:var(--fg);font:300 15px var(--mono);letter-spacing:-.03em;display:grid;place-items:center;transition:transform .3s var(--ease),opacity .4s,border-color .3s}
 .c-side:hover{border-color:var(--muted)}
 .c-side:active{transform:scale(.9)}
 .c-side:disabled{opacity:.22;cursor:default}
-.c-main{position:relative;width:76px;height:76px;border-radius:50%;border:0;background:var(--c,var(--fg));color:var(--pill-fg);display:grid;place-items:center;touch-action:none;transition:transform .35s var(--ease),background-color .5s,box-shadow .5s;box-shadow:0 8px 28px -10px var(--c,var(--glow))}
+.c-main{position:relative;width:62px;height:62px;border-radius:50%;border:0;background:var(--c,var(--fg));color:var(--pill-fg);display:grid;place-items:center;touch-action:none;transition:transform .35s var(--ease),background-color .5s,box-shadow .5s;box-shadow:0 8px 28px -10px var(--c,var(--glow))}
 .c-main:active{transform:scale(.93)}
 .c-main .ic{grid-area:1/1;width:26px;height:26px;fill:currentColor;transition:opacity .3s var(--ease),transform .4s var(--ease)}
 .c-main .i-play,.c-main .i-done,.c-main.paused .i-pause,.c-main.tap .i-pause{opacity:0;transform:scale(.6) rotate(-30deg)}
@@ -116,7 +257,7 @@ button:focus-visible,.ruler:focus-visible,summary:focus-visible{outline:2px soli
 .paused .ring-fg{opacity:.4}
 .paused .ring-clock,.run.paused .clock{animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.45}}
-.run-ctl{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:14px;transition:opacity 1.2s}
+.run-ctl{position:absolute;bottom:calc(52px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:14px;transition:opacity 1.2s}
 .run > .run-ctl{position:absolute}
 .run.idle .run-ctl{opacity:.12}
 .chip{display:inline-flex;align-items:center;gap:8px}
@@ -127,7 +268,7 @@ button:focus-visible,.ruler:focus-visible,summary:focus-visible{outline:2px soli
 .label-chip svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;opacity:.6}
 .start-row{display:flex;gap:10px;align-items:center}
 .start-row .pill{flex:1}
-.round-btn{flex:none;width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.round-btn{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);display:grid;place-items:center;cursor:pointer}
 .round-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 .at-list.lbl-list li{grid-template-columns:1fr auto}
 .b-devs li span{display:flex;flex-direction:column;gap:2px}
@@ -194,7 +335,7 @@ html[dir=rtl] .bg-topics{-webkit-mask-image:linear-gradient(270deg,#000 88%,tran
 .tick span{position:absolute;top:44px;left:50%;transform:translateX(-50%);font:500 11px var(--mono);color:var(--muted);white-space:nowrap}
 .needle{position:absolute;left:50%;top:0;width:2px;height:40px;margin-left:-1px;border-radius:1px;background:var(--fg);pointer-events:none}
 
-.pill{display:block;width:100%;height:58px;border:0;border-radius:999px;background:var(--fg);color:var(--pill-fg);font-size:17px;font-weight:600;letter-spacing:-.01em;transition:transform .12s}
+.pill{display:block;width:100%;height:48px;border:0;border-radius:999px;background:var(--fg);color:var(--pill-fg);font-size:15px;font-weight:600;letter-spacing:-.01em;transition:transform .12s}
 .pill:active{transform:scale(.985)}
 .hint{text-align:center;color:var(--muted);font-size:13px;line-height:1.45;margin:14px 0 0}
 
@@ -335,6 +476,10 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .counter svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .counter .trk{fill:none;stroke:var(--line);stroke-width:4}
 .counter .prg{fill:none;stroke-width:4;stroke-linecap:round}
+/* the halfway mark: a quiet dot at the bottom of the ring that lights up once you pass half (no buzz) */
+.counter .half{fill:var(--faint);stroke:var(--bg);stroke-width:1;transition:fill .6s var(--ease),r .6s var(--ease)}
+.counter .half.on{fill:var(--dzc,var(--fg));r:3.6}
+body.dz-hit .counter .half{fill:#0b0b0d;stroke:none}
 .counter .face{position:absolute;inset:14px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .08s,background .2s}
 .counter:active .face{transform:scale(.97)}
 .counter .num{font:500 clamp(56px,14vw,88px)/1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -351,14 +496,64 @@ body.dz-hit .dz-type{box-shadow:0 0 0 2px #0b0b0d}
 body.dz-hit .dz-dots i,body.dz-hit .dz-types i{box-shadow:0 0 0 1.5px rgba(11,11,13,.35)}
 body.dz-hit .dz-panel{background:color-mix(in srgb,var(--dzhit) 80%,#fff);border-color:rgba(11,11,13,.15)}
 body.dz-hit .dz-ck{stroke:#0b0b0d}
+/* the verses' square: the bottom half fills after the morning read, the top half after the evening read */
+.dz-sq{flex:0 0 auto;width:14px;height:14px;border:1.6px solid var(--c);border-radius:3px;display:flex;flex-direction:column-reverse;overflow:hidden}
+.dz-sq em{flex:1;transition:background-color .4s}
+.dz-sq em.on{background:var(--c)}
+body.dz-hit .dz-sq{border-color:#0b0b0d}body.dz-hit .dz-sq em.on{background:#0b0b0d}
 body.has-bg.dz-hit{background-color:var(--bg)}
+/* the tree look: a calm green world instead of black, on the Sit page, in Deep focus and when a sit is done */
+body.tree-bg{--fg:#fff;--muted:rgba(255,255,255,.78);--faint:rgba(255,255,255,.4);--line:rgba(255,255,255,.2);--card:rgba(255,255,255,.12);--pill-fg:#127a63;--dot:transparent;--glow:rgba(255,255,255,.25);
+  background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed;color:#fff}
+body.tree-bg::before,body.tree-bg #bg{display:none}
+body.tree-bg .run{background:transparent}
+body.tree-bg #sit.running .wisdom{display:none} /* Forest look: just the tree while you sit */
+@supports selector(:has(a)){body.tree-bg:has(.run:not([hidden])) .app{visibility:hidden}}
+@supports not selector(:has(a)){body.tree-bg .run{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%)}}
+body.tree-bg .tab-bar,body.tree-bg nav.tabs{background:transparent}
 body.has-bg.dz-hit #bg{opacity:0}
 body.dz-hit .counter.done .face{background:transparent;color:var(--fg);border-color:var(--faint)}
 body.dz-hit .counter.done .of{color:var(--muted)}
 .dz-r .dz-n{display:inline-flex;align-items:center;gap:6px;margin-inline-end:8px;font:500 14px var(--sans);color:var(--fg)}
 .dz-r .dz-n i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .dz-row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
-.mini{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--faint);background:none;font-size:13px;font-weight:500}
+/* the hizb after يا حي يا قيوم: 3 parts, each opens Next only after time to read it, then Next needs a hold */
+.hz-go{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.hz-go .hz-ok{display:flex;align-items:center;gap:6px;font-weight:500;font-size:15px}
+.hz-go .hz-ok svg,.hz-done svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hz-go small{font-size:13px;color:var(--muted)}
+.hz-go .pill{margin-top:12px}
+.hz{width:min(520px,100%);align-self:center;display:flex;flex-direction:column;gap:12px}
+.hz-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+.hz-top b{font:400 19px/1 "Amiri",serif;color:var(--dzc)}
+.hz-bars{display:flex;gap:4px}
+.hz-bars i{flex:1;height:3px;border-radius:2px;background:var(--line);transition:background-color .4s}
+.hz-bars i.now{background:color-mix(in srgb,var(--dzc) 45%,var(--line))}
+.hz-bars i.on{background:var(--dzc)}
+.hz-text{max-height:min(54vh,560px);overflow:auto;overscroll-behavior:contain;font:400 clamp(19px,5vw,23px)/2.05 "Amiri","Noto Naskh Arabic",serif;text-align:center;color:var(--fg);padding:2px 4px}
+.hz-text p{margin:0 0 12px}
+.hz-text.more{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)} /* more below: fades out until you scroll */
+.hz-text.in{animation:textIn .6s var(--ease)}
+.hz-nav{display:flex;gap:8px}
+.hz-btn{position:relative;overflow:hidden;height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--faint);background:none;color:var(--fg);font:500 14px var(--sans);touch-action:none;transition:opacity .3s}
+.hz-btn.dim{opacity:.35}
+.hz-btn span{position:relative}
+#hzNext{flex:1;border-color:color-mix(in srgb,var(--dzc) 65%,transparent);color:var(--dzc)}
+#hzNext.wait{opacity:.6}
+#hzNext .f,#hzNext .h{position:absolute;inset:0;width:0;pointer-events:none}
+#hzNext .f{background:color-mix(in srgb,var(--dzc) 20%,transparent);transition:width .25s linear}
+#hzNext .h{background:color-mix(in srgb,var(--dzc) 55%,transparent)}
+#hzNext.shake{animation:hzShake .35s}
+@keyframes hzShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hz-done{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.hz-done .hz-ring{width:72px;height:72px;border-radius:50%;border:2px solid var(--dzc);color:var(--dzc);display:grid;place-items:center}
+.hz-done .hz-ring svg{width:32px;height:32px}
+.hz-done b{font:400 26px/1.3 "Amiri",serif}
+.hz-done small{font-size:13px;color:var(--muted)}
+.hz-done.celebrate .hz-ring{animation:roundUp .8s var(--ease)}
+body.dz-hit .hz-done .hz-ring{border-color:#0b0b0d;color:#0b0b0d}
+.dz-note{margin:6px 12px 2px;font-size:13px;color:var(--muted)}
+.mini{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--faint);background:none;font-size:13px;font-weight:500}
 .dz-r{display:flex;align-items:center;gap:12px}
 .dz-set{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(320px,100%)}
 .dz-set label{font-size:15px;color:var(--muted)}
@@ -460,7 +655,7 @@ body.zoomcv .pipview .mini-sub{font-size:11px;padding:0 6px}
 
 /* Tabs */
 .tabs{display:flex;justify-content:space-around;padding-block:8px 10px;border-top:1px solid var(--line)}
-.tab{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:6px 20px;border-radius:12px}
+.tab{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;padding:5px 18px;border-radius:12px}
 .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-selected="true"]{color:var(--fg)}
 
@@ -496,9 +691,9 @@ body.calm .fs{opacity:.12}
 .adj button:disabled{opacity:.35;cursor:default}
 .run > .adj{position:absolute}
 .hold.tap{background:var(--fg);border-color:var(--fg)}
-.run-top{position:absolute;top:calc(60px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;gap:8px;justify-content:center;transition:opacity 1.2s}
+.run-top{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;gap:8px;justify-content:center;transition:opacity 1.2s} /* Leave deep focus sits quietly at the bottom */
 .run > .run-top{position:absolute}
-.run-top button{height:34px;padding:0 16px;border-radius:999px;border:1px solid var(--faint);background:var(--card);color:var(--fg);font:500 13px var(--sans)}
+.run-top button{height:32px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--muted);font:500 13px var(--sans)}
 .run.idle .run-top{opacity:.12}
 .run-bar{display:flex;align-items:center;gap:10px;margin:0 12px 8px;padding:12px 16px;border-radius:16px;border:1px solid var(--faint);background:var(--card);color:var(--fg);font:500 14px var(--sans);cursor:pointer;text-align:left}
 .run-bar[hidden]{display:none}
@@ -1347,7 +1542,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const trees = gardenTrees(gardenP), dead = trees.filter(x => x.tree === 2).length, ok = trees.length - dead;
     $('gardenSum').innerHTML = '<b>' + ok + '</b><span>' + (ok === 1 ? 'tree' : 'trees') + '</span>' + (dead ? ' · <span>' + dead + ' withered</span>' : '');
     // the plot: a block of grass with tufts and little flowers, a grassy lip, then soil with layers and pebbles
-    const n = Math.max(2, Math.ceil(Math.sqrt(trees.length))), W = 40, Hh = W / 2, x0 = n * W / 2 + 6, y0 = 70;
+    // every tree gets its own spot on every other square, so crowns never touch. More trees make a bigger island, never a tighter one
+    const m = Math.max(1, Math.ceil(Math.sqrt(trees.length))), gap = 2, n = Math.max(3, 2 * m - 1), W = 40, Hh = W / 2, x0 = n * W / 2 + 6, y0 = 70;
     const cx = (i, j) => x0 + (i - j) * W / 2, cyy = (i, j) => y0 + (i + j) * Hh / 2;
     const L = [x0 - n * W / 2, y0 + n * Hh / 2], Rt = [x0 + n * W / 2, y0 + n * Hh / 2], B = [x0, y0 + n * Hh], dep = 10 + n * 2.4, gT = 5;
     const face = (a, b2, y1, y2, c) => '<path d="M' + a[0] + ',' + (a[1] + y1) + 'L' + b2[0] + ',' + (b2[1] + y1) + 'L' + b2[0] + ',' + (b2[1] + y2) + 'L' + a[0] + ',' + (a[1] + y2) + 'Z" fill="' + c + '"/>';
@@ -1363,7 +1559,9 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       o += '<path d="M' + x + ' ' + (y - Hh / 2) + 'L' + (x + W / 2) + ' ' + y + 'L' + x + ' ' + (y + Hh / 2) + 'L' + (x - W / 2) + ' ' + y + 'Z" fill="' + ((i + j) % 2 ? '#79c97b' : '#84d385') + '"/>';
       o += '<path d="M' + (x - 8 + r) + ' ' + (y + 2) + 'l-1 -3M' + (x - 8 + r) + ' ' + (y + 2) + 'l1 -3.5M' + (x + 6 - r / 2) + ' ' + (y - 3) + 'l-1 -2.6M' + (x + 6 - r / 2) + ' ' + (y - 3) + 'l1 -3" stroke="#5aa95e" stroke-width=".9" stroke-linecap="round"/>';
       if (r < 3) o += '<circle cx="' + (x + 9 - r * 3) + '" cy="' + (y + 3) + '" r="1.1" fill="' + (r ? '#fff' : '#f7a6c4') + '"/>'; }
-    const cells = []; for (let s2 = 0; s2 < 2 * n - 1; s2++) for (let i = 0; i < n; i++) { const j = s2 - i; if (j >= 0 && j < n) cells.push([i, j]); } // back to front
+    let slots = []; for (let i = 0; i < n; i += gap) for (let j = 0; j < n; j += gap) slots.push([i, j]);
+    const mid = (n - 1) / 2; slots.sort((a, b) => Math.hypot(a[0] - mid, a[1] - mid) - Math.hypot(b[0] - mid, b[1] - mid)); slots = slots.slice(0, trees.length); // the middle first, so a few trees stand together nicely
+    const cells = slots.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || a[0] - b[0]); // then back to front
     const order = trees.slice().sort((a, b) => a.start - b.start), sc = W / 118;
     cells.forEach(([i, j], q) => { const x = order[q]; if (!x) return;
       const u = 'gd' + (++treeUid), f = x.tree === 2 ? .45 : Math.max(.35, Math.min(1, x.min / 60));
@@ -4589,9 +4787,9 @@ function wilt(t,on){const u=t.userData;if(u.dead||!u.leaves)return;u.wilt=on;t.r
 // ---------- glass houses: they grow with the trees ----------
 const glassM=new T.MeshPhysicalMaterial({color:C(0xe6f6ff),transparent:true,opacity:.13,roughness:.03,metalness:0,clearcoat:1,clearcoatRoughness:.05,side:T.DoubleSide,depthWrite:false});
 const domes=[];const cls=m=>m<30?'small':m<50?'med':'big';
-const BW=2.8,X0=1.7,GAP=1.8;
-function lay(list){const wk=[1,2,3,4].map(w=>{const it=list.filter(t=>t.week===w),big=it.filter(t=>cls(t.min)==='big'),pots=it.filter(t=>cls(t.min)!=='big');return{w,it,big,pots,L:Math.max(3.2,big.length*2.2+Math.ceil(pots.length/2)*.95+1)};});
- const colL=wk[0].L+GAP+wk[1].L,colR=wk[2].L+GAP+wk[3].L,half=Math.max(colL,colR)/2,r=Math.max(8.5,Math.hypot(X0+BW+1.6,half+2.4));return{wk,colL,colR,half,r};}
+const BW=3.4,X0=2.2,GAP=2.6,TS=3.6,PS=1.4; // roomy: wide beds, a wide path, and every tree with space around it (we have the whole planet)
+function lay(list){const wk=[1,2,3,4].map(w=>{const it=list.filter(t=>t.week===w),big=it.filter(t=>cls(t.min)==='big'),pots=it.filter(t=>cls(t.min)!=='big');return{w,it,big,pots,L:Math.max(4,big.length*TS+Math.ceil(pots.length/2)*PS+1.6)};});
+ const colL=wk[0].L+GAP+wk[1].L,colR=wk[2].L+GAP+wk[3].L,half=Math.max(colL,colR)/2,r=Math.max(10,Math.hypot(X0+BW+2,half+3));return{wk,colL,colR,half,r};}
 function dome(cx,cz,month,list,wilted){const gap=GAP;const {wk,colL,colR,half,r}=lay(list);
  const g=new T.Group();const dir=V(HX-cx,0,HZ-cz).normalize();g.position.set(cx,0,cz);g.rotation.y=Math.atan2(dir.x,dir.z);S.add(g);
  const floor=new T.Mesh(new T.CylinderGeometry(r,r,.12,64),new T.MeshStandardMaterial({map:gravelT,roughness:1}));floor.material.map=gravelT.clone();floor.material.map.needsUpdate=true;floor.material.map.repeat.set(r*.8,r*.8);floor.position.y=.06;floor.receiveShadow=true;g.add(floor);
@@ -4615,8 +4813,8 @@ function dome(cx,cz,month,list,wilted){const gap=GAP;const {wk,colL,colR,half,r}
   const soil=new T.Mesh(new T.BoxGeometry(BW,.32,b.L),new T.MeshStandardMaterial({map:soilT,bumpMap:soilT,bumpScale:.02,roughness:1}));soil.material.map=soilT.clone();soil.material.map.needsUpdate=true;soil.material.map.repeat.set(1,b.L/1.7);soil.position.set(xc,.28,zc);soil.receiveShadow=true;g.add(soil);
   [[0,b.L/2,BW+.1,.07],[0,-b.L/2,BW+.1,.07],[BW/2,0,.07,b.L],[-BW/2,0,.07,b.L]].forEach(([ex,ez,ew,el])=>{const e=new T.Mesh(new T.BoxGeometry(ew,.4,el),woodM);e.position.set(xc+ex,.3,zc+ez);g.add(sh(e));});
   const ws=sign('Week '+b.w,.55);ws.position.set(side*(X0+.1),.75,zc+b.L/2+.12);ws.rotation.y=0;g.add(ws);const stake=new T.Mesh(new T.BoxGeometry(.04,.5,.04),woodM);stake.position.set(side*(X0+.1),.5,zc+b.L/2+.11);g.add(stake);
-  b.big.forEach((info,k)=>{const t=makeTree(Object.assign({seed:11+ti++*31,cls:'big'},info));const z=zc+b.L/2-1.6-k*2.2;t.position.set(xc,.44,z);t.userData.local=V(xc,0,z);t.userData.stand=V(side*(X0-.6),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
-  b.pots.forEach((info,k)=>{const c=cls(info.min),t=makeTree(Object.assign({seed:11+ti++*31,cls:c},info));const px=xc+(k%2?.62:-.62),z=zc+b.L/2-.55-b.big.length*2.2-Math.floor(k/2)*.95;t.position.set(px,.44,z);t.userData.local=V(px,0,z);t.userData.stand=V(side*(X0-.62),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
+  b.big.forEach((info,k)=>{const t=makeTree(Object.assign({seed:11+ti++*31,cls:'big'},info));const z=zc+b.L/2-2-k*TS;t.position.set(xc,.44,z);t.userData.local=V(xc,0,z);t.userData.stand=V(side*(X0-.7),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
+  b.pots.forEach((info,k)=>{const c=cls(info.min),t=makeTree(Object.assign({seed:11+ti++*31,cls:c},info));const px=xc+(k%2?.85:-.85),z=zc+b.L/2-.8-b.big.length*TS-Math.floor(k/2)*PS;t.position.set(px,.44,z);t.userData.local=V(px,0,z);t.userData.stand=V(side*(X0-.7),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
   beds.push({x0:side<0?-(X0+BW)-.06:X0-.2,x1:side<0?-X0+.2:X0+BW+.06,z0:zc-b.L/2-.06,z1:zc+b.L/2+.06,w:b.w,xc,zc,L:b.L,side,n:b.big.length+b.pots.length});});
  const pend=new T.Mesh(new T.CylinderGeometry(.18,.3,.18,24,1,true),darkMetal);pend.position.set(0,r-.25,0);g.add(pend);const bulb=new T.Mesh(new T.SphereGeometry(.09,12,8),mat(0xfff2d0,{emissive:0xffdc9a,emissiveIntensity:.15}));bulb.position.set(0,r-.38,0);g.add(bulb);
  const cord=new T.Mesh(new T.CylinderGeometry(.01,.01,.3,4),darkMetal);cord.position.set(0,r-.05,0);g.add(cord);
@@ -4626,7 +4824,7 @@ function dome(cx,cz,month,list,wilted){const gap=GAP;const {wk,colL,colR,half,r}
  g.updateMatrixWorld(true);const wsP=(x,z,rr)=>{const v=g.localToWorld(V(x,0,z));solids.push({x:v.x,z:v.z,r:rr});};wsP(-.55,dz-.6,.25);wk.forEach((b,i)=>{const side=i<2?-1:1,first=i%2===0,colLen=side<0?colL:colR,z0=colLen/2-(first?0:wk[i-1].L+gap);wsP(side*(X0+.1),z0+.11,.1);});domes.push(dd);
  walls.push({x:cx,z:cz,r,door:Math.atan2(dir.z,dir.x),gap:Math.asin(.62/r),dome:dd});return dd;}
 const MONTHS=opts.months.map(m=>[m.name,m.list,!!m.wilted]),LAYS=MONTHS.map(m=>lay(m[1]));
-{let tot=LAYS.reduce((a,l)=>a+2*l.r,0)+7*(LAYS.length-1),x=-tot/2;MONTHS.forEach((m,i)=>{const r=LAYS[i].r;x+=r;dome(x,HZ+HR+10+r+Math.abs(x)*.2,m[0],m[1],m[2]);x+=r+7;});}
+{const G2=12;let tot=LAYS.reduce((a,l)=>a+2*l.r,0)+G2*(LAYS.length-1),x=-tot/2;MONTHS.forEach((m,i)=>{const r=LAYS[i].r;x+=r;dome(x,HZ+HR+14+r+Math.abs(x)*.2,m[0],m[1],m[2]);x+=r+G2;});} /* big gaps between glass houses */
 const decoLamps=[];
 // stone paths from the house door to every glass house door
 const houseDoor=V(HX,0,HZ+HR+.8);
@@ -4691,6 +4889,8 @@ const GLT=window.THREE.GLTFLoader&&opts.base?new THREE.GLTFLoader():null;
 if(GLT)GLT.load(opts.base+'char/man.gltf',g=>{if(!alive)return;real=g.scene;real.traverse(o=>{if(o.isBone)RB[o.name]=o;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(/Superhero/i.test(o.material.name||''))suit(o.material);}});for(const k in RB)RB[k].userData.q0=RB[k].quaternion.clone();
  ['hair_buzzed','hair_beard','eyebrows_regular'].forEach(n=>GLT.load(opts.base+'char/'+n+'.gltf',h=>{if(!alive)return;const ms=[];h.scene.traverse(o=>{if(o.isSkinnedMesh)ms.push(o);});ms.forEach(o=>{o.bind(new T.Skeleton(o.skeleton.bones.map(b=>RB[b.name]||b),o.skeleton.boneInverses),o.bindMatrix);o.frustumCulled=false;o.castShadow=true;real.add(o);});},undefined,()=>{}));
  man.add(real);torso.children.forEach(o=>{if(o!==helmet&&o!==pack&&o!==hose)o.visible=false;});legL.a.visible=legR.a.visible=false;pack.position.z=-.24;
+ // the backpack, hose and helmet ride on his real spine and neck, so they move with every step instead of trailing behind
+ pack.position.z=-.15;man.updateMatrixWorld(true);{const sp=RB.spine_03||RB.spine_02;if(sp){sp.attach(pack);if(hose)hose.visible=false;}const hb=RB.Head||RB.head||RB.neck_01;if(hb)hb.attach(helmet);}
  // real motion (Universal Animation Library): walk, jog, idle, reach; a wave made by hand on top
  GLT.load(opts.base+'char/anims.glb',a=>{if(!alive||!real)return;mixer=new T.AnimationMixer(real);a.animations.forEach(c=>{c.tracks=c.tracks.filter(t=>!/^(Armature|root)\./.test(t.name));ACT[c.name]=mixer.clipAction(c);});for(const k in RB)if(/^(index|middle|ring|pinky|thumb)_0[1-3]_r$/.test(k))FING.push(RB[k]);['use','pick','sitIn','sitOut'].forEach(n=>{if(ACT[n]){ACT[n].setLoop(T.LoopOnce);ACT[n].clampWhenFinished=true;}});play('idle',0);},undefined,()=>{});
 },undefined,()=>{});
@@ -4768,7 +4968,7 @@ function paintWks(){const d=curDome(),show=awake&&!!d&&lie===0;wks.hidden=!show;
 wks.addEventListener('pointerdown',e=>e.stopPropagation());
 wks.addEventListener('click',e=>{e.stopPropagation();const btn=e.target.closest('[data-w]');if(!btn||btn.disabled)return;const d=curDome(),w=+btn.dataset.w,b=d&&d.beds.find(r=>r.w===w);if(!b)return;
  if(weekV&&weekV.w===w){weekOff();say('Walk view');return;}
- $('card').hidden=true;const c=L2W(d,b.xc,b.zc);c.y=.5;const stand=L2W(d,b.side*(X0g(d)-.6),b.zc);route(stand);
+ $('card').hidden=true;const c=L2W(d,b.xc,b.zc);c.y=.5;const stand=L2W(d,b.side*(X0g(d)-.7),b.zc);route(stand);
  const zw=d.g.localToWorld(V(0,0,1)).sub(d.g.position),yw=Math.atan2(zw.x,zw.z);/* the bed runs up the screen */weekV={w,c,dist:Math.max(6,b.L*1.25+3.8),p0:weekV?weekV.p0:pitch};yaw=yw;paintWks();say('Week '+w+' from above · tap a tree to see it');});
 function X0g(d){const b=d.beds.find(r=>r.side>0);return b?b.x0+.2:1;}
 setInterval(paintWks,400);
@@ -4808,8 +5008,8 @@ function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(fra
  domes.forEach(d=>{const dp=L2W(d,0,d.dz),near=man.position.distanceTo(dp)<1.6;d.door.position.x+=((near?1.45:0)-d.door.position.x)*Math.min(1,dt*4);const o=d.door.position.x>.12;if(o&&!d._o)hiss();d._o=o;});
  // joystick / keys
  let jv=joyV.clone();const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(kx||ky)jv.set(kx,ky).normalize();
- let moving=false;const prev=man.position.clone();
- if(awake&&lie===0&&jv.length()>.15){path=[];faceTo=null;$('card').hidden=true;if(weekV)weekOff();const f=V(Math.sin(yaw),0,Math.cos(yaw)),rt=V(-Math.cos(yaw),0,Math.sin(yaw)),mv=f.multiplyScalar(-jv.y).add(rt.multiplyScalar(jv.x));const jl=Math.min(1,jv.length());running=jl>.88||!!keys.shift;const sp=running?4.2:jl*2.2;
+ let moving=false,jvM=null;const prev=man.position.clone();
+ if(awake&&lie===0&&jv.length()>.15){path=[];faceTo=null;$('card').hidden=true;if(weekV)weekOff();const f=V(Math.sin(yaw),0,Math.cos(yaw)),rt=V(-Math.cos(yaw),0,Math.sin(yaw)),mv=f.multiplyScalar(-jv.y).add(rt.multiplyScalar(jv.x));const jl=Math.min(1,jv.length());running=jl>.88||!!keys.shift;jvM=jv.clone();const sp=running?4.2:jl*2.2;
   const nx=man.position.clone().addScaledVector(mv.normalize(),sp*dt);man.position.copy(collide(prev,nx));let a=Math.atan2(mv.x,mv.z)-man.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));man.rotation.y+=a*Math.min(1,dt*10);moving=true;}
  else if(path.length&&lie===0){const tg=path[0],d=tg.clone().sub(man.position);d.y=0;const L=d.length();if(L<.08){path.shift();stuck=0;if(!path.length&&faceTo){const wp=new T.Vector3();faceTo.getWorldPosition(wp);man.rotation.y=Math.atan2(wp.x-man.position.x,wp.z-man.position.z);}}
   else{d.normalize();const nx=man.position.clone().addScaledVector(d,Math.min(L,dt*2));man.position.copy(collide(prev,nx));const mvd=man.position.distanceTo(prev);if(mvd<dt*.3){stuck+=dt;if(stuck>1.2){path=[];stuck=0;}}else stuck=0;moving=mvd>1e-4;let a=Math.atan2(d.x,d.z)-man.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));man.rotation.y+=a*Math.min(1,dt*10);}}
@@ -4828,7 +5028,7 @@ function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(fra
  // camera: one GTA-style camera everywhere. It stays where you put it and only drifts back behind him slowly while he walks.
  const dm=curDome();
  if(!awake){yaw+=dt*.05;camT.set(0,1,4);const dd=66*zoom;cam.position.copy(camT).add(V(-Math.sin(yaw)*Math.cos(.5),Math.sin(.5),-Math.cos(yaw)*Math.cos(.5)).multiplyScalar(dd));cam.lookAt(camT);yawS=yaw;distS=dd;}
- else{const top=view==='top';if(!top&&moving&&now-lastDrag>2500){let a=man.rotation.y-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));yaw+=a*Math.min(1,dt*.9);}
+ else{const top=view==='top';/* the camera swings behind him only while he walks forward (or walks to a spot you tapped). Walking back or to the side, it just follows him without turning, so he goes straight back instead of spinning round */const fwd=jvM?(-jvM.y>.8*jvM.length()):true;if(!top&&moving&&fwd&&now-lastDrag>1500){let a=man.rotation.y-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));yaw+=a*Math.min(1,dt*2.2);}
   let tgt=man.position.clone().add(V(0,1.25,0)),wD=(top?17:7.6)*zoom,wP=top?1.32:pitch;
   if(weekV){tgt=weekV.c.clone();wD=weekV.dist*zoom;wP=1.38;}
   else if(cardTree&&!$('card').hidden){const wp=new T.Vector3();cardTree.getWorldPosition(wp);tgt=wp.add(V(0,1.3*Math.max(.55,cardTree.userData.s),0));wD=3.4*zoom;wP=Math.max(.15,Math.min(pitch,.8));}
@@ -4860,7 +5060,7 @@ kit('rock_large_1',5,30,-22,1,2.3);kit('rock_large_2',6,-34,-14,2,2.8);kit('rock
 const ro=new ResizeObserver(()=>{if(!W()||!H())return;R.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix();chkRot();});ro.observe(box);
 $('base').textContent=BASE;paintRes();drawMap();
 {const th=domes.filter(d=>d.wilted).length,rp=trees.filter(t=>{const u=t.userData;return u.fruit&&!u.wilt&&!u.dead&&Date.now()>=u.ripeAt;}).length,parts=[];if(opts.robot)parts.push('The robot watered your garden');else if(th)parts.push(th+(th===1?' glass house is':' glass houses are')+' thirsty');if(rp)parts.push(rp+(rp===1?' tree is':' trees are')+' ready to pick');if(parts.length)say(parts.join(' · ')+'. Tap Wake up.');}/* the morning check */$('tag').textContent=NAME||'You';$('bBack').onclick=()=>opts.onBack&&opts.onBack();
-window.__mars={idle:()=>!path.length,man,route,domes,trees,tap,inside,get awake(){return awake},walls,scene:S,solids,HX,HZ,WS,RB,get weekV(){return weekV},wks,paintWks,dbg:()=>({awake,lie,cd:!!curDome()}),rewave:()=>{wave=0;},get mixer(){return mixer},get cur(){return cur}};
+window.__mars={idle:()=>!path.length,man,helmet,pack,route,domes,trees,tap,inside,get awake(){return awake},walls,scene:S,solids,HX,HZ,WS,RB,get weekV(){return weekV},wks,paintWks,dbg:()=>({awake,lie,cd:!!curDome()}),rewave:()=>{wave=0;},get mixer(){return mixer},get cur(){return cur}};
 return {pause(){paused=true;for(const k in keys)keys[k]=0;try{AC&&AC.suspend();}catch(e){}},resume(){paused=false;try{AC&&AC.resume();}catch(e){}},destroy(){alive=false;try{AC&&AC.close();}catch(e){}ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',chkRot);try{R.dispose();R.forceContextLoss();}catch(e){}}};
 };
 </script>

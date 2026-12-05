@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.6">
+<meta name="focus-build" content="2026-12-05.7">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -166,7 +166,7 @@ body.tree-bg #sit .dial{min-height:170px;gap:14px}
 .at-pick.garden-sheet{background:radial-gradient(circle at 90% 30%,#d9653b 0 34px,#b8492a 35px,rgba(184,73,42,.35) 37px,transparent 60px),radial-gradient(ellipse 120% 70% at 50% 110%,#2a2f6b,transparent 70%),linear-gradient(180deg,#070b1f 0%,#121a3d 55%,#1d2250 100%);color:#fff;--fg:#fff;--muted:rgba(255,255,255,.78);--faint:rgba(255,255,255,.45);--line:rgba(255,255,255,.22);--pill-fg:#127a63;overflow-y:auto}
 .garden-sheet .seg{margin-top:6px}
 .garden-sheet::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 28% 64%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 12%,#fff,transparent),radial-gradient(1px 1px at 67% 38%,#fff,transparent),radial-gradient(1px 1px at 88% 72%,#fff,transparent),radial-gradient(1.5px 1.5px at 18% 86%,#fff,transparent),radial-gradient(1px 1px at 55% 90%,#fff,transparent),radial-gradient(1px 1px at 76% 8%,#fff,transparent),radial-gradient(1px 1px at 6% 48%,#fff,transparent),radial-gradient(1px 1px at 94% 44%,#fff,transparent);opacity:.8;animation:tTwinkle 5s ease-in-out infinite} /* the garden floats in space, Mars behind it */
-.garden-sheet > *{position:relative}
+.garden-sheet > *{position:relative;flex-shrink:0}.at-pick.garden-sheet{overflow-y:auto}
 .garden-plot svg{filter:drop-shadow(0 18px 30px rgba(120,160,255,.25))}
 .garden-sum{margin:16px 0 4px;font-size:14px;color:var(--muted);text-align:center}
 .garden-sum b{display:block;color:#fff;font-size:30px;font-weight:600;letter-spacing:-.02em}
@@ -1542,7 +1542,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const trees = gardenTrees(gardenP), dead = trees.filter(x => x.tree === 2).length, ok = trees.length - dead;
     $('gardenSum').innerHTML = '<b>' + ok + '</b><span>' + (ok === 1 ? 'tree' : 'trees') + '</span>' + (dead ? ' · <span>' + dead + ' withered</span>' : '');
     // the plot: a block of grass with tufts and little flowers, a grassy lip, then soil with layers and pebbles
-    const n = Math.max(2, Math.ceil(Math.sqrt(trees.length))), W = 40, Hh = W / 2, x0 = n * W / 2 + 6, y0 = 70;
+    // every tree gets its own spot on every other square, so crowns never touch. More trees make a bigger island, never a tighter one
+    const m = Math.max(1, Math.ceil(Math.sqrt(trees.length))), gap = 2, n = Math.max(3, 2 * m - 1), W = 40, Hh = W / 2, x0 = n * W / 2 + 6, y0 = 70;
     const cx = (i, j) => x0 + (i - j) * W / 2, cyy = (i, j) => y0 + (i + j) * Hh / 2;
     const L = [x0 - n * W / 2, y0 + n * Hh / 2], Rt = [x0 + n * W / 2, y0 + n * Hh / 2], B = [x0, y0 + n * Hh], dep = 10 + n * 2.4, gT = 5;
     const face = (a, b2, y1, y2, c) => '<path d="M' + a[0] + ',' + (a[1] + y1) + 'L' + b2[0] + ',' + (b2[1] + y1) + 'L' + b2[0] + ',' + (b2[1] + y2) + 'L' + a[0] + ',' + (a[1] + y2) + 'Z" fill="' + c + '"/>';
@@ -1558,7 +1559,9 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       o += '<path d="M' + x + ' ' + (y - Hh / 2) + 'L' + (x + W / 2) + ' ' + y + 'L' + x + ' ' + (y + Hh / 2) + 'L' + (x - W / 2) + ' ' + y + 'Z" fill="' + ((i + j) % 2 ? '#79c97b' : '#84d385') + '"/>';
       o += '<path d="M' + (x - 8 + r) + ' ' + (y + 2) + 'l-1 -3M' + (x - 8 + r) + ' ' + (y + 2) + 'l1 -3.5M' + (x + 6 - r / 2) + ' ' + (y - 3) + 'l-1 -2.6M' + (x + 6 - r / 2) + ' ' + (y - 3) + 'l1 -3" stroke="#5aa95e" stroke-width=".9" stroke-linecap="round"/>';
       if (r < 3) o += '<circle cx="' + (x + 9 - r * 3) + '" cy="' + (y + 3) + '" r="1.1" fill="' + (r ? '#fff' : '#f7a6c4') + '"/>'; }
-    const cells = []; for (let s2 = 0; s2 < 2 * n - 1; s2++) for (let i = 0; i < n; i++) { const j = s2 - i; if (j >= 0 && j < n) cells.push([i, j]); } // back to front
+    let slots = []; for (let i = 0; i < n; i += gap) for (let j = 0; j < n; j += gap) slots.push([i, j]);
+    const mid = (n - 1) / 2; slots.sort((a, b) => Math.hypot(a[0] - mid, a[1] - mid) - Math.hypot(b[0] - mid, b[1] - mid)); slots = slots.slice(0, trees.length); // the middle first, so a few trees stand together nicely
+    const cells = slots.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || a[0] - b[0]); // then back to front
     const order = trees.slice().sort((a, b) => a.start - b.start), sc = W / 118;
     cells.forEach(([i, j], q) => { const x = order[q]; if (!x) return;
       const u = 'gd' + (++treeUid), f = x.tree === 2 ? .45 : Math.max(.35, Math.min(1, x.min / 60));
@@ -4784,9 +4787,9 @@ function wilt(t,on){const u=t.userData;if(u.dead||!u.leaves)return;u.wilt=on;t.r
 // ---------- glass houses: they grow with the trees ----------
 const glassM=new T.MeshPhysicalMaterial({color:C(0xe6f6ff),transparent:true,opacity:.13,roughness:.03,metalness:0,clearcoat:1,clearcoatRoughness:.05,side:T.DoubleSide,depthWrite:false});
 const domes=[];const cls=m=>m<30?'small':m<50?'med':'big';
-const BW=2.8,X0=1.7,GAP=1.8;
-function lay(list){const wk=[1,2,3,4].map(w=>{const it=list.filter(t=>t.week===w),big=it.filter(t=>cls(t.min)==='big'),pots=it.filter(t=>cls(t.min)!=='big');return{w,it,big,pots,L:Math.max(3.2,big.length*2.2+Math.ceil(pots.length/2)*.95+1)};});
- const colL=wk[0].L+GAP+wk[1].L,colR=wk[2].L+GAP+wk[3].L,half=Math.max(colL,colR)/2,r=Math.max(8.5,Math.hypot(X0+BW+1.6,half+2.4));return{wk,colL,colR,half,r};}
+const BW=3.4,X0=2.2,GAP=2.6,TS=3.6,PS=1.4; // roomy: wide beds, a wide path, and every tree with space around it (we have the whole planet)
+function lay(list){const wk=[1,2,3,4].map(w=>{const it=list.filter(t=>t.week===w),big=it.filter(t=>cls(t.min)==='big'),pots=it.filter(t=>cls(t.min)!=='big');return{w,it,big,pots,L:Math.max(4,big.length*TS+Math.ceil(pots.length/2)*PS+1.6)};});
+ const colL=wk[0].L+GAP+wk[1].L,colR=wk[2].L+GAP+wk[3].L,half=Math.max(colL,colR)/2,r=Math.max(10,Math.hypot(X0+BW+2,half+3));return{wk,colL,colR,half,r};}
 function dome(cx,cz,month,list,wilted){const gap=GAP;const {wk,colL,colR,half,r}=lay(list);
  const g=new T.Group();const dir=V(HX-cx,0,HZ-cz).normalize();g.position.set(cx,0,cz);g.rotation.y=Math.atan2(dir.x,dir.z);S.add(g);
  const floor=new T.Mesh(new T.CylinderGeometry(r,r,.12,64),new T.MeshStandardMaterial({map:gravelT,roughness:1}));floor.material.map=gravelT.clone();floor.material.map.needsUpdate=true;floor.material.map.repeat.set(r*.8,r*.8);floor.position.y=.06;floor.receiveShadow=true;g.add(floor);
@@ -4810,8 +4813,8 @@ function dome(cx,cz,month,list,wilted){const gap=GAP;const {wk,colL,colR,half,r}
   const soil=new T.Mesh(new T.BoxGeometry(BW,.32,b.L),new T.MeshStandardMaterial({map:soilT,bumpMap:soilT,bumpScale:.02,roughness:1}));soil.material.map=soilT.clone();soil.material.map.needsUpdate=true;soil.material.map.repeat.set(1,b.L/1.7);soil.position.set(xc,.28,zc);soil.receiveShadow=true;g.add(soil);
   [[0,b.L/2,BW+.1,.07],[0,-b.L/2,BW+.1,.07],[BW/2,0,.07,b.L],[-BW/2,0,.07,b.L]].forEach(([ex,ez,ew,el])=>{const e=new T.Mesh(new T.BoxGeometry(ew,.4,el),woodM);e.position.set(xc+ex,.3,zc+ez);g.add(sh(e));});
   const ws=sign('Week '+b.w,.55);ws.position.set(side*(X0+.1),.75,zc+b.L/2+.12);ws.rotation.y=0;g.add(ws);const stake=new T.Mesh(new T.BoxGeometry(.04,.5,.04),woodM);stake.position.set(side*(X0+.1),.5,zc+b.L/2+.11);g.add(stake);
-  b.big.forEach((info,k)=>{const t=makeTree(Object.assign({seed:11+ti++*31,cls:'big'},info));const z=zc+b.L/2-1.6-k*2.2;t.position.set(xc,.44,z);t.userData.local=V(xc,0,z);t.userData.stand=V(side*(X0-.6),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
-  b.pots.forEach((info,k)=>{const c=cls(info.min),t=makeTree(Object.assign({seed:11+ti++*31,cls:c},info));const px=xc+(k%2?.62:-.62),z=zc+b.L/2-.55-b.big.length*2.2-Math.floor(k/2)*.95;t.position.set(px,.44,z);t.userData.local=V(px,0,z);t.userData.stand=V(side*(X0-.62),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
+  b.big.forEach((info,k)=>{const t=makeTree(Object.assign({seed:11+ti++*31,cls:'big'},info));const z=zc+b.L/2-2-k*TS;t.position.set(xc,.44,z);t.userData.local=V(xc,0,z);t.userData.stand=V(side*(X0-.7),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
+  b.pots.forEach((info,k)=>{const c=cls(info.min),t=makeTree(Object.assign({seed:11+ti++*31,cls:c},info));const px=xc+(k%2?.85:-.85),z=zc+b.L/2-.8-b.big.length*TS-Math.floor(k/2)*PS;t.position.set(px,.44,z);t.userData.local=V(px,0,z);t.userData.stand=V(side*(X0-.7),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
   beds.push({x0:side<0?-(X0+BW)-.06:X0-.2,x1:side<0?-X0+.2:X0+BW+.06,z0:zc-b.L/2-.06,z1:zc+b.L/2+.06,w:b.w,xc,zc,L:b.L,side,n:b.big.length+b.pots.length});});
  const pend=new T.Mesh(new T.CylinderGeometry(.18,.3,.18,24,1,true),darkMetal);pend.position.set(0,r-.25,0);g.add(pend);const bulb=new T.Mesh(new T.SphereGeometry(.09,12,8),mat(0xfff2d0,{emissive:0xffdc9a,emissiveIntensity:.15}));bulb.position.set(0,r-.38,0);g.add(bulb);
  const cord=new T.Mesh(new T.CylinderGeometry(.01,.01,.3,4),darkMetal);cord.position.set(0,r-.05,0);g.add(cord);
@@ -4821,7 +4824,7 @@ function dome(cx,cz,month,list,wilted){const gap=GAP;const {wk,colL,colR,half,r}
  g.updateMatrixWorld(true);const wsP=(x,z,rr)=>{const v=g.localToWorld(V(x,0,z));solids.push({x:v.x,z:v.z,r:rr});};wsP(-.55,dz-.6,.25);wk.forEach((b,i)=>{const side=i<2?-1:1,first=i%2===0,colLen=side<0?colL:colR,z0=colLen/2-(first?0:wk[i-1].L+gap);wsP(side*(X0+.1),z0+.11,.1);});domes.push(dd);
  walls.push({x:cx,z:cz,r,door:Math.atan2(dir.z,dir.x),gap:Math.asin(.62/r),dome:dd});return dd;}
 const MONTHS=opts.months.map(m=>[m.name,m.list,!!m.wilted]),LAYS=MONTHS.map(m=>lay(m[1]));
-{let tot=LAYS.reduce((a,l)=>a+2*l.r,0)+7*(LAYS.length-1),x=-tot/2;MONTHS.forEach((m,i)=>{const r=LAYS[i].r;x+=r;dome(x,HZ+HR+10+r+Math.abs(x)*.2,m[0],m[1],m[2]);x+=r+7;});}
+{const G2=12;let tot=LAYS.reduce((a,l)=>a+2*l.r,0)+G2*(LAYS.length-1),x=-tot/2;MONTHS.forEach((m,i)=>{const r=LAYS[i].r;x+=r;dome(x,HZ+HR+14+r+Math.abs(x)*.2,m[0],m[1],m[2]);x+=r+G2;});} /* big gaps between glass houses */
 const decoLamps=[];
 // stone paths from the house door to every glass house door
 const houseDoor=V(HX,0,HZ+HR+.8);
@@ -4886,6 +4889,8 @@ const GLT=window.THREE.GLTFLoader&&opts.base?new THREE.GLTFLoader():null;
 if(GLT)GLT.load(opts.base+'char/man.gltf',g=>{if(!alive)return;real=g.scene;real.traverse(o=>{if(o.isBone)RB[o.name]=o;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(/Superhero/i.test(o.material.name||''))suit(o.material);}});for(const k in RB)RB[k].userData.q0=RB[k].quaternion.clone();
  ['hair_buzzed','hair_beard','eyebrows_regular'].forEach(n=>GLT.load(opts.base+'char/'+n+'.gltf',h=>{if(!alive)return;const ms=[];h.scene.traverse(o=>{if(o.isSkinnedMesh)ms.push(o);});ms.forEach(o=>{o.bind(new T.Skeleton(o.skeleton.bones.map(b=>RB[b.name]||b),o.skeleton.boneInverses),o.bindMatrix);o.frustumCulled=false;o.castShadow=true;real.add(o);});},undefined,()=>{}));
  man.add(real);torso.children.forEach(o=>{if(o!==helmet&&o!==pack&&o!==hose)o.visible=false;});legL.a.visible=legR.a.visible=false;pack.position.z=-.24;
+ // the backpack, hose and helmet ride on his real spine and neck, so they move with every step instead of trailing behind
+ pack.position.z=-.15;man.updateMatrixWorld(true);{const sp=RB.spine_03||RB.spine_02;if(sp){sp.attach(pack);if(hose)hose.visible=false;}const hb=RB.Head||RB.head||RB.neck_01;if(hb)hb.attach(helmet);}
  // real motion (Universal Animation Library): walk, jog, idle, reach; a wave made by hand on top
  GLT.load(opts.base+'char/anims.glb',a=>{if(!alive||!real)return;mixer=new T.AnimationMixer(real);a.animations.forEach(c=>{c.tracks=c.tracks.filter(t=>!/^(Armature|root)\./.test(t.name));ACT[c.name]=mixer.clipAction(c);});for(const k in RB)if(/^(index|middle|ring|pinky|thumb)_0[1-3]_r$/.test(k))FING.push(RB[k]);['use','pick','sitIn','sitOut'].forEach(n=>{if(ACT[n]){ACT[n].setLoop(T.LoopOnce);ACT[n].clampWhenFinished=true;}});play('idle',0);},undefined,()=>{});
 },undefined,()=>{});
@@ -4963,7 +4968,7 @@ function paintWks(){const d=curDome(),show=awake&&!!d&&lie===0;wks.hidden=!show;
 wks.addEventListener('pointerdown',e=>e.stopPropagation());
 wks.addEventListener('click',e=>{e.stopPropagation();const btn=e.target.closest('[data-w]');if(!btn||btn.disabled)return;const d=curDome(),w=+btn.dataset.w,b=d&&d.beds.find(r=>r.w===w);if(!b)return;
  if(weekV&&weekV.w===w){weekOff();say('Walk view');return;}
- $('card').hidden=true;const c=L2W(d,b.xc,b.zc);c.y=.5;const stand=L2W(d,b.side*(X0g(d)-.6),b.zc);route(stand);
+ $('card').hidden=true;const c=L2W(d,b.xc,b.zc);c.y=.5;const stand=L2W(d,b.side*(X0g(d)-.7),b.zc);route(stand);
  const zw=d.g.localToWorld(V(0,0,1)).sub(d.g.position),yw=Math.atan2(zw.x,zw.z);/* the bed runs up the screen */weekV={w,c,dist:Math.max(6,b.L*1.25+3.8),p0:weekV?weekV.p0:pitch};yaw=yw;paintWks();say('Week '+w+' from above · tap a tree to see it');});
 function X0g(d){const b=d.beds.find(r=>r.side>0);return b?b.x0+.2:1;}
 setInterval(paintWks,400);
@@ -5003,8 +5008,8 @@ function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(fra
  domes.forEach(d=>{const dp=L2W(d,0,d.dz),near=man.position.distanceTo(dp)<1.6;d.door.position.x+=((near?1.45:0)-d.door.position.x)*Math.min(1,dt*4);const o=d.door.position.x>.12;if(o&&!d._o)hiss();d._o=o;});
  // joystick / keys
  let jv=joyV.clone();const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(kx||ky)jv.set(kx,ky).normalize();
- let moving=false;const prev=man.position.clone();
- if(awake&&lie===0&&jv.length()>.15){path=[];faceTo=null;$('card').hidden=true;if(weekV)weekOff();const f=V(Math.sin(yaw),0,Math.cos(yaw)),rt=V(-Math.cos(yaw),0,Math.sin(yaw)),mv=f.multiplyScalar(-jv.y).add(rt.multiplyScalar(jv.x));const jl=Math.min(1,jv.length());running=jl>.88||!!keys.shift;const sp=running?4.2:jl*2.2;
+ let moving=false,jvM=null;const prev=man.position.clone();
+ if(awake&&lie===0&&jv.length()>.15){path=[];faceTo=null;$('card').hidden=true;if(weekV)weekOff();const f=V(Math.sin(yaw),0,Math.cos(yaw)),rt=V(-Math.cos(yaw),0,Math.sin(yaw)),mv=f.multiplyScalar(-jv.y).add(rt.multiplyScalar(jv.x));const jl=Math.min(1,jv.length());running=jl>.88||!!keys.shift;jvM=jv.clone();const sp=running?4.2:jl*2.2;
   const nx=man.position.clone().addScaledVector(mv.normalize(),sp*dt);man.position.copy(collide(prev,nx));let a=Math.atan2(mv.x,mv.z)-man.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));man.rotation.y+=a*Math.min(1,dt*10);moving=true;}
  else if(path.length&&lie===0){const tg=path[0],d=tg.clone().sub(man.position);d.y=0;const L=d.length();if(L<.08){path.shift();stuck=0;if(!path.length&&faceTo){const wp=new T.Vector3();faceTo.getWorldPosition(wp);man.rotation.y=Math.atan2(wp.x-man.position.x,wp.z-man.position.z);}}
   else{d.normalize();const nx=man.position.clone().addScaledVector(d,Math.min(L,dt*2));man.position.copy(collide(prev,nx));const mvd=man.position.distanceTo(prev);if(mvd<dt*.3){stuck+=dt;if(stuck>1.2){path=[];stuck=0;}}else stuck=0;moving=mvd>1e-4;let a=Math.atan2(d.x,d.z)-man.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));man.rotation.y+=a*Math.min(1,dt*10);}}
@@ -5023,7 +5028,7 @@ function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(fra
  // camera: one GTA-style camera everywhere. It stays where you put it and only drifts back behind him slowly while he walks.
  const dm=curDome();
  if(!awake){yaw+=dt*.05;camT.set(0,1,4);const dd=66*zoom;cam.position.copy(camT).add(V(-Math.sin(yaw)*Math.cos(.5),Math.sin(.5),-Math.cos(yaw)*Math.cos(.5)).multiplyScalar(dd));cam.lookAt(camT);yawS=yaw;distS=dd;}
- else{const top=view==='top';if(!top&&moving&&now-lastDrag>2500){let a=man.rotation.y-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));yaw+=a*Math.min(1,dt*.9);}
+ else{const top=view==='top';/* the camera swings behind him only while he walks forward (or walks to a spot you tapped). Walking back or to the side, it just follows him without turning, so he goes straight back instead of spinning round */const fwd=jvM?(-jvM.y>.8*jvM.length()):true;if(!top&&moving&&fwd&&now-lastDrag>1500){let a=man.rotation.y-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));yaw+=a*Math.min(1,dt*2.2);}
   let tgt=man.position.clone().add(V(0,1.25,0)),wD=(top?17:7.6)*zoom,wP=top?1.32:pitch;
   if(weekV){tgt=weekV.c.clone();wD=weekV.dist*zoom;wP=1.38;}
   else if(cardTree&&!$('card').hidden){const wp=new T.Vector3();cardTree.getWorldPosition(wp);tgt=wp.add(V(0,1.3*Math.max(.55,cardTree.userData.s),0));wD=3.4*zoom;wP=Math.max(.15,Math.min(pitch,.8));}
@@ -5055,7 +5060,7 @@ kit('rock_large_1',5,30,-22,1,2.3);kit('rock_large_2',6,-34,-14,2,2.8);kit('rock
 const ro=new ResizeObserver(()=>{if(!W()||!H())return;R.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix();chkRot();});ro.observe(box);
 $('base').textContent=BASE;paintRes();drawMap();
 {const th=domes.filter(d=>d.wilted).length,rp=trees.filter(t=>{const u=t.userData;return u.fruit&&!u.wilt&&!u.dead&&Date.now()>=u.ripeAt;}).length,parts=[];if(opts.robot)parts.push('The robot watered your garden');else if(th)parts.push(th+(th===1?' glass house is':' glass houses are')+' thirsty');if(rp)parts.push(rp+(rp===1?' tree is':' trees are')+' ready to pick');if(parts.length)say(parts.join(' · ')+'. Tap Wake up.');}/* the morning check */$('tag').textContent=NAME||'You';$('bBack').onclick=()=>opts.onBack&&opts.onBack();
-window.__mars={idle:()=>!path.length,man,route,domes,trees,tap,inside,get awake(){return awake},walls,scene:S,solids,HX,HZ,WS,RB,get weekV(){return weekV},wks,paintWks,dbg:()=>({awake,lie,cd:!!curDome()}),rewave:()=>{wave=0;},get mixer(){return mixer},get cur(){return cur}};
+window.__mars={idle:()=>!path.length,man,helmet,pack,route,domes,trees,tap,inside,get awake(){return awake},walls,scene:S,solids,HX,HZ,WS,RB,get weekV(){return weekV},wks,paintWks,dbg:()=>({awake,lie,cd:!!curDome()}),rewave:()=>{wave=0;},get mixer(){return mixer},get cur(){return cur}};
 return {pause(){paused=true;for(const k in keys)keys[k]=0;try{AC&&AC.suspend();}catch(e){}},resume(){paused=false;try{AC&&AC.resume();}catch(e){}},destroy(){alive=false;try{AC&&AC.close();}catch(e){}ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',chkRot);try{R.dispose();R.forceContextLoss();}catch(e){}}};
 };
 </script>

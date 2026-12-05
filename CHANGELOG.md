@@ -18,6 +18,12 @@
 
 
 
+## 2026-12-05 · web (7)
+- Mars: the backpack and helmet are fixed to Gasim's body, so they move with every step when he walks or runs (no more trailing behind).
+- Mars: walking back (S, down arrow, or joystick down) now walks him straight back toward you instead of turning him round in circles. The camera stays with him while he walks and swings behind him only when he walks forward.
+- Garden page: every tree stands on its own square with space around it, at any number of trees; more trees make a bigger island. The island no longer slides under the Enter Mars button or the chart.
+- Mars glass houses: wider, longer beds with more room between the trees.
+
 ## 2026-12-05 · web (6)
 - Fixed: "Enter Mars" (was "Walk inside on Mars") did nothing on phones held upright and on laptops: the garden island was lying over the button. One tap now opens Mars straight away; phones turn sideways by themselves.
 - Fixed: the back button inside Mars and the name tag stopped working in the last update.
