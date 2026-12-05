@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05.15
+- Sounds belong to the sit: the chosen sound starts when a sit starts and stops when it ends (soft 6 s fade, if on) or is cancelled. Opening Focus never plays a sound by itself. On the Sounds page outside a sit, tapping a card is a preview that stops when you leave the page; tap the chosen card again (or "No sound") for silent sits.
+- The speaker button shows only inside a sit, at the top right: tap to silence the sound or play it again, hold to open Sounds. Its waves move while it plays and show a cross when silenced. In the Forest look the coins move left of it.
+- The bells/clock mute button in Deep focus is now a bell, so it is never mixed up with the speaker.
+- Start shows when the sit would end ("Start · ends 2:56 AM"), not when counting up.
+- The time ruler has a small clock under 5 minutes, where time begins.
+- Classic look touches: soft glass circle on the menu, the dots fade toward the edges, a faint light behind the time, a soft glow on the numbers and the needle, a pearl Start button.
+
 ## 2026-12-05.14
 - Download a sound to play it offline: each card has a small pill with its size; tap to download (a ring shows the progress, tap again to cancel), then it shows "Offline". Tap "Offline" to remove it (asks first). Downloaded sounds play the full recording with no internet; Focus asks the phone to keep them.
 - With no internet and a sound not downloaded, a short note says so.

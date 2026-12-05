@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.14">
+<meta name="focus-build" content="2026-12-05.15">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -1841,6 +1841,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const t = document.createElement('div');
     t.className = 'tick' + (m % 30 === 0 ? ' major' : m % 15 === 0 ? ' mid' : '');
     t.dataset.min = m;
+    if (m === MIN) { const c = document.createElement('span'); c.className = 'clk'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'; t.appendChild(c); } // the start of the scale
     if (m % 30 === 0) {
       const s = document.createElement('span');
       s.textContent = m < 60 ? m + 'm' : (m % 60 ? Math.floor(m / 60) + ':30' : m / 60 + 'h');
@@ -1858,7 +1859,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   function showPick(v) {
     replay(document.querySelector('.readout'), 'nudge');
     const [n, u] = durParts(v);
-    $('readNum').textContent = n; $('readUnit').textContent = u;
+    $('readNum').textContent = n; $('readUnit').textContent = u; paintStartBtn();
     ruler.setAttribute('aria-valuenow', v); ruler.setAttribute('aria-valuetext', n + ' ' + u);
   }
   let saveT;
@@ -2008,7 +2009,13 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     $('runBar').style.setProperty('--c', n ? labelColor(n, false) : '');
     $('rbTime').textContent = $('clock').textContent;
   }
-  function paintStartBtn() { $('startBtn').textContent = S.running ? 'Deep focus' : 'Start'; }
+  function paintStartBtn() {
+    const b = $('startBtn');
+    if (S.running || (S.countUp && S.look !== 'tree')) { b.textContent = S.running ? 'Deep focus' : 'Start'; return; }
+    const end = new Date(Date.now() + 10000 + S.pick * 60000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+    b.innerHTML = 'Start<span class="sb-end"> · ends ' + end + '</span>';
+  }
+  setInterval(() => { if (!S.running && !document.hidden) paintStartBtn(); }, 15000); // the end time stays true as the clock moves
   function paintInline() { // the ring on the Sit page
     const r = S.running;
     $('sit').classList.toggle('running', !!r); $('sitRun').hidden = !r;
@@ -2241,7 +2248,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   modeSeg.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    S.countUp = b.dataset.up === '1'; save(); showMode();
+    S.countUp = b.dataset.up === '1'; save(); showMode(); paintStartBtn();
   });
   showMode();
   // the tree: f 0..1 is how far the sit has grown it (-1: still a seed, settling); dead: you gave up early
@@ -2445,11 +2452,11 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       e.style.opacity = e.classList.contains('g-h') ? (t > .4 + +e.dataset.t * .5 ? 1 : 0) : (t > .65 ? 1 : 0); });
   }
   const lookSeg = $('lookSeg');
-  const showLook = () => { lookSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === (S.look === 'tree' ? 'tree' : 'ring'))); $('modeRow').hidden = S.look === 'tree'; }; // no count-up in the Forest look
+  const showLook = () => { document.body.classList.toggle('classic', S.look !== 'tree'); lookSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === (S.look === 'tree' ? 'tree' : 'ring'))); $('modeRow').hidden = S.look === 'tree'; }; // no count-up in the Forest look
   lookSeg.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    S.look = b.dataset.look === 'tree' ? 'tree' : 'ring'; save(); showLook(); treeKey = ''; paintPlants(); paintInline(); paintTreeBg(); paintPhotoBtn(); render();
+    S.look = b.dataset.look === 'tree' ? 'tree' : 'ring'; save(); showLook(); paintStartBtn(); treeKey = ''; paintPlants(); paintInline(); paintTreeBg(); paintPhotoBtn(); render();
   });
   showLook();
   let treeKey = '';
@@ -3785,7 +3792,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   setInterval(paintMini, 250);
 
   // ---- Silence: one tap mutes the bells and the ticking of this sit (vibration stays)
-  const SPK_ON = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>', SPK_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  // the bells and the clock have a bell icon, so it is never mixed up with the speaker of the focus sounds
+  const SPK_ON = '<svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>', SPK_OFF = '<svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg>';
   let muteSig = '';
   function paintMute() {
     const sig = !!S.running + '' + !!S.muted + $('run').hidden;
@@ -3801,7 +3809,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   [$('muteBtn'), $('cMute')].forEach(b => b.addEventListener('click', e => {
     e.stopPropagation();
     S.muted = !S.muted; save(); paintMute();
-    toast(S.muted ? 'Silent: no bells or ticking' : 'Sound on');
+    toast(S.muted ? 'Bells off: no bells or ticking' : 'Bells on');
   }));
   setInterval(paintMute, 250);
 
@@ -5154,12 +5162,17 @@ body.light .fx-page,html.light .fx-page{background:var(--bg)}
 .sn-name{flex:0 0 112px;font:500 14px/1.25 var(--sans,inherit)}
 .sn-row input[type=range]{flex:1;accent-color:#34c08a;min-width:0}
 .sn-row:not(.on) input[type=range]{opacity:.35}
-.fx-sndbtn{position:fixed;z-index:25;top:calc(64px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:var(--fg);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s var(--spring),background-color .3s}
-[dir=rtl] .fx-sndbtn{right:auto;left:max(18px,env(safe-area-inset-left,0px))}
-.fx-sndbtn:active{transform:scale(.92)}
-.fx-sndbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.fx-sndbtn.on{background:#2fae84;color:#fff}
-.fx-sndbtn.on::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(47,174,132,.5);animation:snRing 2.4s ease-out infinite}
+.fx-sndbtn{position:fixed;z-index:25;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:40px;height:40px;border-radius:50%;border:1px solid color-mix(in srgb,var(--fg) 9%,transparent);background:color-mix(in srgb,var(--fg) 5%,transparent);color:var(--fg);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 6%,transparent);transition:transform .25s var(--spring),background-color .3s,border-color .3s;-webkit-touch-callout:none;user-select:none;touch-action:manipulation}
+[dir=rtl] .fx-sndbtn{right:auto;left:max(12px,env(safe-area-inset-left,0px))}
+.fx-sndbtn:active{transform:scale(.9)}
+.fx-sndbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.fx-sndbtn .spk{fill:currentColor;stroke-width:1.2}
+.fx-sndbtn .x{display:none}
+.fx-sndbtn.mute{opacity:.6}.fx-sndbtn.mute .w1,.fx-sndbtn.mute .w2{display:none}.fx-sndbtn.mute .x{display:inline}
+.fx-sndbtn.on{background:rgba(47,174,132,.18);border-color:rgba(80,200,155,.55)}
+.fx-sndbtn.on .w1{animation:snW 1.6s ease-in-out infinite}.fx-sndbtn.on .w2{animation:snW 1.6s ease-in-out .25s infinite}
+@keyframes snW{0%,100%{opacity:1}50%{opacity:.3}}
+.fx-sndbtn.on::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(47,174,132,.45);animation:snRing 2.4s ease-out infinite}
 @keyframes snRing{from{transform:scale(.9);opacity:1}to{transform:scale(1.35);opacity:0}}
 /* ---- Wisdom card */
 .ws-wrap{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(6,8,10,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fxFade .35s}
@@ -5285,16 +5298,16 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
 [dir=rtl] .sn-eq{right:auto;left:12px}
 .sn-eq i{width:3px;height:100%;border-radius:2px;background:#fff;transform-origin:bottom;animation:snEq 1s ease-in-out infinite;animation-play-state:paused}
 .sn-eq i:nth-child(2){animation-delay:-.35s}.sn-eq i:nth-child(3){animation-delay:-.7s}
-.sn-tile.on .sn-eq{opacity:1;transform:none}
-.sn-tile.on .sn-eq i{animation-play-state:running}
+.sn-tile.play .sn-eq{opacity:1;transform:none}
+.sn-tile.play .sn-eq i{animation-play-state:running}
 @keyframes snEq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 .sn-hint{text-align:start;margin-top:14px;color:var(--muted);font-size:12.5px;line-height:1.5}
 /* photos: fade in when loaded; the playing one drifts slowly closer */
 .sn-art{object-fit:cover;opacity:0;transition:opacity .5s,filter .4s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .sn-art.ok{opacity:1}
-.sn-tile.on .sn-art{animation:snKen 18s ease-in-out infinite alternate}
+.sn-tile.play .sn-art{animation:snKen 18s ease-in-out infinite alternate}
 @keyframes snKen{from{transform:scale(1.04)}to{transform:scale(1.14) translateY(-2%)}}
-@media(prefers-reduced-motion:reduce){.sn-tile.on .sn-art{animation:none}}
+@media(prefers-reduced-motion:reduce){.sn-tile.play .sn-art{animation:none}}
 
 /* download to play offline: a small glass pill on each card */
 .sn-cell{position:relative;min-width:0}
@@ -5309,6 +5322,21 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
 .sn-ring circle.on{stroke:#fff;transition:stroke-dashoffset .2s linear}
 .sn-dl::before{content:'';position:absolute;inset:-8px} /* a bigger target for the finger */
 .sn-q{margin:6px 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
+
+/* Classic look: small touches, same calm screen */
+.tick .clk{position:absolute;top:42px;left:50%;transform:translateX(-50%);width:14px;height:14px;color:var(--muted)}
+.tick .clk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;display:block}
+.sb-end{font-weight:500;opacity:.55}
+body.classic .menu-btn{border-radius:50%;background:color-mix(in srgb,var(--fg) 5%,transparent);border:1px solid color-mix(in srgb,var(--fg) 9%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 6%,transparent)}
+body.classic::before{-webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 45%,#000 35%,transparent 100%);mask-image:radial-gradient(ellipse 90% 70% at 50% 45%,#000 35%,transparent 100%)}
+body.classic:not(.theme-light)::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(340px 260px at 50% 48%,rgba(236,234,228,.045),transparent 70%)}
+body.classic:not(.theme-light) #readNum{text-shadow:0 0 40px rgba(236,234,228,.1)}
+body.classic .needle{width:2.5px;box-shadow:0 0 10px color-mix(in srgb,var(--fg) 45%,transparent)}
+body.classic:not(.theme-light) #startBtn{height:54px;font-size:16px;background:linear-gradient(180deg,#f6f4ee,#dedad0);box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(0,0,0,.08)}
+body.classic #labelChip{background:color-mix(in srgb,var(--fg) 4%,transparent);border-color:color-mix(in srgb,var(--fg) 8%,transparent)}
+/* inside a sit the speaker takes the top right corner: the coins move to its left */
+body:has(.fx-sndbtn:not([hidden])) .coin-top{right:calc(max(12px,env(safe-area-inset-right,0px)) + 52px)!important}
+[dir=rtl] body:has(.fx-sndbtn:not([hidden])) .coin-top{right:auto!important;left:calc(max(12px,env(safe-area-inset-left,0px)) + 52px)!important}
 </style>
 <script>
 (() => {
@@ -5330,7 +5358,7 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
     back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
     share: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
     heart: '<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>',
-    sound: '<svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/></svg>',
+    sound: '<svg viewBox="0 0 24 24"><path class="spk" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w1" d="M15.5 9a4 4 0 0 1 0 6"/><path class="w2" d="M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="m16 9.5 5 5m0-5-5 5"/></svg>',
     leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="#3fbf86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7M12 14c-4 0-6-3-6-6 3 0 6 2 6 6zm0-2c0-4 3-7 7-7 0 4-3 7-7 7z"/></svg>',
     dry: '<svg viewBox="0 0 24 24" fill="none" stroke="#b49a70" stroke-width="2" stroke-linecap="round"><path d="M12 21V9M12 13l-4-4M12 11l4-5M8 9L6 6M16 6l2-1"/></svg>',
     ring: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>',
@@ -5624,13 +5652,16 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
   }
   function apply(fadeIn) {
     const m = mix(), any = m.on && Object.keys(m.v).some(k => m.v[k] > 0);
-    if (any) { ctx(); if (AC.state === 'suspended') AC.resume(); const t = AC.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(.9, t + (fadeIn ? 2 : .3)); }
+    if (any) { fadeTok++; fading = false; ctx(); if (AC.state === 'suspended') AC.resume(); const t = AC.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(.9, t + (fadeIn ? 2 : .3)); }
     SOUNDS.forEach(([id]) => { const on = !!(m.on && m.v[id] > 0); voice(id, on); if (on && voices[id]) voices[id].g.gain.setTargetAtTime(m.v[id], AC.currentTime, .15); });
     if (any && !sched) sched = setInterval(() => { if (!AC) return; const t = AC.currentTime + .05; Object.values(voices).forEach(v => v.b.tick(t)); }, 250);
     if (!any && sched) { clearInterval(sched); sched = null; }
-    sndBtn.classList.toggle('on', !!any);
+    sndBtn.classList.toggle('on', !!any); sndBtn.classList.toggle('mute', !any && hasPick());
   }
-  function fadeOut(sec) { const m = mix(); if (!m.on || !AC) return; const t = AC.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + sec); setTimeout(() => { m.on = false; save(); apply(); paintSN(); }, sec * 1000 + 100); }
+  let fadeTok = 0, fading = false;
+  function fadeOut(sec) { const m = mix(); if (!m.on || fading) return; if (!AC) { m.on = false; save(); apply(); paintSN(); return; }
+    const tok = ++fadeTok, t = AC.currentTime; fading = true; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + sec);
+    setTimeout(() => { if (tok !== fadeTok) return; fading = false; m.on = false; save(); apply(); paintSN(); }, sec * 1000 + 100); }
   // the sounds page: one sound at a time, picked from illustrated cards. Loudness is the phone's own volume buttons
   const SNI = {
     rain: ['Soft Rain', 'Steady rain on the leaves'], storm: ['Thunderstorm', 'Heavy rain, far thunder'], window: ['Rain on Glass', 'Drops on the window, warm inside'],
@@ -5641,14 +5672,14 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
     ocean: '1584358838337-8f86d1b3922e', stream: '1765338023180-ce64e870f259', night: '1718215005635-5b9210806aec', cafe: '1685439001399-882607f3703a' };
   const TINT = { rain: '#1f3a24', storm: '#15131c', window: '#2a2f4a', fire: '#2a1208', ocean: '#5a4a52', stream: '#1f3a24', night: '#0b1430', cafe: '#3a2a1c' };
   const pic = (id, w) => 'https://images.unsplash.com/photo-' + PHOTO[id] + '?w=' + w + '&h=' + Math.round(w * 1.1) + '&fit=crop&auto=format&q=70';
-  const cur = () => { const m = mix(); if (!m.on) return null; let b = null; for (const k in m.v) if (m.v[k] > 0 && (!b || m.v[k] > m.v[b])) b = k; return b; };
+  const cur = () => { const m = mix(); let b = null; for (const k in m.v) if (m.v[k] > 0 && (!b || m.v[k] > m.v[b])) b = k; return b; };
   function paintSN() {
     const m = mix(), c = cur();
-    SN.tool.innerHTML = c ? '<button class="fx-btn ghost" id="snAll">Stop</button>' : '';
-    if (c) $('snAll').onclick = () => { m.on = false; save(); apply(); paintSN(); };
-    SN.body.innerHTML = '<div class="sn-grid">' + SOUNDS.map(([id]) => '<div class="sn-cell"><button class="sn-tile' + (c === id ? ' on' : '') + '" style="background:' + TINT[id] + '" data-pick="' + id + '" aria-pressed="' + (c === id) + '"><img class="sn-art" alt="" loading="lazy" decoding="async" src="' + pic(id, 360) + '" srcset="' + pic(id, 360) + ' 360w, ' + pic(id, 720) + ' 720w" sizes="(min-width:720px) 25vw, 50vw" onload="this.classList.add(\'ok\')"><span class="sn-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="sn-txt"><b>' + SNI[id][0] + '</b><small>' + SNI[id][1] + '</small></span></button><button class="sn-dl" data-dl="' + id + '"></button></div>').join('') + '</div>' +
+    SN.tool.innerHTML = c ? '<button class="fx-btn ghost" id="snAll">No sound</button>' : '';
+    if (c) $('snAll').onclick = () => { m.v = {}; m.on = false; save(); apply(); paintSN(); }; // no sound in my sits
+    SN.body.innerHTML = '<div class="sn-grid">' + SOUNDS.map(([id]) => '<div class="sn-cell"><button class="sn-tile' + (c === id ? ' on' + (m.on ? ' play' : '') : '') + '" style="background:' + TINT[id] + '" data-pick="' + id + '" aria-pressed="' + (c === id) + '"><img class="sn-art" alt="" loading="lazy" decoding="async" src="' + pic(id, 360) + '" srcset="' + pic(id, 360) + ' 360w, ' + pic(id, 720) + ' 720w" sizes="(min-width:720px) 25vw, 50vw" onload="this.classList.add(\'ok\')"><span class="sn-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="sn-txt"><b>' + SNI[id][0] + '</b><small>' + SNI[id][1] + '</small></span></button><button class="sn-dl" data-dl="' + id + '"></button></div>').join('') + '</div>' +
       '<label class="ft-sw"><span>Fade out when a sit ends<small>The sound softens over 6 seconds</small></span><input type="checkbox" id="snFade"' + (m.fade !== false ? ' checked' : '') + '><i></i></label>' +
-      '<p class="hint sn-hint">Tap one to play, tap it again to stop. Set how loud with your phone’s volume buttons. Each is the full recording, 10 to 90 minutes, and starts again smoothly when it ends. Download a sound to play it with no internet.</p>';
+      '<p class="hint sn-hint">Pick the sound for your sits: it starts with the sit and stops when the sit ends or is cancelled. Tap it again for no sound. During a sit, tap the speaker to silence it or play it again, and hold it to come here. Set how loud with your phone’s volume buttons. Each is the full recording, 10 to 90 minutes, and starts again smoothly when it ends. Download a sound to play it with no internet.</p>';
     $('snFade').onchange = e => { m.fade = e.target.checked; save(); };
     paintDL();
   }
@@ -5656,16 +5687,37 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
   SN.body.addEventListener('click', e => {
     const d = e.target.closest('[data-dl]'); if (d) { const id = d.dataset.dl; if (DL.has(id) && !DLING[id]) removeDL(id); else download(id); F.haptic(); return; }
     const t = e.target.closest('[data-pick]'); if (!t) return; const m = mix(), id = t.dataset.pick;
-    if (cur() === id) m.on = false; else { m.v = { [id]: .8 }; m.on = true; }
+    if (cur() === id) { m.v = {}; m.on = false; } else { m.v = { [id]: .8 }; m.on = true; } // outside a sit this is a preview: it stops when you leave the page
     save(); apply(true); paintSN(); F.haptic();
   });
   // the sound button on the Sit page and in Deep focus: change or mute the sounds without stopping the timer
   const sndBtn = document.createElement('button'); sndBtn.className = 'fx-sndbtn'; sndBtn.setAttribute('aria-label', 'Sounds'); sndBtn.innerHTML = SVG.sound; document.body.appendChild(sndBtn);
-  sndBtn.onclick = () => open('sounds');
-  const sndVis = () => { const onSit = F.curTab() === 'sit' && $('done').hidden, run = !$('run').hidden; sndBtn.hidden = !(onSit || run) || openStack.length > 0 || !$('marsLayer').hidden; };
-  setInterval(sndVis, 500); sndVis();
+  // tap: silence the sound, tap again: it plays again. Hold: open Sounds. With no sound chosen yet, a tap opens Sounds too
+  const hasPick = () => { const m = mix(); return Object.keys(m.v || {}).some(k => m.v[k] > 0); };
+  let holdT = null, held = false;
+  sndBtn.addEventListener('pointerdown', () => { held = false; clearTimeout(holdT); holdT = setTimeout(() => { held = true; F.haptic(); open('sounds'); }, 450); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => sndBtn.addEventListener(ev, () => clearTimeout(holdT)));
+  sndBtn.addEventListener('contextmenu', e => e.preventDefault());
+  sndBtn.onclick = () => {
+    if (held) { held = false; return; }
+    if (!hasPick()) { open('sounds'); return; }
+    const m = mix(); F.haptic();
+    if (m.on) { if (AC) fadeOut(.5); else { m.on = false; save(); apply(); } sndBtn.classList.remove('on'); sndBtn.classList.add('mute'); }
+    else { m.on = true; save(); apply(true); }
+  };
+  const sitOn = () => { const r = F.running; return !!r && !r.cancelling; };
+  let wasOn = sitOn();
+  const sndVis = () => {
+    const on = sitOn(), m = mix(), onSit = F.curTab() === 'sit' && $('done').hidden, run = !$('run').hidden;
+    sndBtn.hidden = !on || !(onSit || run) || openStack.length > 0 || !$('marsLayer').hidden; // only inside a sit
+    if (on && !wasOn && hasPick()) { m.on = true; save(); apply(true); } // the sit starts: its sound starts
+    if (!on && m.on && !fading && !openStack.includes('sounds')) fadeOut(wasOn ? 1.2 : .8); // cancelled, ended, or a preview left behind: silence
+    wasOn = on;
+  };
+  setInterval(sndVis, 400);
   F.on('sitEnd', () => { if (mix().on && mix().fade !== false) fadeOut(6); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && AC && mix().on) AC.resume(); });
+  if (mix().on && !sitOn()) { mix().on = false; save(); } // opened with no sit running: quiet
   if (mix().on) { const go = () => { apply(true); removeEventListener('pointerdown', go, true); }; addEventListener('pointerdown', go, true); } // browsers start sound only after a tap
 
   // ================= FOCUS TOOLS =================
