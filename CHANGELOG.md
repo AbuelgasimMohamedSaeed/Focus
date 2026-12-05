@@ -18,6 +18,9 @@
 
 
 
+## 2026-12-05 · web (5)
+- Mars: Gasim wears a proper white work suit now (fabric, not bare skin), with grey gloves and boots, a belt and an orange stripe on each arm.
+
 ## 2026-12-05 · web (4)
 - Mars: Gasim turns to face you before he waves; the walking camera sits a little further back so you see more of the garden.
 

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.4">
+<meta name="focus-build" content="2026-12-05.5">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -4877,8 +4877,18 @@ function limb(parent,x,y,l1,l2,r,foot){const a=new T.Group();a.position.set(x,y,
 const armL=limb(torso,-.25,.5,.28,.27,.052),armR=limb(torso,.25,.5,.28,.27,.052),legL=limb(man,-.095,.92,.44,.42,.072,true),legR=limb(man,.095,.92,.44,.42,.072,true);
 sh(man);hg.castShadow=false;
 let real=null;const RB={},AXX=V(1,0,0),AXY=V(0,1,0),AXZ=V(0,0,1);
+// Gasim's suit: from the neck down a soft white work suit (fabric, not skin), grey gloves and boots, a belt and an orange stripe on each arm; his face stays his own
+function suit(m){m.roughness=.82;m.metalness=0;m.normalMap=null;/* a suit hides the muscles */m.onBeforeCompile=sh=>{
+ sh.vertexShader='varying vec3 vRP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRP=position;');
+ sh.fragmentShader='varying vec3 vRP;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ {float y=vRP.y,ax=abs(vRP.x);float body=1.-smoothstep(1.5,1.545,y);
+  float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));vec3 c=vec3(.9,.91,.93)*(.95+.08*clamp(l*1.6,0.,1.));
+  float glove=smoothstep(.69,.71,ax),boot=1.-smoothstep(.2,.22,y),belt=step(.985,y)*step(y,1.035)*step(ax,.2);
+  float stripe=step(.36,ax)*step(ax,.4)*step(1.3,y);
+  c=mix(c,vec3(.94,.42,.16),stripe);c=mix(c,vec3(.34,.35,.37),belt);c=mix(c,vec3(.22,.23,.25),max(glove,boot));
+  diffuseColor.rgb=mix(diffuseColor.rgb,c,body);}`);};m.needsUpdate=true;}
 const GLT=window.THREE.GLTFLoader&&opts.base?new THREE.GLTFLoader():null;
-if(GLT)GLT.load(opts.base+'char/man.gltf',g=>{if(!alive)return;real=g.scene;real.traverse(o=>{if(o.isBone)RB[o.name]=o;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}});for(const k in RB)RB[k].userData.q0=RB[k].quaternion.clone();
+if(GLT)GLT.load(opts.base+'char/man.gltf',g=>{if(!alive)return;real=g.scene;real.traverse(o=>{if(o.isBone)RB[o.name]=o;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(/Superhero/i.test(o.material.name||''))suit(o.material);}});for(const k in RB)RB[k].userData.q0=RB[k].quaternion.clone();
  ['hair_buzzed','hair_beard','eyebrows_regular'].forEach(n=>GLT.load(opts.base+'char/'+n+'.gltf',h=>{if(!alive)return;const ms=[];h.scene.traverse(o=>{if(o.isSkinnedMesh)ms.push(o);});ms.forEach(o=>{o.bind(new T.Skeleton(o.skeleton.bones.map(b=>RB[b.name]||b),o.skeleton.boneInverses),o.bindMatrix);o.frustumCulled=false;o.castShadow=true;real.add(o);});},undefined,()=>{}));
  man.add(real);torso.children.forEach(o=>{if(o!==helmet&&o!==pack&&o!==hose)o.visible=false;});legL.a.visible=legR.a.visible=false;pack.position.z=-.24;
  // real motion (Universal Animation Library): walk, jog, idle, reach; a wave made by hand on top
@@ -5050,7 +5060,7 @@ kit('rock_large_1',5,30,-22,1,2.3);kit('rock_large_2',6,-34,-14,2,2.8);kit('rock
 const ro=new ResizeObserver(()=>{if(!W()||!H())return;R.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix();chkRot();});ro.observe(box);
 $('base').textContent=BASE;paintRes();drawMap();
 {const th=domes.filter(d=>d.wilted).length,rp=trees.filter(t=>{const u=t.userData;return u.fruit&&!u.wilt&&!u.dead&&Date.now()>=u.ripeAt;}).length,parts=[];if(opts.robot)parts.push('The robot watered your garden');else if(th)parts.push(th+(th===1?' glass house is':' glass houses are')+' thirsty');if(rp)parts.push(rp+(rp===1?' tree is':' trees are')+' ready to pick');if(parts.length)say(parts.join(' · ')+'. Tap Wake up.');} // the morning check$('tag').textContent=NAME||'You';$('bBack').onclick=()=>opts.onBack&&opts.onBack();
-window.__mars={idle:()=>!path.length,man,route,domes,trees,tap,inside,get awake(){return awake},walls,scene:S,solids,HX,HZ,WS,RB,get weekV(){return weekV},wks,paintWks,dbg:()=>({awake,lie,cd:!!curDome()}),get mixer(){return mixer},get cur(){return cur}};
+window.__mars={idle:()=>!path.length,man,route,domes,trees,tap,inside,get awake(){return awake},walls,scene:S,solids,HX,HZ,WS,RB,get weekV(){return weekV},wks,paintWks,dbg:()=>({awake,lie,cd:!!curDome()}),rewave:()=>{wave=0;},get mixer(){return mixer},get cur(){return cur}};
 return {pause(){paused=true;for(const k in keys)keys[k]=0;try{AC&&AC.suspend();}catch(e){}},resume(){paused=false;try{AC&&AC.resume();}catch(e){}},destroy(){alive=false;try{AC&&AC.close();}catch(e){}ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',chkRot);try{R.dispose();R.forceContextLoss();}catch(e){}}};
 };
 </script>
