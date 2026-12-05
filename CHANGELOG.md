@@ -18,6 +18,11 @@
 
 
 
+## 2026-12-05 · web (8)
+- Mars: the camera locks in behind Gasim and faces the way he walks, whichever way you send him. He walks straight, never spins. Drag to look around yourself, and it returns behind him once you let go.
+- Mars glass houses: every tree stands alone in a line down its bed, with clear soil between the leaves of one tree and the next (they never touch). Beds grow as long as needed.
+- Week view: the camera is tilted, so you see each tree's trunk and the space around it, and the glass house's metal bars hide so nothing crosses the trees.
+
 ## 2026-12-05 · web (7)
 - Mars: the backpack and helmet are fixed to Gasim's body, so they move with every step when he walks or runs (no more trailing behind).
 - Mars: walking back (S, down arrow, or joystick down) now walks him straight back toward you instead of turning him round in circles. The camera stays with him while he walks and swings behind him only when he walks forward.
