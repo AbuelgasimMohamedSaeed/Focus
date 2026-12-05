@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05.18
+- The square stop button is gone: the pause button does both (tap to pause, hold to end, which asks first).
+- The clock under 5 minutes on the time ruler is a little bigger, in the classic alarm-clock shape (two bells on top, little feet).
+- Deep focus: no "Leave deep focus" and no "Hide photo" at the bottom. The phone's back gesture leaves Deep focus; the photo always stays.
+
 ## 2026-12-05.17
 - 5 is 5: the clock starts at the full time the moment you press Start (no extra 10 seconds). The first 10 seconds (5:00 to 4:50) are free: only a "Cancel (9)" button shows, and cancelling saves nothing. Both looks.
 - After that: a stop button beside pause. Stop (or holding pause) asks "Give up this session?" with No / Give up. Forest: "There will be a withered tree in your garden." Classic: "Your sit ends now. The minutes so far still count."

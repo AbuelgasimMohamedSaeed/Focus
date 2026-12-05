@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.17">
+<meta name="focus-build" content="2026-12-05.18">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -967,7 +967,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
         <div class="tree" id="srTree" aria-hidden="true"></div>
         <div class="ring-mid"><div class="ring-clock" id="srClock">0:00</div><div class="ring-sub" id="srSub"></div></div>
       </div>
-      <div class="ctl3"><button class="c-side" id="srMinus" aria-label="5 minutes less">−5</button><button class="c-stop" id="srStop" aria-label="Give up"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.6"/></svg></button><button class="c-main" id="srEnd" aria-label="Pause"><svg class="hring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg><svg class="ic i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="c-side" id="srPlus" aria-label="5 minutes more">+5</button></div>
+      <div class="ctl3"><button class="c-side" id="srMinus" aria-label="5 minutes less">−5</button><button class="c-main" id="srEnd" aria-label="Pause"><svg class="hring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg><svg class="ic i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="c-side" id="srPlus" aria-label="5 minutes more">+5</button></div>
       <div class="c-cap" id="srCap"></div><button class="c-free" id="srFree">Cancel</button>
     </div>
     <div class="start-row">
@@ -1303,13 +1303,13 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
 
 <div class="run" id="run" hidden>
   <div class="run-cap" id="runDay">Today 0m</div>
-  <div class="run-top"><button id="runUse">Leave deep focus</button><button id="runPhoto" hidden>Hide photo</button></div>
+  <div class="run-top" hidden><button id="runUse">Leave deep focus</button><button id="runPhoto" hidden>Hide photo</button></div>
   <div class="run-tree" id="runTree" aria-hidden="true" hidden></div>
   <div class="clock" id="clock">2:00:00</div>
   <div class="run-sub" id="runSub">of 2:00 hr</div>
   <p class="run-warn" id="runWarn" hidden>This browser can't keep the screen on. Set Auto-Lock to Never while you sit.</p>
   <div class="run-ctl" id="adj">
-    <div class="ctl3"><button class="c-side" id="minus5" aria-label="5 minutes less">−5</button><button class="c-stop" id="runStop" aria-label="Give up"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.6"/></svg></button><button class="c-main" id="holdBtn" aria-label="Pause"><svg class="hring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg><svg class="ic i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="c-side" id="plus5" aria-label="5 minutes more">+5</button></div>
+    <div class="ctl3"><button class="c-side" id="minus5" aria-label="5 minutes less">−5</button><button class="c-main" id="holdBtn" aria-label="Pause"><svg class="hring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg><svg class="ic i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg><svg class="ic i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.4 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z"/></svg><svg class="ic i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="c-side" id="plus5" aria-label="5 minutes more">+5</button></div>
     <div class="c-cap" id="runCap"></div><button class="c-free" id="runFree">Cancel</button>
   </div>
 </div>
@@ -1843,7 +1843,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const t = document.createElement('div');
     t.className = 'tick' + (m % 30 === 0 ? ' major' : m % 15 === 0 ? ' mid' : '');
     t.dataset.min = m;
-    if (m === MIN) { const c = document.createElement('span'); c.className = 'clk'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'; t.appendChild(c); } // the start of the scale
+    if (m === MIN) { const c = document.createElement('span'); c.className = 'clk'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13.2" r="7.2"/><path d="M12 9.6v3.6l2.4 1.6M4.2 6.6a3.3 3.3 0 0 1 4.6-2.6M19.8 6.6a3.3 3.3 0 0 0-4.6-2.6M7.3 19.6l-1.6 2M16.7 19.6l1.6 2"/></svg>'; t.appendChild(c); } // the start of the scale
     if (m % 30 === 0) {
       const s = document.createElement('span');
       s.textContent = m < 60 ? m + 'm' : (m % 60 ? Math.floor(m / 60) + ':30' : m / 60 + 'h');
@@ -1985,7 +1985,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     $('runSub').textContent = r.over ? overSub(r) : r.pausedAt ? 'Paused' : r.up ? 'counting up to ' + n + ' ' + u : 'Ends at ' + endsAt(r.endAt);
     const paused = !!r.pausedAt && !r.over;
     [hold, $('srEnd')].forEach(h => { h.classList.toggle('tap', !!r.over); h.classList.toggle('paused', paused); h.setAttribute('aria-label', r.over ? 'Done' : paused ? 'Resume' : 'Pause'); });
-    $('srCap').textContent = $('runCap').textContent = r.over ? 'Tap the check when you’re ready' : paused ? 'Paused' : 'Tap to pause';
+    $('srCap').textContent = $('runCap').textContent = r.over ? 'Tap the check when you’re ready' : paused ? 'Paused · hold to end' : 'Tap to pause · hold to end';
     $('sitRun').classList.toggle('paused', paused); $('run').classList.toggle('paused', paused);
   }
   // pause: the clock, the ring and the bells stop; going on moves the start and the end later by the pause
@@ -2096,7 +2096,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   };
   $('runBar').addEventListener('click', () => showTab('sit'));
   function paintPhotoBtn() {
-    const on = S.runPhoto !== false;
+    const on = true; // Deep focus always keeps your photo (no Hide photo button)
     document.body.classList.toggle('run-plain', !on);
     $('runPhoto').hidden = !document.body.classList.contains('has-bg') || S.look === 'tree'; // the Forest look has its own green, no photo
     $('runPhoto').textContent = on ? 'Hide photo' : 'Show photo';
@@ -3152,7 +3152,6 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     $('guP').textContent = S.look === 'tree' ? 'There will be a withered tree in your garden.' : 'Your sit ends now. The minutes so far still count.';
     $('giveup').hidden = false;
   }
-  [$('srStop'), $('runStop')].forEach(b => b.addEventListener('click', e => { e.stopPropagation(); askGiveUp(); }));
   [$('srFree'), $('runFree')].forEach(b => b.addEventListener('click', e => { e.stopPropagation(); cancelEarly(); }));
   $('guYes').addEventListener('click', () => { $('giveup').hidden = true; finish(true); });
   $('guNo').addEventListener('click', () => { $('giveup').hidden = true; });
@@ -5347,8 +5346,8 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
 .sn-q{margin:6px 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
 
 /* Classic look: small touches, same calm screen */
-.tick .clk{position:absolute;top:42px;left:50%;transform:translateX(-50%);width:14px;height:14px;color:var(--muted)}
-.tick .clk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;display:block}
+.tick .clk{position:absolute;top:41px;left:50%;transform:translateX(-50%);width:18px;height:18px;color:var(--muted)}
+.tick .clk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;display:block}
 .sb-end{font-weight:500;opacity:.55}
 body.classic .menu-btn{border-radius:50%;background:color-mix(in srgb,var(--fg) 5%,transparent);border:1px solid color-mix(in srgb,var(--fg) 9%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 6%,transparent)}
 body.classic::before{-webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 45%,#000 35%,transparent 100%);mask-image:radial-gradient(ellipse 90% 70% at 50% 45%,#000 35%,transparent 100%)}
