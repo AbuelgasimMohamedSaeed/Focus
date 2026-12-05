@@ -8,13 +8,14 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== PHOTOS).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== PHOTOS && k !== 'focus-sounds').map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   if (req.headers.has('range')) return; // long sounds stream in parts: let the browser handle them
+  if (/\/assets\/sfx\/(ambient\/|mars\/(wind|inside)\.)/.test(req.url)) return; // long sounds: never copied into the app cache (downloads are saved by the Sounds page)
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     // the app itself: try the network and keep the fresh copy; offline, or on a network so slow it takes

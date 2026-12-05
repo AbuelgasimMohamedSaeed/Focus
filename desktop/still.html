@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.13">
+<meta name="focus-build" content="2026-12-05.14">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -5295,6 +5295,20 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
 .sn-tile.on .sn-art{animation:snKen 18s ease-in-out infinite alternate}
 @keyframes snKen{from{transform:scale(1.04)}to{transform:scale(1.14) translateY(-2%)}}
 @media(prefers-reduced-motion:reduce){.sn-tile.on .sn-art{animation:none}}
+
+/* download to play offline: a small glass pill on each card */
+.sn-cell{position:relative;min-width:0}
+.sn-cell .sn-tile{width:100%}
+.sn-dl{position:absolute;top:10px;left:10px;z-index:2;display:flex;align-items:center;gap:5px;height:28px;padding:0 10px 0 8px;border:0;border-radius:999px;background:rgba(0,0,0,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:600 11.5px/1 var(--sans,inherit);cursor:pointer;transition:background-color .25s,transform .2s}
+[dir=rtl] .sn-dl{left:auto;right:10px}
+.sn-dl:active{transform:scale(.94)}
+.sn-dl svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sn-dl.done{background:rgba(47,174,132,.88)}
+.sn-dl .sn-ring{width:16px;height:16px;transform:rotate(-90deg)}
+.sn-ring circle{stroke:rgba(255,255,255,.28);stroke-width:2.6}
+.sn-ring circle.on{stroke:#fff;transition:stroke-dashoffset .2s linear}
+.sn-dl::before{content:'';position:absolute;inset:-8px} /* a bigger target for the finger */
+.sn-q{margin:6px 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
 </style>
 <script>
 (() => {
@@ -5567,7 +5581,42 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
     return { dbg: () => ({ cur, t: el.map(e => [+e.a.currentTime.toFixed(1), e.a.paused, +e.g.gain.value.toFixed(2)]) }), pause() { el.forEach(e => e.a.pause()); keep(); }, resume() { if (!dead) el[cur].a.play().catch(() => {}); }, stop() { if (dead) return; keep(); dead = true; clearInterval(watch); el.forEach(e => { try { e.a.pause(); e.a.removeAttribute('src'); e.a.load(); } catch (x) {} }); } };
   };
   const BUILD = {};
-  SOUNDS.forEach(([id]) => { BUILD[id] = o => { const g = AC.createGain(); g.gain.value = 1.5; g.connect(o); const L = window.longLoop(AC, 'assets/sfx/ambient/' + id + '.ogg', g, id); return { tick() {}, nodes: [L] }; }; });
+  // downloads: a sound saved on the phone plays from there, with no internet
+  const SURL = id => 'assets/sfx/ambient/' + id + '.ogg', SCACHE = 'focus-sounds', DL = new Set(), DLING = {};
+  const SMB = { rain: 4.3, storm: 4.3, window: 39, fire: 5.6, ocean: 12, stream: 12.4, night: 4.3, cafe: 26.4 };
+  try { caches.open(SCACHE).then(c => c.keys()).then(ks => { ks.forEach(k => { const m = k.url.match(/ambient\/(\w+)\.ogg/); if (m) DL.add(m[1]); }); paintDL(); }).catch(() => {}); } catch (e) {}
+  const localUrl = id => DL.has(id) ? caches.open(SCACHE).then(c => c.match(SURL(id))).then(r => r ? r.blob() : null).then(b => b ? URL.createObjectURL(b) : SURL(id)).catch(() => SURL(id)) : Promise.resolve(SURL(id));
+  SOUNDS.forEach(([id]) => { BUILD[id] = o => { const g = AC.createGain(); g.gain.value = 1.5; g.connect(o); let L = null, dead = false, blob = null;
+    if (!DL.has(id) && navigator.onLine === false) F.toast('No internet. Download this sound to play it offline');
+    localUrl(id).then(u => { if (dead) return; if (u.startsWith('blob:')) blob = u; L = window.longLoop(AC, u, g, id); });
+    return { tick() {}, nodes: [{ stop() { dead = true; L && L.stop(); if (blob) setTimeout(() => URL.revokeObjectURL(blob), 1500); } }] }; }; });
+  async function download(id) {
+    if (DLING[id]) { DLING[id].ac.abort(); return; } // tap again while it downloads: cancel
+    const ac = new AbortController(); DLING[id] = { ac, p: 0 }; paintDL();
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // ask the phone to keep the downloads
+      const res = await fetch(SURL(id), { signal: ac.signal, cache: 'no-store' }); if (!res.ok) throw new Error(res.status);
+      const total = +res.headers.get('content-length') || SMB[id] * 1048576, rd = res.body.getReader(), parts = []; let got = 0, last = 0;
+      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; DLING[id].p = Math.min(.99, got / total); if (Date.now() - last > 150) { last = Date.now(); paintDL(); } }
+      const blob = new Blob(parts, { type: 'audio/ogg' });
+      await (await caches.open(SCACHE)).put(SURL(id), new Response(blob, { headers: { 'Content-Type': 'audio/ogg', 'Content-Length': String(blob.size) } }));
+      DL.add(id); F.haptic(); F.toast(SNI[id][0] + ' is saved. It plays offline now');
+    } catch (e) { if (e.name !== 'AbortError') F.toast(e.name === 'QuotaExceededError' ? 'Not enough space on the phone' : 'Download stopped. Check the internet and try again'); }
+    delete DLING[id]; paintDL();
+  }
+  function removeDL(id) {
+    const w = document.createElement('div'); w.className = 'ft-sheet';
+    w.innerHTML = '<div class="ft-box"><h3>Remove the download?</h3><p class="sn-q">' + SNI[id][0] + ' frees ' + Math.round(SMB[id]) + ' MB. It will need internet again to play.</p><div class="ft-acts"><button class="fx-btn ghost" id="dlKeep">Keep</button><button class="fx-btn" id="dlDel">Remove</button></div></div>';
+    document.body.appendChild(w); w.onclick = ev => { if (ev.target === w) w.remove(); }; $('dlKeep').onclick = () => w.remove();
+    $('dlDel').onclick = () => { w.remove(); caches.open(SCACHE).then(c => c.delete(SURL(id))).then(() => { DL.delete(id); paintDL(); }); };
+  }
+  const ICO = { down: '<svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>', ok: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' };
+  function dlHTML(id) {
+    if (DLING[id]) { const p = DLING[id].p, C = 2 * Math.PI * 8; return '<svg class="sn-ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><circle class="on" cx="10" cy="10" r="8" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + (C * (1 - p)).toFixed(2) + '"/></svg><span>' + Math.round(p * 100) + '%</span>'; }
+    if (DL.has(id)) return ICO.ok + '<span>Offline</span>';
+    return ICO.down + '<span>' + Math.round(SMB[id]) + ' MB</span>';
+  }
+  function paintDL() { document.querySelectorAll('.sn-dl').forEach(b => { const id = b.dataset.dl; b.innerHTML = dlHTML(id); b.classList.toggle('done', DL.has(id)); b.classList.toggle('busy', !!DLING[id]);
+    b.setAttribute('aria-label', DLING[id] ? 'Downloading, tap to cancel' : DL.has(id) ? 'Saved offline, tap to remove' : 'Download to play offline'); }); }
   function voice(id, on) {
     const v = voices[id];
     if (on && !v) { ctx(); const g = AC.createGain(); g.gain.value = 0; g.connect(master); const b = BUILD[id](g); voices[id] = { g, b }; g.gain.linearRampToValueAtTime(mix().v[id] || .6, AC.currentTime + 1.2); }
@@ -5597,13 +5646,15 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
     const m = mix(), c = cur();
     SN.tool.innerHTML = c ? '<button class="fx-btn ghost" id="snAll">Stop</button>' : '';
     if (c) $('snAll').onclick = () => { m.on = false; save(); apply(); paintSN(); };
-    SN.body.innerHTML = '<div class="sn-grid">' + SOUNDS.map(([id]) => '<button class="sn-tile' + (c === id ? ' on' : '') + '" style="background:' + TINT[id] + '" data-pick="' + id + '" aria-pressed="' + (c === id) + '"><img class="sn-art" alt="" loading="lazy" decoding="async" src="' + pic(id, 360) + '" srcset="' + pic(id, 360) + ' 360w, ' + pic(id, 720) + ' 720w" sizes="(min-width:720px) 25vw, 50vw" onload="this.classList.add(\'ok\')"><span class="sn-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="sn-txt"><b>' + SNI[id][0] + '</b><small>' + SNI[id][1] + '</small></span></button>').join('') + '</div>' +
+    SN.body.innerHTML = '<div class="sn-grid">' + SOUNDS.map(([id]) => '<div class="sn-cell"><button class="sn-tile' + (c === id ? ' on' : '') + '" style="background:' + TINT[id] + '" data-pick="' + id + '" aria-pressed="' + (c === id) + '"><img class="sn-art" alt="" loading="lazy" decoding="async" src="' + pic(id, 360) + '" srcset="' + pic(id, 360) + ' 360w, ' + pic(id, 720) + ' 720w" sizes="(min-width:720px) 25vw, 50vw" onload="this.classList.add(\'ok\')"><span class="sn-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="sn-txt"><b>' + SNI[id][0] + '</b><small>' + SNI[id][1] + '</small></span></button><button class="sn-dl" data-dl="' + id + '"></button></div>').join('') + '</div>' +
       '<label class="ft-sw"><span>Fade out when a sit ends<small>The sound softens over 6 seconds</small></span><input type="checkbox" id="snFade"' + (m.fade !== false ? ' checked' : '') + '><i></i></label>' +
-      '<p class="hint sn-hint">Tap one to play, tap it again to stop. Set how loud with your phone’s volume buttons. Each is the full recording, 10 to 90 minutes, and starts again smoothly when it ends. It needs internet while it plays.</p>';
+      '<p class="hint sn-hint">Tap one to play, tap it again to stop. Set how loud with your phone’s volume buttons. Each is the full recording, 10 to 90 minutes, and starts again smoothly when it ends. Download a sound to play it with no internet.</p>';
     $('snFade').onchange = e => { m.fade = e.target.checked; save(); };
+    paintDL();
   }
   SN.paint = paintSN;
   SN.body.addEventListener('click', e => {
+    const d = e.target.closest('[data-dl]'); if (d) { const id = d.dataset.dl; if (DL.has(id) && !DLING[id]) removeDL(id); else download(id); F.haptic(); return; }
     const t = e.target.closest('[data-pick]'); if (!t) return; const m = mix(), id = t.dataset.pick;
     if (cur() === id) m.on = false; else { m.v = { [id]: .8 }; m.on = true; }
     save(); apply(true); paintSN(); F.haptic();

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05.14
+- Download a sound to play it offline: each card has a small pill with its size; tap to download (a ring shows the progress, tap again to cancel), then it shows "Offline". Tap "Offline" to remove it (asks first). Downloaded sounds play the full recording with no internet; Focus asks the phone to keep them.
+- With no internet and a sound not downloaded, a short note says so.
+
 ## 2026-12-05.13
 - Sounds page redesigned: 8 cards with real photos (Soft Rain, Thunderstorm, Rain on Glass, Fireside, Ocean Shore, Forest Stream, Summer Night, Corner Café). One sound at a time: tap to play, tap again to stop. Loudness is the phone's volume buttons.
 - Removed: Scenes, saved mixes, volume sliders and playing several sounds together.
