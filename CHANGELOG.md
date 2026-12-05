@@ -18,6 +18,9 @@
 
 
 
+## 2026-12-05 · web (11)
+- Dhikr: holding again now also takes back quick marks made before the last update (they start and end at the same instant, which a real count never does).
+
 ## 2026-12-05 · web (10)
 - Dhikr: hold an item again to take back a quick "done outside" mark (toast "Unmarked"). Only quick marks can be taken back; a dhikr counted in the app is never touched. The removal syncs to your other devices.
 - Mars: Gasim's feet stand on the floor he is on (glass house floor, house floor, dust) and on top of the stepping stones, which now lie flush with the ground instead of standing up like slabs.

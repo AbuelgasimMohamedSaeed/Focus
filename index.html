@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.10">
+<meta name="focus-build" content="2026-12-05.11">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -2829,7 +2829,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const from = dzPeriod(t);
     for (let i = DZ.log.length - 1; i >= 0; i--) {
       const e = DZ.log[i];
-      if (e.type !== id || !e.out || dzAt(e) < from) continue;
+      const quick = e.out || (e.start && e.start === e.end && (e.at || e.start) === e.start); // older quick marks have no tag, but a quick mark starts and ends at the same instant, which a real count never does
+      if (e.type !== id || !quick || dzAt(e) < from) continue;
       DZ.log.splice(i, 1); (DZ.del = DZ.del || []).push(e.start); // the removal reaches your other devices too
       const c = DZ.cur;
       if (c && c.type === id && e.prev) ['fin', 'hz', 'end', 'roundAt', 'rounds', 'count'].forEach(k => { if (k in e.prev) c[k] = e.prev[k]; else delete c[k]; });
