@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.11">
+<meta name="focus-build" content="2026-12-05.12">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -1910,102 +1910,30 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       if (actx.state === 'suspended') actx.resume();
     } catch (e) { actx = null; }
   }
-  // Ring: a slow-blooming D major add9 chord with a soft echo
-  let verb = null;
-  function reverb() {
-    if (verb) return verb;
-    const len = actx.sampleRate * 4, ir = actx.createBuffer(2, len, actx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = ir.getChannelData(ch);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
-    }
-    const conv = actx.createConvolver(), wet = actx.createGain();
-    conv.buffer = ir; wet.gain.value = .3;
-    conv.connect(wet); wet.connect(actx.destination);
-    return (verb = conv);
+  // the bells and the clock are real recordings (assets/sfx/bells): start, half (interval), end, and a tick-tock
+  const BELLB = {};
+  function bellBuf(k) { if (BELLB[k] instanceof AudioBuffer || BELLB[k] === 1) return; BELLB[k] = 1; fetch('assets/sfx/bells/' + k + '.ogg').then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => actx.decodeAudioData(a, ok, no))).then(b => { BELLB[k] = b; }).catch(() => { delete BELLB[k]; }); }
+  function playBell(k, vol) {
+    if (!actx) return; const b = BELLB[k];
+    if (!(b instanceof AudioBuffer)) { bellBuf(k); const t0 = Date.now(), wait = () => { if (BELLB[k] instanceof AudioBuffer) playBell(k, vol); else if (Date.now() - t0 < 4000) setTimeout(wait, 120); }; setTimeout(wait, 120); return; }
+    const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g).connect(actx.destination); s.start();
   }
-  function ring(vol) {
-    const now = actx.currentTime, out = actx.createGain(), lp = actx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 3200;
-    out.gain.value = .95 * vol;
-    out.connect(lp); lp.connect(actx.destination); lp.connect(reverb());
-    [[146.83, .55], [220, .45], [293.66, .5], [369.99, .38], [440, .34], [659.25, .22]].forEach(([f, g], i) => {
-      const t = now + i * .07;
-      [[1, 1], [2, .12], [3, .04]].forEach(([m, pg]) => {
-        const end = t + 11 - (m - 1) * 3;
-        [-3, 3].forEach(cents => {
-          const o = actx.createOscillator(), v = actx.createGain();
-          o.type = 'sine'; o.frequency.value = f * m; o.detune.value = cents;
-          v.gain.setValueAtTime(0, t);
-          v.gain.linearRampToValueAtTime(.09 * g * pg, t + .09);
-          v.gain.exponentialRampToValueAtTime(.0001, end);
-          o.connect(v); v.connect(out);
-          o.start(t); o.stop(end + .1);
-        });
-      });
-    });
-  }
-  // Bells built from real bell overtones. partial = [ratio, loudness, fade seconds, shimmer in cents]
-  const BELL_PARTIALS = [[.5, .35, 14, 1], [1, .6, 12, 1.5], [1.183, .35, 9, 2], [1.506, .25, 7, 0], [2, .45, 6, 2],
-    [2.514, .18, 4.5, 0], [2.662, .15, 4, 0], [3.011, .12, 3.2, 0], [4.166, .07, 2.2, 0], [5.433, .04, 1.6, 0]];
-  const BELLS = {
-    temple: { f: 130.81, attack: .004, lp: 5000, gain: 1.25, click: 2, repeat: [0, 5000], partials: BELL_PARTIALS },
-    bowl: { f: 196, attack: .03, lp: 4000, gain: 1.8, repeat: [0, 5000],
-      partials: [[1, .7, 14, 3], [2.76, .35, 9, 4], [5.4, .15, 5, 3], [8.93, .06, 3, 0]] },
-    tingsha: { f: 2489, attack: .002, lp: 9000, gain: 1.75, click: 1, repeat: [0, 3500, 7000],
-      partials: [[1, .4, 8, 1.2], [1.51, .12, 4.5, 1], [2.3, .05, 2.5, 0]] },
-    hand: { f: 659.25, attack: .003, lp: 7000, gain: 1.3, click: 3, repeat: [0, 2600, 5200],
-      partials: BELL_PARTIALS.map(([r, a, d, c]) => [r, a, d * .45, c]) }
-  };
-  function strike(b, vol) {
-    const now = actx.currentTime, out = actx.createGain(), lp = actx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = b.lp;
-    out.gain.value = b.gain * vol;
-    out.connect(lp); lp.connect(actx.destination); lp.connect(reverb());
-    b.partials.forEach(([ratio, amp, fade, cents]) => {
-      (cents ? [-cents, cents] : [0]).forEach(dc => {
-        const o = actx.createOscillator(), v = actx.createGain(), end = now + b.attack + fade;
-        o.type = 'sine'; o.frequency.value = b.f * ratio; o.detune.value = dc;
-        v.gain.setValueAtTime(0, now);
-        v.gain.linearRampToValueAtTime(.12 * amp / (cents ? 2 : 1), now + b.attack);
-        v.gain.exponentialRampToValueAtTime(.0001, end);
-        o.connect(v); v.connect(out);
-        o.start(now); o.stop(end + .1);
-      });
-    });
-    if (b.click) { // the soft "tok" of the striker
-      const n = Math.floor(actx.sampleRate * .03), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
-      const src = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain();
-      src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = b.f * b.click; bp.Q.value = 3; g.gain.value = .25;
-      src.connect(bp); bp.connect(g); g.connect(out); src.start(now);
-    }
-  }
-  const soundName = () => (BELLS[S.sound] || S.sound === 'off' || S.sound === 'tick') ? S.sound : 'ring';
-  function bell(vol) {
+  const soundName = () => (S.sound === 'off' || S.sound === 'tick') ? S.sound : 'ring';
+  function bell(kind, vol) {
     if (!actx || S.muted) return;
-    const s = soundName();
-    if (s === 'off') return;
-    if (s === 'ring' || s === 'tick') ring(vol); else strike(BELLS[s], vol); // Tick still starts and ends with the Ring bell
+    if (soundName() === 'off') return;
+    playBell(kind, vol); // with Tick too, the sit still starts and ends with the bell
   }
-  // Tick: a soft wooden tick-tock every second while the sit runs
-  function clack(freq, vol) {
-    const t = actx.currentTime, n = Math.floor(actx.sampleRate * .035), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5);
-    const src = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain();
-    src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 5; g.gain.value = vol;
-    src.connect(bp); bp.connect(g); g.connect(actx.destination); src.start(t);
-    const o = actx.createOscillator(), v = actx.createGain();
-    o.frequency.value = freq / 2; v.gain.setValueAtTime(vol * .35, t); v.gain.exponentialRampToValueAtTime(.0001, t + .05);
-    o.connect(v); v.connect(actx.destination); o.start(t); o.stop(t + .06);
-  }
+  // load the bells as soon as sound is allowed, so the first one is never late
+  const _ensureAudio = ensureAudio; ensureAudio = function () { _ensureAudio(); if (actx) ['start', 'half', 'end', 'tick', 'tock'].forEach(bellBuf); };
+  function clack(k, vol) { playBell(k, vol); }
   let lastTickSec = -1;
   function tickTock(r, now) {
     if (soundName() !== 'tick' || !actx || document.hidden || S.muted) return;
     const sec = Math.floor((now - r.startAt) / 1000);
     if (sec === lastTickSec) return;
     lastTickSec = sec;
-    clack(sec % 2 ? 1500 : 2100, .5);
+    clack(sec % 2 ? 'tock' : 'tick', .55);
   }
   const soundSeg = $('soundSeg');
   const showSound = () => soundSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sound === soundName()));
@@ -2014,7 +1942,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (!b) return;
     S.sound = b.dataset.sound; save(); showSound();
     ensureAudio();
-    if (S.sound === 'tick') { if (actx) { clack(2100, .5); setTimeout(() => actx && clack(1500, .5), 1000); } } else bell(.8);
+    if (S.sound === 'tick') { if (actx) { clack('tick', .55); setTimeout(() => actx && clack('tock', .55), 1000); } } else bell('start', .9);
   });
   showSound();
 
@@ -2184,8 +2112,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   function timesUp(loud) {
     overUI(true); wake(); replay($('clock'), 'pop');
     if (!loud) return; // Focus was in the background and Android already rang the bell
-    const s = soundName(), rep = BELLS[s] ? BELLS[s].repeat : [0, 4500];
-    rep.forEach((ms, i) => setTimeout(() => bell(i ? .7 : 1), ms));
+    [0, 4500].forEach((ms, i) => setTimeout(() => bell('end', i ? .6 : 1), ms)); // the end bell, then a softer second strike
     buzz('end');
   }
   let lastTick = 0;
@@ -2210,13 +2137,13 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       if (S.look === 'tree' && !r.cancelling) { $('srCap').textContent = $('runCap').textContent = 'Tap to cancel · ' + Math.ceil((r.startAt - now) / 1000) + ' s'; replant(); }
       return;
     }
-    if (!r.begun) { r.begun = true; save(); overUI(!!r.over); if (!late) bell(.45); }
+    if (!r.begun) { r.begun = true; save(); overUI(!!r.over); if (!late) bell('start', .8); }
     const left = r.endAt - now;
     if (left > 0) {
       const iv = (S.interval || 0) * 60000;
       if (iv) {
         const k = Math.floor((now - r.startAt) / iv);
-        if (k > (r.iv || 0)) { r.iv = k; save(); if (left > 20000 && !late) bell(.4); }
+        if (k > (r.iv || 0)) { r.iv = k; save(); if (left > 20000 && !late) bell('half', .8); }
       }
       $('clock').textContent = r.up ? fmtClock(Math.floor((now - r.startAt) / 1000)) : fmtClock(Math.ceil(left / 1000));
       tickTock(r, now);
@@ -4579,12 +4506,14 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
 window.marsBoot=function(opts){
 
 let alive=true,paused=false;
-// sounds: soft Mars wind, footsteps (dust outside, gravel inside), a hiss when a door opens. Made here, nothing to download.
-let AC=null,noiseBuf=null,windG=null,snd=true,wasH=false,lastSg=1,mapN=0;
-function audio(){if(AC||!snd)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noiseBuf=b;
- const src=AC.createBufferSource();src.buffer=b;src.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=360;windG=AC.createGain();windG.gain.value=0;src.connect(f).connect(windG).connect(AC.destination);src.start();}catch(e){AC=null;}}
-function burst(freq,dur,vol,type){if(!AC||!snd||paused)return;try{const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq;const g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f).connect(g).connect(AC.destination);s.start(t,Math.random()*1.5);s.stop(t+dur);}catch(e){}}
-hiss=()=>burst(2600,.7,.07,'highpass');const NAME=opts.name||'',BASE=NAME?NAME+"'s base":'My base';
+// sounds, all real recordings (assets/sfx/mars): the wind outside, a quiet hum inside the glass houses, his breathing in the helmet, door hiss, watering, picking, the robot. Footsteps come from assets/sfx/steps
+let AC=null,noiseBuf=null,windG=null,insideG=null,snd=true,wasH=false,lastSg=1,mapN=0,breathAt=0;const MB={};
+function mbuf(n){if(MB[n])return MB[n];return(MB[n]=fetch('assets/sfx/mars/'+n+'.ogg').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).catch(e=>{delete MB[n];throw e;}));}
+function mplay(n,vol,rate){if(!AC||!snd||paused)return;mbuf(n).then(b=>{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;if(rate)s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(AC.destination);s.start();}).catch(()=>{});}
+function mloop(n,g){mbuf(n).then(b=>{const s=AC.createBufferSource();s.buffer=b;s.loop=true;s.connect(g);s.start(0,Math.random()*b.duration);}).catch(()=>{});}
+function audio(){if(AC||!snd)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();windG=AC.createGain();windG.gain.value=0;windG.connect(AC.destination);insideG=AC.createGain();insideG.gain.value=0;insideG.connect(AC.destination);
+ mloop('wind',windG);mloop('inside',insideG);['door','water','pick','robot','breath'].forEach(n=>mbuf(n));['dust-walk','dust-run','floor-walk','floor-run'].forEach(c=>stepBufs(c));}catch(e){AC=null;}}
+hiss=()=>mplay('door',.55);const NAME=opts.name||'',BASE=NAME?NAME+"'s base":'My base';
 const box=document.getElementById('mw'),$=id=>document.getElementById('m_'+id),W=()=>box.clientWidth,H=()=>box.clientHeight;
 const say=t=>$('msg').textContent=t;
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0),ONE=V(1,1,1);
@@ -5013,7 +4942,7 @@ let cardTree=null;
 const footP=V(0,0,0),feet={l:{min:9,up:false},r:{min:9,up:false}};
 /* step sounds come from your own files: assets/sfx/steps/<kind>/1.ogg, 2.ogg ... listed in assets/sfx/steps/list.json. Kinds: dust-walk, dust-run, floor-walk, floor-run. No files yet = silent steps */
 let STEPL=null;const STEPB={};fetch('assets/sfx/steps/list.json').then(r=>r.ok?r.json():{}).then(j=>STEPL=j||{}).catch(()=>STEPL={});
-function stepBufs(c){if(STEPB[c])return STEPB[c];const L=STEPB[c]=[];if(!AC||!STEPL)return L;(STEPL[c]||[]).forEach(f=>fetch('assets/sfx/steps/'+c+'/'+f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>AC.decodeAudioData(a)).then(b=>L.push(b)).catch(()=>{}));return L;}
+function stepBufs(c){if(STEPB[c])return STEPB[c];if(!AC||!STEPL)return [];const L=STEPB[c]=[];(STEPL[c]||[]).forEach(f=>fetch('assets/sfx/steps/'+c+'/'+f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>AC.decodeAudioData(a)).then(b=>L.push(b)).catch(()=>{}));return L;}
 function footDown(p,inAir){footDown.n=(footDown.n||0)+1;footDown.last=[p.x,p.z,performance.now()|0];if(!inAir){const fp=new T.Mesh(new T.PlaneGeometry(.1,.22),new T.MeshBasicMaterial({color:C(0x5a2814),transparent:true,opacity:.4,depthWrite:false}));fp.rotation.x=-Math.PI/2;fp.rotation.z=man.rotation.y;fp.position.set(p.x,gh(p.x,p.z)+.012,p.z);fp.userData.b=performance.now();S.add(fp);steps.push(fp);if(steps.length>100)S.remove(steps.shift());}
  if(!AC||!snd||paused)return;const L=stepBufs((inAir?'floor':'dust')+'-'+(running?'run':'walk'));if(!L.length)return;try{const src=AC.createBufferSource();src.buffer=L[(Math.random()*L.length)|0];src.playbackRate.value=.94+Math.random()*.12;const g=AC.createGain();g.gain.value=(running?.9:.6)*(.85+Math.random()*.15);src.connect(g);g.connect(AC.destination);src.start();}catch(e){}}
 /* signs over the trees, like a garden game: a drop when a glass house is thirsty, a fruit when a tree is ready to pick. They stay the same size on screen from any distance, and one tap does the job: no walking needed */
@@ -5032,16 +4961,16 @@ function openCard(t){cardTree=t;const u=t.userData;$('cT').textContent=u.dead?'A
  let st;if(u.dead)st='Dry wood and fallen leaves.';else if(u.wilt)st='Thirsty: water this glass house to bring it back.';else{const m=Math.ceil((u.ripeAt-Date.now())/60000);st=!u.K.fruit?u.K.fr[0]+' in season':m<=0?u.K.fr[0]+' are ripe':u.K.fr[0]+' ripe in '+(m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min');}
  $('cF').textContent=st;$('cGo').style.display=(u.fruit&&!u.wilt&&Date.now()>=u.ripeAt)?'':'none';$('card').hidden=false;}
 let water=Math.max(0,opts.water|0),fruitN=opts.fruit|0,reach=0;const paintRes=()=>$('hRes').textContent='Water '+water+' · Fruit '+fruitN;
-function pickTree(t,quiet){const u=t.userData;if(!u.fruit||u.wilt||u.dead||Date.now()<u.ripeAt)return 0;const n=u.fruit.count;fruitN+=n;u.ripeAt=Date.now()+u.K.fr[1]*60000;updFruit(t);opts.onFruit&&opts.onFruit(u.id,n,u.ripeAt);paintRes();if(!quiet){reach=1.2;say('Picked '+n+' '+u.K.fr[0].toLowerCase()+' · they grow back in '+u.K.fr[1]/60+' h');}return n;}
+function pickTree(t,quiet){const u=t.userData;if(!u.fruit||u.wilt||u.dead||Date.now()<u.ripeAt)return 0;const n=u.fruit.count;if(!quiet)mplay('pick',.6,.95+Math.random()*.1);fruitN+=n;u.ripeAt=Date.now()+u.K.fr[1]*60000;updFruit(t);opts.onFruit&&opts.onFruit(u.id,n,u.ripeAt);paintRes();if(!quiet){reach=1.2;say('Picked '+n+' '+u.K.fr[0].toLowerCase()+' · they grow back in '+u.K.fr[1]/60+' h');}return n;}
 $('cGo').onclick=()=>{const t=cardTree;if(!t)return;pickTree(t);openCard(t);};
 $('cX').onclick=()=>{$('card').hidden=true;};
 let awake=false,lie=1,phase=0,wave=0;
-$('bWake').onclick=()=>{audio();if(awake)return;awake=true;wave=0;$('bWake').hidden=true;say(NAME?'Good morning, '+NAME:'Good morning');setTimeout(()=>route(V(HX,0,HZ+HR+2.4)),900);}; // stands up, walks out of the door, then waves
+$('bWake').onclick=()=>{audio();if(awake)return;awake=true;wave=0;if(opts.robot)setTimeout(()=>mplay('robot',.45),1600); /* the robot beeps hello: it worked while you were away */$('bWake').hidden=true;say(NAME?'Good morning, '+NAME:'Good morning');setTimeout(()=>route(V(HX,0,HZ+HR+2.4)),900);}; // stands up, walks out of the door, then waves
 $('bHome').onclick=()=>{if(!awake)return;route(V(HX+.7,0,HZ-.3));say('Home, through the front door');};
 $('bOut').onclick=()=>{const w=inside(man.position);if(!w||!awake)return;route(doorPt(w,2.2));say('Out through the door');};
 const drops=[];const curDome=()=>{const w=inside(man.position);return w&&w.dome?w.dome:null;};
 $('bWater').onclick=()=>{const d=curDome();if(!d){say('Walk into a glass house to water it, or tap a water sign over a tree.');return;}waterDome(d);};
-function waterDome(d){if(water<20){say('Not enough water: fill the tank in Your garden.');return;}water-=20;paintRes();opts.onWater&&opts.onWater(d.month);const di=domes.indexOf(d);
+function waterDome(d){if(water<20){say('Not enough water: fill the tank in Your garden.');return;}water-=20;paintRes();mplay('water',.6);setTimeout(()=>mplay('water',.45,.92),420);opts.onWater&&opts.onWater(d.month);const di=domes.indexOf(d);
  for(let i=0;i<160;i++){const a=Math.random()*6.28,r=Math.random()*(d.r-.6),p=L2W(d,Math.cos(a)*r,Math.sin(a)*r);const dr=new T.Mesh(new T.CylinderGeometry(.006,.006,.12,4),mat(0xbfe6ff,{emissive:0x4a8ac0,emissiveIntensity:.4,transparent:true,opacity:.7}));dr.position.set(p.x,1.5+Math.random()*(d.r-1.5),p.z);dr.userData.v=Math.random()*2;S.add(dr);drops.push(dr);}
  setTimeout(()=>{trees.filter(t=>t.userData.dome===di&&t.userData.wilt).forEach(t=>wilt(t,false));d.wilted=false;},1500);say('Watered the '+d.month+' glass house: 20 water');}
 $('bView').onclick=()=>{view=view==='walk'?'top':'walk';$('bView').querySelector('span').textContent=view==='walk'?'View':'Top';say(view==='top'?'Top view: see your garden and Gasim from above':'Walk view: right thumb turns the camera');};
@@ -5078,7 +5007,8 @@ function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(fra
  // footprints in the dust
  /* steps: each time one of his feet really lands, one step sound and one footprint, so walking and running sound exactly with his feet */
  {const fl=RB.ball_l||RB.foot_l,fr=RB.ball_r||RB.foot_r;if(fl&&fr&&awake&&lie===0){for(const k of['l','r']){(k==='l'?fl:fr).getWorldPosition(footP);const y=footP.y-man.position.y,f=feet[k];f.min=Math.min(f.min+dt*.002,y);
-  if(moving){if(f.up&&y<f.min+.01){f.up=false;footDown(footP,inAir);}else if(!f.up&&y>f.min+.05)f.up=true;}else f.up=false; /* tuned on his real walk and run: the sound lands on the same frame the foot touches down */}}}if(windG)windG.gain.value+=((snd?(inAir?.012:.045):0)-windG.gain.value)*Math.min(1,dt*2);if(++mapN%6===0)drawMap();
+  if(moving){if(f.up&&y<f.min+.01){f.up=false;footDown(footP,inAir);}else if(!f.up&&y>f.min+.05)f.up=true;}else f.up=false; /* tuned on his real walk and run: the sound lands on the same frame the foot touches down */}}}if(windG){windG.gain.value+=((snd&&!paused?(inAir?.12:.85):0)-windG.gain.value)*Math.min(1,dt*2);insideG.gain.value+=((snd&&!paused&&inAir?.9:0)-insideG.gain.value)*Math.min(1,dt*2); /* outside: wind; inside: the wind softly through the glass, and a quiet hum */
+  if(snd&&!paused&&awake&&lie===0&&!inAir&&now>breathAt){breathAt=now+4300+600+Math.random()*900;mplay('breath',.32,.97+Math.random()*.06);} /* his calm breathing in the helmet, never exactly the same */}if(++mapN%6===0)drawMap();
  /* (footprints are laid by footDown, where each foot lands) */
  steps.forEach(f=>f.material.opacity=Math.max(0,.4-(now-f.userData.b)/45000));
  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.userData.v+=dt*9;d.position.y-=d.userData.v*dt;if(d.position.y<.4){S.remove(d);drops.splice(i,1);}}
@@ -5391,8 +5321,8 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
     return pages[id];
   }
   const openStack = [];
-  function open(id) { const p = pages[id]; if (!p) return; p.el.hidden = false; p.el.style.animation = 'none'; void p.el.offsetWidth; p.el.style.animation = ''; openStack.push(id); (p.paint || (() => {}))(); sfx('open_001', .25); }
-  function close(id) { const p = pages[id]; if (!p || p.el.hidden) return false; p.el.hidden = true; const i = openStack.lastIndexOf(id); if (i >= 0) openStack.splice(i, 1); sfx('close_001', .2); return true; }
+  function open(id) { const p = pages[id]; if (!p) return; p.el.hidden = false; p.el.style.animation = 'none'; void p.el.offsetWidth; p.el.style.animation = ''; openStack.push(id); (p.paint || (() => {}))(); sfx('ui/open', .3); }
+  function close(id) { const p = pages[id]; if (!p || p.el.hidden) return false; p.el.hidden = true; const i = openStack.lastIndexOf(id); if (i >= 0) openStack.splice(i, 1); sfx('ui/close', .25); return true; }
   const closeTop = () => { const l = document.querySelector('.tl-cal,.ft-sheet,.ws-wrap'); if (l) { l.remove(); return true; } while (openStack.length) { if (close(openStack[openStack.length - 1])) return true; } return false; };
   const oldBack = window.focusBack;
   window.focusBack = () => closeTop() || (oldBack ? oldBack() : false);
@@ -5555,7 +5485,7 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
     S.chDone[c.id] = Date.now(); S.bonus = (S.bonus || 0) + c.r;
     if (c.plant && !(S.plants || []).includes(c.plant)) { S.plants = (S.plants || []).concat(c.plant); S.plantAt = Object.assign(S.plantAt || {}, { [c.plant]: Date.now() }); }
     S.chLog = (S.chLog || []).concat({ t: Date.now(), id: c.id, title: c.title, reward: c.r, plant: c.plant || '' }).slice(-500);
-    save(); F.paintHome(); F.buzz('goal'); sfx('confirmation_002', .45);
+    save(); F.paintHome(); F.buzz('goal'); sfx('ui/success', .5);
     F.toast('+' + c.r + ' coins' + (c.plant ? ' · ' + F.plant(c.plant).name + ' unlocked' : ''));
     CH.paint(); dot();
   }
@@ -5582,44 +5512,20 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
   const SOUNDS = [['rain', '🌧', 'Gentle rain'], ['storm', '⛈', 'Heavy rain & thunder'], ['window', '🪟', 'Rain on a window'], ['fire', '🔥', 'Crackling fire'],
     ['ocean', '🌊', 'Ocean'], ['stream', '🏞', 'Forest stream'], ['night', '🦉', 'Crickets & owls'], ['cafe', '☕', 'Café']];
   const SCENES = { 'Rainy cabin': { window: .7, fire: .55, rain: .35 }, 'Night camp': { night: .7, fire: .6 }, 'Ocean storm': { ocean: .8, storm: .5 }, 'Forest morning': { stream: .7, rain: .15 }, 'Study café': { cafe: .7, window: .3 } };
-  let AC = null, master = null, noise = {}, voices = {}, sched = null;
+  let AC = null, master = null, voices = {}, sched = null;
   const mix = () => { const S = st(); S.snd = S.snd || { on: false, v: {} }; return S.snd; };
   function ctx() {
     if (AC) return AC;
     AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination);
-    const mk = (kind, sec) => { const n = AC.sampleRate * sec, b = AC.createBuffer(2, n, AC.sampleRate);
-      for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let b0 = 0, b1 = 0, b2 = 0, last = 0;
-        for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1;
-          if (kind === 'white') d[i] = w * .5;
-          else if (kind === 'pink') { b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * .1848) * .16; }
-          else { last = (last + .02 * w) / 1.02; d[i] = last * 3.2; } } }
-      return b; };
-    noise = { white: mk('white', 6), pink: mk('pink', 8), brown: mk('brown', 8) };
     return AC;
   }
-  const src = (kind, rate) => { const s = AC.createBufferSource(); s.buffer = noise[kind]; s.loop = true; s.playbackRate.value = rate || 1; s.start(0, Math.random() * 4); return s; };
-  const filt = (type, f, q) => { const x = AC.createBiquadFilter(); x.type = type; x.frequency.value = f; if (q) x.Q.value = q; return x; };
-  const lfo = (rate, depth, target, base) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = rate; g.gain.value = depth; o.connect(g).connect(target); if (base != null) target.value = base; o.start(); return o; };
-  function burst(out, t, dur, type, f, q, vol, kind) { const s = AC.createBufferSource(); s.buffer = noise[kind || 'white']; const fl = filt(type, f, q), g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.004, dur / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(fl).connect(g).connect(out); s.start(t, Math.random() * 3, dur + .05); }
-  function tone(out, t, f, dur, vol, f2) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(out); o.start(t); o.stop(t + dur + .05); }
-  const BUILD = {
-    rain(o) { const a = src('pink'), h = filt('highpass', 500), l = filt('lowpass', 7000), g = AC.createGain(); g.gain.value = .55; a.connect(h).connect(l).connect(g).connect(o); return { tick(t) { for (let i = 0; i < 6; i++) if (Math.random() < .5) burst(o, t + Math.random() * .25, .03 + Math.random() * .03, 'bandpass', 2000 + Math.random() * 4000, 2, .08 + Math.random() * .1); }, nodes: [a] }; },
-    storm(o) { const a = src('pink', .8), l = filt('lowpass', 2600), g = AC.createGain(); g.gain.value = .9; a.connect(l).connect(g).connect(o); const r = src('brown', .7), rl = filt('lowpass', 160), rg = AC.createGain(); rg.gain.value = .35; r.connect(rl).connect(rg).connect(o); let next = AC.currentTime + 6 + Math.random() * 10;
-      return { tick(t) { if (t > next) { next = t + 18 + Math.random() * 30; const s = AC.createBufferSource(); s.buffer = noise.brown; const f = filt('lowpass', 260), gg = AC.createGain(); gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(1.8, t + .25); gg.gain.setValueAtTime(1.4, t + .9); gg.gain.exponentialRampToValueAtTime(.001, t + 6); f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(140, t + 4); s.connect(f).connect(gg).connect(o); s.start(t, Math.random() * 3, 6.2); } }, nodes: [a, r] }; },
-    window(o) { const a = src('pink'), l = filt('lowpass', 1400), g = AC.createGain(); g.gain.value = .25; a.connect(l).connect(g).connect(o); return { tick(t) { for (let i = 0; i < 3; i++) if (Math.random() < .45) { const f = 1800 + Math.random() * 3200; tone(o, t + Math.random() * .25, f, .05 + Math.random() * .05, .05 + Math.random() * .05, f * .8); } if (Math.random() < .08) burst(o, t + .1, .25, 'bandpass', 900, 1.5, .08); }, nodes: [a] }; },
-    fire(o) { const a = src('brown'), l = filt('lowpass', 520), g = AC.createGain(); g.gain.value = .9; a.connect(l).connect(g).connect(o); const m = lfo(.3, .25, g.gain, .9);
-      return { tick(t) { for (let i = 0; i < 4; i++) if (Math.random() < .55) burst(o, t + Math.random() * .25, .006 + Math.random() * .02, 'highpass', 2500 + Math.random() * 2500, .8, .25 + Math.random() * .4); if (Math.random() < .06) burst(o, t + .1, .12, 'bandpass', 600, 1, .3, 'pink'); }, nodes: [a, m] }; },
-    ocean(o) { const a = src('pink', .9), l = filt('lowpass', 900), g = AC.createGain(); a.connect(l).connect(g).connect(o); const m1 = lfo(.085, .55, g.gain, .6), m2 = lfo(.085, 650, l.frequency, 1000); const b = src('brown'), bl = filt('lowpass', 200), bg = AC.createGain(); bg.gain.value = .4; b.connect(bl).connect(bg).connect(o); return { tick() {}, nodes: [a, m1, m2, b] }; },
-    stream(o) { const out = AC.createGain(); out.gain.value = .9; out.connect(o); const ns = [];
-      [700, 1300, 2300, 3400].forEach((f, i) => { const a = src('white', .9 + i * .05), b = filt('bandpass', f, 3.5), g = AC.createGain(); g.gain.value = .25; a.connect(b).connect(g).connect(out); ns.push(a, lfo(2.5 + i * 1.7, f * .35, b.frequency, f), lfo(1.3 + i * .9, .2, g.gain, .25)); });
-      return { tick(t) { if (Math.random() < .35) tone(out, t + Math.random() * .2, 600 + Math.random() * 900, .08, .03, 1400 + Math.random() * 900); }, nodes: ns }; },
-    night(o) { const a = src('pink', .5), l = filt('lowpass', 600), g = AC.createGain(); g.gain.value = .12; a.connect(l).connect(g).connect(o); let owl = AC.currentTime + 8 + Math.random() * 10, chirp = 0;
-      return { tick(t) { if (t > chirp) { chirp = t + .9 + Math.random() * 1.6; const f = 4300 + Math.random() * 500, n = 3 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) tone(o, t + i * .07, f, .045, .035); if (Math.random() < .5) { const f2 = 5200 + Math.random() * 300; for (let i = 0; i < n; i++) tone(o, t + .4 + i * .06, f2, .04, .02); } }
-        if (t > owl) { owl = t + 22 + Math.random() * 25; tone(o, t, 410, .35, .12, 370); tone(o, t + .55, 400, .7, .12, 340); tone(o, t + 1.5, 395, .3, .08, 360); } }, nodes: [a] }; },
-    cafe(o) { const out = AC.createGain(); out.gain.value = .8; out.connect(o); const ns = [];
-      [380, 620, 950, 1500].forEach((f, i) => { const a = src('pink', .95 + i * .03), b = filt('bandpass', f, 1.4), g = AC.createGain(); g.gain.value = .18; a.connect(b).connect(g).connect(out); ns.push(a, lfo(.35 + i * .23, .14, g.gain, .18), lfo(.6 + i * .3, f * .25, b.frequency, f)); });
-      return { tick(t) { if (Math.random() < .05) { const f = 2600 + Math.random() * 2400; tone(out, t + Math.random() * .2, f, .4, .025); tone(out, t + Math.random() * .2, f * 1.52, .3, .012); } if (Math.random() < .03) burst(out, t + .1, .08, 'bandpass', 1800, 2, .05); }, nodes: ns }; }
-  };
+  // the focus sounds are real recordings (assets/sfx/ambient), each a seamless 5-minute loop, all set to the same calm loudness
+  const AMB = {};
+  function ambBuf(id) { if (AMB[id]) return AMB[id]; return (AMB[id] = fetch('assets/sfx/ambient/' + id + '.ogg').then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => AC.decodeAudioData(a, ok, no))).catch(e => { delete AMB[id]; throw e; })); }
+  const BUILD = {};
+  SOUNDS.forEach(([id]) => { BUILD[id] = o => { const v = { tick() {}, nodes: [] }, g = AC.createGain(); g.gain.value = 1.5; g.connect(o);
+    ambBuf(id).then(b => { if (v.dead) return; const s = AC.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(0, Math.random() * b.duration); v.nodes.push(s); }).catch(() => {});
+    v.nodes.push({ stop() { v.dead = true; } }); return v; }; });
   function voice(id, on) {
     const v = voices[id];
     if (on && !v) { ctx(); const g = AC.createGain(); g.gain.value = 0; g.connect(master); const b = BUILD[id](g); voices[id] = { g, b }; g.gain.linearRampToValueAtTime(mix().v[id] || .6, AC.currentTime + 1.2); }
@@ -5641,7 +5547,7 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
     SN.body.innerHTML = '<div class="fx-sec">Scenes</div><div class="fx-chips">' + Object.keys(SCENES).concat(Object.keys(mine)).map(n => '<button class="fx-chip" data-sc="' + esc(n) + '">' + esc(n) + '</button>').join('') + '<button class="fx-chip" data-save="1">+ Save this mix</button></div>' +
       '<div class="fx-sec">Mix</div><div class="fx-card" style="padding:4px 14px">' + SOUNDS.map(([id, ic, name]) => { const v = m.v[id] || 0; return '<div class="sn-row' + (v > 0 ? ' on' : '') + '"><button class="sn-ic" data-t="' + id + '" aria-label="' + name + '">' + ic + '</button><span class="sn-name">' + name + '</span><input type="range" min="0" max="100" value="' + Math.round((v || 0) * 100) + '" data-v="' + id + '" aria-label="' + name + ' volume"></div>'; }).join('') + '</div>' +
       '<label class="ft-sw"><span>Fade out when a sit ends<small>The sounds soften over 6 seconds</small></span><input type="checkbox" id="snFade"' + (m.fade !== false ? ' checked' : '') + '><i></i></label>' +
-      '<p class="hint" style="text-align:start;margin-top:14px;color:var(--muted);font-size:12.5px;line-height:1.5">Made live on your phone, so they never repeat. They keep playing in Deep focus. On some phones Android pauses them when the screen turns off.</p>';
+      '<p class="hint" style="text-align:start;margin-top:14px;color:var(--muted);font-size:12.5px;line-height:1.5">Real recordings, looped so you never hear where they start again. The first time you pick one it downloads (about 4 MB), then it works offline. They keep playing in Deep focus. On some phones Android pauses them when the screen turns off.</p>';
     $('snFade').onchange = e => { m.fade = e.target.checked; save(); };
   }
   SN.paint = paintSN;
@@ -5770,7 +5676,7 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
     let ht = null, hb = null, held = false;
     const cancel = () => { clearTimeout(ht); ht = null; if (hb) hb.classList.remove('fx-hold'); hb = null; };
     dzt.addEventListener('pointerdown', e => { const b = e.target.closest('[data-type]'); if (!b || b.dataset.type === 'other') return; // done items can be held too: that takes back a quick mark held = false; hb = b; b.classList.add('fx-hold');
-      ht = setTimeout(() => { held = true; const id = b.dataset.type; b.classList.remove('fx-hold'); if (F.dhikrOutside(id)) { F.buzz('goal'); sfx('confirmation_001', .4); F.toast('Marked done'); } else if (F.dhikrUnmark(id)) { F.buzz('tap'); F.toast('Unmarked'); } else F.toast('Already done for now'); hb = null; }, 900); });
+      ht = setTimeout(() => { held = true; const id = b.dataset.type; b.classList.remove('fx-hold'); if (F.dhikrOutside(id)) { F.buzz('goal'); sfx('ui/success', .5); F.toast('Marked done'); } else if (F.dhikrUnmark(id)) { F.buzz('tap'); F.toast('Unmarked'); } else F.toast('Already done for now'); hb = null; }, 900); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => dzt.addEventListener(ev, cancel));
     dzt.addEventListener('contextmenu', e => { if (e.target.closest('[data-type]')) e.preventDefault(); });
     dzt.addEventListener('click', e => { if (held) { held = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
@@ -5796,16 +5702,16 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
   }
   const spend = n => { const S = st(); S.spent = (S.spent || 0) + n; };
   care.addEventListener('click', e => { const b = e.target.closest('[data-mc]'); if (!b || b.disabled) return; const m = M(), c = F.coins(), k = b.dataset.mc;
-    if (k === 'buy' && c >= 10) { spend(10); m.tank = Math.min(cap(), (m.tank || 0) + 20); sfx('drop_002', .4); }
-    if (k === 'up') { const up = 150 * ((m.tankLv || 0) + 1); if (c < up) return; spend(up); m.tankLv = (m.tankLv || 0) + 1; sfx('confirmation_001', .4); }
-    if (k === 'robot' && c >= 50) { spend(50); m.robotUntil = Math.max(Date.now(), m.robotUntil || 0) + 30 * 864e5; sfx('confirmation_001', .4); }
-    if (k === 'sell' && marketOpen() && m.fruit > 0) { const S = st(); S.bonus = (S.bonus || 0) + m.fruit * 2; F.toast('Sold ' + m.fruit + ' fruit · +' + m.fruit * 2 + ' coins'); m.fruit = 0; sfx('confirmation_002', .4); }
+    if (k === 'buy' && c >= 10) { spend(10); m.tank = Math.min(cap(), (m.tank || 0) + 20); sfx('ui/coins', .45); setTimeout(() => sfx('ui/drop', .4), 180); }
+    if (k === 'up') { const up = 150 * ((m.tankLv || 0) + 1); if (c < up) return; spend(up); m.tankLv = (m.tankLv || 0) + 1; sfx('ui/coins', .5); }
+    if (k === 'robot' && c >= 50) { spend(50); m.robotUntil = Math.max(Date.now(), m.robotUntil || 0) + 30 * 864e5; sfx('ui/coins', .5); }
+    if (k === 'sell' && marketOpen() && m.fruit > 0) { const S = st(); S.bonus = (S.bonus || 0) + m.fruit * 2; F.toast('Sold ' + m.fruit + ' fruit · +' + m.fruit * 2 + ' coins'); m.fruit = 0; sfx('ui/coins', .5); }
     save(); F.haptic(); F.paintHome(); paintCare(); });
   if (garden) new MutationObserver(() => { if (!garden.hidden) paintCare(); }).observe(garden, { attributes: true, attributeFilter: ['hidden'] });
   F.on('zikrDay', () => { const m = M(); m.deco = Math.min(300, (m.deco || 0) + 3); save(); });
 
   // soft sounds on the main buttons
-  document.addEventListener('click', e => { const b = e.target.closest('#startBtn,#doneBtn,.dr-item,.fx-chip,.fx-btn'); if (b) sfx(b.id === 'startBtn' ? 'select_001' : 'toggle_001', .16); }, true);
+  document.addEventListener('click', e => { const b = e.target.closest('#startBtn,#doneBtn,.dr-item,.fx-chip,.fx-btn,.switch,[role=switch],.ft-sw'); if (b) sfx(b.matches('.switch,[role=switch],.ft-sw') ? 'ui/toggle' : 'ui/tap', .22); }, true);
 })();
 
 (() => {

@@ -37,7 +37,7 @@ public class BellService extends Service {
         if (kind == null || "off".equals(s.sound)) {
             done();
         } else {
-            play(Engine.sound(s.sound, end), end ? 1f : Engine.START.equals(kind) ? .45f : .4f);
+            play(Engine.sound(kind), end ? 1f : .8f);
         }
         return START_NOT_STICKY;
     }

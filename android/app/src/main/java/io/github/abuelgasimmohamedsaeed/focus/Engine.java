@@ -205,15 +205,11 @@ final class Engine {
         v.vibrate(e, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
     }
 
-    /** The recorded bell for a sound name: the single strike, or the full ending with its repeats. */
-    static int sound(String name, boolean end) {
-        switch (name == null ? "ring" : name) {
-            case "temple": return end ? R.raw.end_temple : R.raw.bell_temple;
-            case "bowl": return end ? R.raw.end_bowl : R.raw.bell_bowl;
-            case "tingsha": return end ? R.raw.end_tingsha : R.raw.bell_tingsha;
-            case "hand": return end ? R.raw.end_hand : R.raw.bell_hand;
-            default: return end ? R.raw.end_ring : R.raw.bell_ring;
-        }
+    /** The recorded bell for each moment: the start, an interval (the softer half bell), or the end (struck twice). */
+    static int sound(String kind) {
+        if (END.equals(kind)) return R.raw.bell_end;
+        if (INTERVAL.equals(kind)) return R.raw.bell_half;
+        return R.raw.bell_start;
     }
 
     private static int color(String hex) {

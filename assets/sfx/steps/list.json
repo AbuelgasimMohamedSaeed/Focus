@@ -1,6 +1,27 @@
 {
-  "dust-walk": [],
-  "dust-run": [],
-  "floor-walk": [],
-  "floor-run": []
+ "dust-walk": [
+  "1.ogg",
+  "2.ogg",
+  "3.ogg",
+  "4.ogg"
+ ],
+ "dust-run": [
+  "1.ogg",
+  "2.ogg",
+  "3.ogg",
+  "4.ogg"
+ ],
+ "floor-walk": [
+  "1.ogg",
+  "2.ogg",
+  "3.ogg",
+  "4.ogg"
+ ],
+ "floor-run": [
+  "1.ogg",
+  "2.ogg",
+  "3.ogg",
+  "4.ogg",
+  "5.ogg"
+ ]
 }

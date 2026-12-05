@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05.12
+- New sounds everywhere, all real recordings Gasim chose, cleaned and levelled:
+  - The sit: new start bell, new end bell (rings twice, the second softer), new tick-tock clock. Android uses the same bells.
+  - Focus sounds: rain, storm, rain on a window, fire, ocean, stream, night, café are now real recordings, each a seamless 5-minute loop.
+  - Buttons: new open, close, tap, switch, success, coins and water sounds.
+  - Mars: wind outside, a quiet hum inside the glass houses, his breathing in the helmet, door hiss, watering, picking fruit, the robot, and footsteps (dust and floor, walk and run).
+- Removed all the old sounds (the old button files, the made-by-code bells, clock, focus sounds and Mars wind).
+
 
 
 
