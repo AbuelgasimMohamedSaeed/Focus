@@ -18,6 +18,16 @@
 
 
 
+## 2026-12-05 · web (9) + Android app
+- Mars glass houses: each week is a square bed. Its trees stand in rows, each with clear soil around it (leaves never touch), and the square grows with more trees. The glass houses grow to hold them and stand round the base on flat ground.
+- Tap a week's bed (from beside it or anywhere) to choose that week, not only the Week buttons. Empty weeks open too ("no trees here yet"). The chosen bed gets a soft light along its edge.
+- Signs over the trees, like a garden game: a drop when the glass house is thirsty, a fruit when a tree is ripe. One tap waters or picks, no walking needed. The robot also picks ripe fruit when charged.
+- Steps: the old made-up step sound is gone. A step now happens exactly when each foot lands (sound + footprint). Add your own step sounds in assets/sfx/steps (see README there); until then steps are silent.
+- Mars fills the whole phone screen in the Android app (no bars, drawn under the camera hole; buttons stay clear of it). Needs the new app version.
+- Week view: straight, the whole bed fits below the Week bar, only that week's signs show; tree card opens below the bar.
+- Waking screen: glass houses are close; no joystick while Gasim sleeps.
+- Sit page trees: pine has small cones under its branches (no more "eggs"); fruit hangs on short stalks all round the crown, not in a row on top.
+
 ## 2026-12-05 · web (8)
 - Mars: the camera locks in behind Gasim and faces the way he walks, whichever way you send him. He walks straight, never spins. Drag to look around yourself, and it returns behind him once you let go.
 - Mars glass houses: every tree stands alone in a line down its bed, with clear soil between the leaves of one tree and the next (they never touch). Beds grow as long as needed.

@@ -74,6 +74,25 @@ public class MainActivity extends Activity {
     /** Shape of the mini window's page area: 210 wide by 176 high. */
     private static final float RATIO = 210f / 176f;
 
+    boolean immersive;
+
+    /** Mars fills the whole screen like a game: no status bar, no navigation bar, drawn under the camera hole too. A swipe from the edge shows the bars for a moment. */
+    void immersive(boolean on) {
+        immersive = on;
+        android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+        lp.layoutInDisplayCutoutMode = on ? android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                : android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+        getWindow().setAttributes(lp);
+        WindowInsetsController c = getWindow().getInsetsController();
+        if (c != null) {
+            if (on) {
+                c.hide(WindowInsets.Type.systemBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            } else c.show(WindowInsets.Type.systemBars());
+        }
+        root.requestApplyInsets();
+    }
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -90,6 +109,11 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(Color.TRANSPARENT); // until the page paints, the colours behind it show
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         root.setOnApplyWindowInsetsListener((v, insets) -> {
+            // Mars draws edge to edge, even under the camera hole; the page is told where the hole is so buttons stay clear of it
+            Insets cut = insets.getInsets(WindowInsets.Type.displayCutout());
+            float d = getResources().getDisplayMetrics().density;
+            web.evaluateJavascript("(function(s){s.setProperty('--cut-l','" + (immersive ? cut.left / d : 0) + "px');s.setProperty('--cut-r','" + (immersive ? cut.right / d : 0) + "px');})(document.documentElement.style)", null);
+            if (immersive) { v.setPadding(0, 0, 0, 0); return WindowInsets.CONSUMED; }
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             Insets ime = insets.getInsets(WindowInsets.Type.ime());
             v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));

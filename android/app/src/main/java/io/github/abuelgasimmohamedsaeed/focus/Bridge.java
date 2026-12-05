@@ -32,12 +32,15 @@ final class Bridge {
         return true;
     }
 
-    /** Mars, the 3D garden, plays sideways like a game: true turns the phone to landscape, false lets it turn freely again. */
+    /** Mars, the 3D garden, plays sideways and full screen like a game: true turns the phone to landscape and hides the phone's bars, false brings everything back. */
     @JavascriptInterface
     public void landscape(boolean on) {
-        activity.runOnUiThread(() -> activity.setRequestedOrientation(on
-                ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED));
+        activity.runOnUiThread(() -> {
+            activity.setRequestedOrientation(on
+                    ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+            activity.immersive(on); // and the whole screen, edge to edge
+        });
     }
 
     /** Automatic backup to Download › Focus backups. */

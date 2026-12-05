@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.8">
+<meta name="focus-build" content="2026-12-05.9">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -1389,7 +1389,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
 #mw .msg{position:absolute;left:12px;right:136px;top:30px;color:#fff;font-size:12px;opacity:.92;text-shadow:0 1px 3px #000;pointer-events:none}
 #mw .bar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #mw .bar button{background:rgba(20,12,24,.62);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer}
-#mw .card{position:absolute;left:50%;top:54px;transform:translateX(-50%);width:min(260px,84%);background:rgba(18,14,24,.88);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.5}
+#mw .card{position:absolute;left:50%;top:calc(176px + env(safe-area-inset-top,0px));z-index:5;transform:translateX(-50%);width:min(260px,84%);background:rgba(18,14,24,.88);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.5}
 #mw .card[hidden]{display:none}
 #mw .card b{font-size:14px;font-weight:600;display:block}
 #mw .card .row{display:flex;gap:6px;margin-top:8px}
@@ -1398,6 +1398,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
 #mw #m_joy{position:absolute;left:22px;bottom:58px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);pointer-events:none;display:none}
 #mw #m_joy i{position:absolute;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55)}
 #mw #m_tag{position:absolute;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#222;font-size:12px;font-weight:600;transform:translate(-50%,-100%);pointer-events:none;display:none}
+/* full screen on phones: buttons keep clear of the camera hole (the app tells the page where it is) */
+#mw .mb-back,#mw .hud,#mw .msg,#mw #m_joy{margin-left:var(--cut-l,0px)}#mw .dock,#mw #m_map{margin-right:var(--cut-r,0px)}#mw .hud{margin-right:var(--cut-r,0px)}
 @media (min-width:1100px) and (min-height:700px){#mw .dock{transform:scale(1.25);transform-origin:bottom right}#mw .mb-back{transform:scale(1.2);transform-origin:top left}#mw .m-wks{transform:translateX(-50%) scale(1.15);transform-origin:top center}#mw .hud,#mw .msg{font-size:14px}}
 @media (min-width:1700px) and (min-height:900px){#mw .dock{transform:scale(1.45)}#mw .m-wks{transform:translateX(-50%) scale(1.3)}}
 #mw.tall .m-wks{top:calc(92px + env(safe-area-inset-top,0px))}
@@ -4565,7 +4567,7 @@ let AC=null,noiseBuf=null,windG=null,snd=true,wasH=false,lastSg=1,mapN=0;
 function audio(){if(AC||!snd)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noiseBuf=b;
  const src=AC.createBufferSource();src.buffer=b;src.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=360;windG=AC.createGain();windG.gain.value=0;src.connect(f).connect(windG).connect(AC.destination);src.start();}catch(e){AC=null;}}
 function burst(freq,dur,vol,type){if(!AC||!snd||paused)return;try{const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq;const g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f).connect(g).connect(AC.destination);s.start(t,Math.random()*1.5);s.stop(t+dur);}catch(e){}}
-const stepSnd=inside=>burst(inside?1500:750,inside?.07:.11,inside?.09:.13),hiss=()=>burst(2600,.7,.07,'highpass');const NAME=opts.name||'',BASE=NAME?NAME+"'s base":'My base';
+hiss=()=>burst(2600,.7,.07,'highpass');const NAME=opts.name||'',BASE=NAME?NAME+"'s base":'My base';
 const box=document.getElementById('mw'),$=id=>document.getElementById('m_'+id),W=()=>box.clientWidth,H=()=>box.clientHeight;
 const say=t=>$('msg').textContent=t;
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0),ONE=V(1,1,1);
@@ -4662,8 +4664,23 @@ const atmo=new T.Mesh(new T.SphereGeometry(26*1.05,64,32),new T.ShaderMaterial({
 atmo.position.copy(earth.position);S.add(atmo);
 if(opts.tex&&opts.tex.earth){const et=opts.tex.earth;et.encoding=T.LinearEncoding;et.anisotropy=ANI;et.needsUpdate=true;earthU.map.value=et;} // NASA's Blue Marble (the shader does the colour maths itself); drawn clouds on top
 const stars=new T.Points(sg,new T.PointsMaterial({color:0xffffff,size:.7,transparent:true,opacity:0,fog:false}));S.add(stars);
-// ground: flat around the base, dunes beyond
-const FL=(x,z)=>Math.min(1,Math.max(0,(Math.hypot(x,z-8)-56)/24));
+const HX=0,HZ=-9,HR=2.6;const cls=m=>m<30?'small':m<50?'med':'big';
+const X0=2.2,GAP=2.6,CR={small:.72,med:1.08,big:1.85},CG=.6,BM=.55; /* each week is a square bed. Its trees stand on a grid, each in its own square of soil: the leaves (CR = crown radius) never reach the next tree's, with a clear strip (CG) between. More trees make a bigger square, and the glass house grows to hold it: we have the whole planet */
+function bedGrid(it){const n=it.length;if(!n)return{S:4,cells:[]};
+ /* rows like shelves: the biggest trees first, each tree takes its own crown width plus a clear strip, rows are as deep as their biggest tree. The bed stays square and only as big as its trees need */
+ const d=it.map(t=>2*CR[cls(t.min)]+CG),target=Math.sqrt(d.reduce((a,v)=>a+v*v,0))*1.15,rows=[];let cur=null;
+ d.forEach((w,q)=>{if(!cur||cur.w+w>target+1e-6&&cur.items.length){cur={w:0,h:0,items:[]};rows.push(cur);}cur.items.push(q);cur.w+=w;cur.h=Math.max(cur.h,w);});
+ const W=Math.max(...rows.map(r=>r.w)),Hh=rows.reduce((a,r)=>a+r.h,0),S=Math.max(4,Math.max(W,Hh)+2*BM-CG*.5),cells=new Array(n);let z=Hh/2;
+ rows.forEach(r=>{const zc=z-r.h/2;let x=-r.w/2;r.items.forEach(q=>{cells[q]=[x+d[q]/2,zc];x+=d[q];});z-=r.h;});return{S,cells};}
+function lay(list){const wk=[1,2,3,4].map(w=>{const it=list.filter(t=>t.week===w),big=it.filter(t=>cls(t.min)==='big'),pots=it.filter(t=>cls(t.min)!=='big'),gr=bedGrid(big.concat(pots));return{w,it,big,pots,S:gr.S,cells:gr.cells,L:gr.S};});
+ const colL=wk[0].S+GAP+wk[1].S,colR=wk[2].S+GAP+wk[3].S,half=Math.max(colL,colR)/2,wx=X0+Math.max(wk[0].S,wk[1].S,wk[2].S,wk[3].S),r=Math.max(10,Math.hypot(wx+1.4,half+1.4)+.6);return{wk,colL,colR,half,r};}
+const MONTHS=opts.months.map(m=>[m.name,m.list,!!m.wilted]),LAYS=MONTHS.map(m=>lay(m[1]));
+/* the glass houses stand round the base on flat ground, the newest straight ahead of the door, the others to its sides; when a ring is full the next ring starts further out */
+const PLACES=(()=>{const out=[],mr=Math.max(10,...LAYS.map(l=>l.r));let Rr=HR+12+mr,L=0,Rt=0;LAYS.forEach(l=>{const w=a=>2*Math.asin(Math.min(1,(a+6)/Rr));let a;
+ if(!out.length||out[out.length-1].ring!==Rr){a=0;L=-w(l.r)/2;Rt=w(l.r)/2;}else if(Rt+w(l.r)<=-(L-w(l.r))){a=Rt+w(l.r)/2;Rt+=w(l.r);}else{a=L-w(l.r)/2;L-=w(l.r);}
+ if(Math.abs(a)>2.0){Rr+=2*mr+12;a=0;L=-w(l.r)/2;Rt=w(l.r)/2;}out.push({x:HX+Math.sin(a)*Rr,z:HZ+Math.cos(a)*Rr,r:l.r,ring:Rr});});return out;})();
+// ground: flat around the base and under every glass house, dunes beyond
+const FL=(x,z)=>{let f=Math.min(1,Math.max(0,(Math.hypot(x,z-8)-56)/24));for(const q of PLACES)f=Math.min(f,Math.max(0,(Math.hypot(x-q.x,z-q.z)-q.r-3)/16));return f;};
 const gh=(x,z)=>{const f=FL(x,z);return(Math.sin(x*.13)*Math.cos(z*.11)*2+Math.sin(x*.37+z*.29)*.6)*f+f*f*2.4;};
 const gGeo=new T.PlaneGeometry(320,320,200,200);gGeo.rotateX(-Math.PI/2);const gp=gGeo.attributes.position,gc=[];
 for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);gp.setY(i,gh(x,z));const k=.88+Math.sin(x*.21)*Math.cos(z*.17)*.08+Math.sin(x*1.3+z)*.03;gc.push(k,k*.97,k*.95);}
@@ -4676,7 +4693,7 @@ const solids=[]; // things he bumps into: bench, tank, panels, rovers, rocks...
 const rockM=new T.MeshStandardMaterial({map:marsT,bumpMap:noiseT,bumpScale:.03,color:C(0x9a5638),roughness:.95,flatShading:true});
 for(let i=0;i<140;i++){const a=i*2.39996,r=62+((i*37)%80)/1.1,s=.15+((i*13)%10)/11;const g=new T.IcosahedronGeometry(s,1),p=g.attributes.position;
  for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k),f=1+.22*Math.sin(x*9/s+i)*Math.cos(z*7/s)+.12*Math.sin(y*11/s);p.setXYZ(k,x*f,y*f*.62,z*f);}g.computeVertexNormals();
- const m=new T.Mesh(g,rockM);const px=Math.cos(a)*r,pz=Math.sin(a)*r-2;m.position.set(px,gh(px,pz)+s*.12,pz);m.rotation.y=i;m.castShadow=true;m.receiveShadow=true;S.add(m);}
+ const px=Math.cos(a)*r,pz=Math.sin(a)*r-2;if(PLACES.some(q=>Math.hypot(px-q.x,pz-q.z)<q.r+4))continue;const m=new T.Mesh(g,rockM);m.position.set(px,gh(px,pz)+s*.12,pz);m.rotation.y=i;m.castShadow=true;m.receiveShadow=true;S.add(m);}
 // dust in the air
 const dg=new T.BufferGeometry(),dp=[];for(let i=0;i<400;i++)dp.push((Math.random()-.5)*60,Math.random()*6,(Math.random()-.5)*60);dg.setAttribute('position',new T.Float32BufferAttribute(dp,3));
 const dust=new T.Points(dg,new T.PointsMaterial({color:C(0xf3c49a),size:.06,transparent:true,opacity:.55}));S.add(dust);
@@ -4692,7 +4709,7 @@ const white=new T.MeshStandardMaterial({map:panelT,roughness:.5,metalness:.05}),
 const woodM=new T.MeshStandardMaterial({map:woodT,roughness:.85}),stoneM=new T.MeshStandardMaterial({map:gravelT,color:C(0xd8d0c6),roughness:.95});
 const occ=[];function addOcc(meshes,mats){const o={meshes,mats,f:1,t:1};meshes.forEach(m=>m.userData.occ=o);occ.push(o);return o;}
 // ---------- home base ----------
-const HX=0,HZ=-9,HR=2.6,walls=[];
+const walls=[];
 const house=new T.Group();house.position.set(HX,0,HZ);S.add(house);
 const hullM=white.clone();const hull=new T.Mesh(new T.CylinderGeometry(HR,HR,2.1,64,1,true,.25,Math.PI*2-.5),hullM);hull.position.y=1.05;hull.rotation.y=Math.PI/2;
 const cap=new T.Mesh(new T.SphereGeometry(HR,64,20,0,Math.PI*2,0,Math.PI/2),hullM);cap.position.y=2.1;
@@ -4750,7 +4767,7 @@ const lemonGeo=merge([paint(lathe([[.001,-1.4],[.14,-1.3],[.46,-1.08],[.8,-.68],
 const fruitMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.32,bumpMap:noiseT,bumpScale:.0015});
 const POT={small:{s:.36,pot:1,depth:3},med:{s:.56,pot:1.45,depth:3},big:{s:1,pot:0,depth:4}};
 const potGeo=lathe([[.001,0],[.13,0],[.15,.02],[.19,.29],[.22,.3],[.225,.35],[.2,.355],[.195,.32],[.001,.32]],1,28);
-const trees=[],tapTargets=[],fallers=[];
+const trees=[],tapTargets=[],fallers=[],bedTaps=[];
 function makeTree(info){seed=info.seed;const K=KINDS[info.kind],P=POT[info.cls],s=P.s,dead=!!info.dead,g=new T.Group(),geos=[],tips=[];
  let base=0,potMesh=null;if(P.pot){const pot=potMesh=new T.Mesh(potGeo,new T.MeshStandardMaterial({map:terraT,roughness:.85}));pot.scale.setScalar(P.pot);g.add(sh(pot));const sl=new T.Mesh(new T.CircleGeometry(.195*P.pot,24),new T.MeshStandardMaterial({map:soilT,roughness:1}));sl.rotation.x=-Math.PI/2;sl.position.y=.32*P.pot;sl.receiveShadow=true;g.add(sl);base=.32*P.pot;}
  const depth=P.depth-(dead?1:0);
@@ -4780,17 +4797,13 @@ function makeTree(info){seed=info.seed;const K=KINDS[info.kind],P=POT[info.cls],
   for(let i=0;i<n;i++){const a=rnd()*6.28,r=.15+rnd()*.5*Math.max(.6,s);d.position.set(Math.cos(a)*r,base+.012,Math.sin(a)*r);d.rotation.set(-Math.PI/2+(rnd()-.5)*.6,0,rnd()*6.28);d.scale.setScalar(Math.max(.7,s));d.updateMatrix();dl.setMatrixAt(i,d.matrix);dl.setColorAt(i,C(['#9a7a4c','#7d5e36','#b08d5a','#6e5130'][i%4]));}
   for(let i=0;i<6;i++){const t=tips[(rnd()*tips.length)|0];d.position.copy(t.p);d.rotation.set(rnd()*3,rnd()*3,rnd()*3);d.scale.setScalar(Math.max(.7,s)*.9);d.updateMatrix();dl.setMatrixAt(n+i,d.matrix);dl.setColorAt(n+i,C('#8a6a3e'));}
   dl.castShadow=true;g.add(dl);}
- const hh=(2.9*s+base)*(dead?.8:1),hit=new T.Mesh(new T.CylinderGeometry(Math.max(.35,.75*s),Math.max(.35,.75*s),hh,8),new T.MeshBasicMaterial({visible:false}));hit.position.y=hh/2;g.add(hit);hit.userData.tree=g;tapTargets.push(hit);
+ const hh=(2.9*s+base)*(dead?.8:1),hit=new T.Mesh(new T.CylinderGeometry(Math.max(.35,.75*s),Math.max(.35,.75*s),hh,8),new T.MeshBasicMaterial({visible:false}));hit.position.y=hh/2;g.add(hit);hit.userData.tree=g;tapTargets.push(hit);u.top=hh;
  Object.assign(u,{leaves,fruit,bloom,wood,barkM,lm});g.userData=u;addOcc([wood].concat(leaves?[leaves]:[],potMesh?[potMesh]:[]),[barkM,lm].concat(potMesh?[potMesh.material]:[]));trees.push(g);updFruit(g);return g;}
 function updFruit(t){const u=t.userData;if(u.fruit)u.fruit.visible=!u.wilt&&Date.now()>=u.ripeAt;}
 function wilt(t,on){const u=t.userData;if(u.dead||!u.leaves)return;u.wilt=on;t.rotation.z=on?.1:0;const tmp=C('#8c7f40');u.leafCols.forEach((c,i)=>u.leaves.setColorAt(i,on?c.clone().lerp(tmp,.75):c));u.leaves.instanceColor.needsUpdate=true;if(u.bloom)u.bloom.visible=!on;updFruit(t);}
 // ---------- glass houses: they grow with the trees ----------
 const glassM=new T.MeshPhysicalMaterial({color:C(0xe6f6ff),transparent:true,opacity:.13,roughness:.03,metalness:0,clearcoat:1,clearcoatRoughness:.05,side:T.DoubleSide,depthWrite:false});
-const domes=[];const cls=m=>m<30?'small':m<50?'med':'big';
-const BW=4.4,X0=2.2,GAP=2.6,CR={small:.72,med:1.08,big:1.85},CG=.6,BM=.5; // every tree stands alone in a line down its bed: its leaves (CR = crown radius) never reach the next tree's, with a clear strip of soil (CG) between them. Beds are as long as they need to be: we have the whole planet
-const bedRow=it=>{const z=[];let at=BM,prev=null;it.forEach(t=>{const r=CR[cls(t.min)];at+=prev===null?r:prev+CG+r;z.push(at);prev=r;});return{z,L:Math.max(4,prev===null?4:at+prev+BM)};};
-function lay(list){const wk=[1,2,3,4].map(w=>{const it=list.filter(t=>t.week===w),big=it.filter(t=>cls(t.min)==='big'),pots=it.filter(t=>cls(t.min)!=='big');const row=bedRow(big.concat(pots));return{w,it,big,pots,row,L:row.L};});
- const colL=wk[0].L+GAP+wk[1].L,colR=wk[2].L+GAP+wk[3].L,half=Math.max(colL,colR)/2,r=Math.max(10,Math.hypot(X0+BW+2,half+3));return{wk,colL,colR,half,r};}
+const domes=[];
 function dome(cx,cz,month,list,wilted){const gap=GAP;const {wk,colL,colR,half,r}=lay(list);
  const g=new T.Group();const dir=V(HX-cx,0,HZ-cz).normalize();g.position.set(cx,0,cz);g.rotation.y=Math.atan2(dir.x,dir.z);S.add(g);
  const floor=new T.Mesh(new T.CylinderGeometry(r,r,.12,64),new T.MeshStandardMaterial({map:gravelT,roughness:1}));floor.material.map=gravelT.clone();floor.material.map.needsUpdate=true;floor.material.map.repeat.set(r*.8,r*.8);floor.position.y=.06;floor.receiveShadow=true;g.add(floor);
@@ -4810,22 +4823,22 @@ function dome(cx,cz,month,list,wilted){const gap=GAP;const {wk,colL,colR,half,r}
  // central stone path
  for(let z=dz-.2;z>-half-.6;z-=.55){const st=new T.Mesh(new T.CylinderGeometry(.36,.38,.07,9),stoneM);st.position.set(Math.sin(z*3)*.04,.15,z);st.rotation.y=z*1.7;st.receiveShadow=true;g.add(st);}
  const beds=[];let ti=0;
- wk.forEach((b,i)=>{const side=i<2?-1:1,first=i%2===0,colLen=side<0?colL:colR,z0=colLen/2-(first?0:wk[i-1].L+gap),zc=z0-b.L/2,xc=side*(X0+BW/2);
-  const soil=new T.Mesh(new T.BoxGeometry(BW,.32,b.L),new T.MeshStandardMaterial({map:soilT,bumpMap:soilT,bumpScale:.02,roughness:1}));soil.material.map=soilT.clone();soil.material.map.needsUpdate=true;soil.material.map.repeat.set(1,b.L/1.7);soil.position.set(xc,.28,zc);soil.receiveShadow=true;g.add(soil);
+ wk.forEach((b,i)=>{const side=i<2?-1:1,first=i%2===0,colLen=side<0?colL:colR,z0=colLen/2-(first?0:wk[i-1].S+gap),zc=z0-b.S/2,BW=b.S,xc=side*(X0+BW/2);
+  const soil=new T.Mesh(new T.BoxGeometry(BW,.32,b.L),new T.MeshStandardMaterial({map:soilT,bumpMap:soilT,bumpScale:.02,roughness:1}));soil.material.map=soilT.clone();soil.material.map.needsUpdate=true;soil.material.map.repeat.set(BW/4.4,b.L/4.4);soil.userData.bed=b.w;soil.userData.dome=domes.length;bedTaps.push(soil);
+  const glow=new T.Mesh(merge([[0,b.L/2+.06,BW+.36,.12],[0,-b.L/2-.06,BW+.36,.12],[BW/2+.06,0,.12,b.L+.36],[-BW/2-.06,0,.12,b.L+.36]].map(([ex,ez,ew,el])=>{const q=new T.BoxGeometry(ew,.04,el);q.translate(xc+ex,.52,zc+ez);return q;})),new T.MeshBasicMaterial({color:0xffe7a0,transparent:true,opacity:.9}));glow.visible=false;g.add(glow); /* the soft line that lights up round the week you chose */soil.position.set(xc,.28,zc);soil.receiveShadow=true;g.add(soil);
   [[0,b.L/2,BW+.1,.07],[0,-b.L/2,BW+.1,.07],[BW/2,0,.07,b.L],[-BW/2,0,.07,b.L]].forEach(([ex,ez,ew,el])=>{const e=new T.Mesh(new T.BoxGeometry(ew,.4,el),woodM);e.position.set(xc+ex,.3,zc+ez);g.add(sh(e));});
   const ws=sign('Week '+b.w,.55);ws.position.set(side*(X0+.1),.75,zc+b.L/2+.12);ws.rotation.y=0;g.add(ws);const stake=new T.Mesh(new T.BoxGeometry(.04,.5,.04),woodM);stake.position.set(side*(X0+.1),.5,zc+b.L/2+.11);g.add(stake);
-  b.big.forEach((info,k)=>{const t=makeTree(Object.assign({seed:11+ti++*31,cls:'big'},info));const z=zc+b.L/2-b.row.z[k];t.position.set(xc,.44,z);t.userData.local=V(xc,0,z);t.userData.stand=V(side*(X0-.7),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
-  b.pots.forEach((info,k)=>{const c=cls(info.min),t=makeTree(Object.assign({seed:11+ti++*31,cls:c},info));const px=xc,z=zc+b.L/2-b.row.z[b.big.length+k];t.position.set(px,.44,z);t.userData.local=V(px,0,z);t.userData.stand=V(side*(X0-.7),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
-  beds.push({x0:side<0?-(X0+BW)-.06:X0-.2,x1:side<0?-X0+.2:X0+BW+.06,z0:zc-b.L/2-.06,z1:zc+b.L/2+.06,w:b.w,xc,zc,L:b.L,side,n:b.big.length+b.pots.length});});
+  b.big.forEach((info,k)=>{const t=makeTree(Object.assign({seed:11+ti++*31,cls:'big'},info));const px=xc+side*b.cells[k][0],z=zc+b.cells[k][1];t.position.set(px,.44,z);t.userData.local=V(px,0,z);t.userData.stand=V(side*(X0-.7),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
+  b.pots.forEach((info,k)=>{const c=cls(info.min),t=makeTree(Object.assign({seed:11+ti++*31,cls:c},info));const q=b.cells[b.big.length+k],px=xc+side*q[0],z=zc+q[1];t.position.set(px,.44,z);t.userData.local=V(px,0,z);t.userData.stand=V(side*(X0-.7),0,z);g.add(t);t.userData.dome=domes.length;if(wilted)wilt(t,true);});
+  beds.push({soil,glow,x0:side<0?-(X0+BW)-.06:X0-.2,x1:side<0?-X0+.2:X0+BW+.06,z0:zc-b.L/2-.06,z1:zc+b.L/2+.06,w:b.w,xc,zc,L:b.L,side,n:b.big.length+b.pots.length});});
  const pend=new T.Mesh(new T.CylinderGeometry(.18,.3,.18,24,1,true),darkMetal);pend.position.set(0,r-.25,0);g.add(pend);const bulb=new T.Mesh(new T.SphereGeometry(.09,12,8),mat(0xfff2d0,{emissive:0xffdc9a,emissiveIntensity:.15}));bulb.position.set(0,r-.38,0);g.add(bulb);
  const cord=new T.Mesh(new T.CylinderGeometry(.01,.01,.3,4),darkMetal);cord.position.set(0,r-.05,0);g.add(cord);
  const lamp=new T.PointLight(C(0xffe6b0),0,r*2.6,2);lamp.position.set(0,r-.6,0);g.add(lamp);
  const can=wateringCan();can.position.set(-.55,.14,dz-.6);g.add(can);
  const dd={g,r,dz,dir,door:gdoor,lamp,bulb,month,beds,half,wilted:!!wilted,floor,frame};
- g.updateMatrixWorld(true);const wsP=(x,z,rr)=>{const v=g.localToWorld(V(x,0,z));solids.push({x:v.x,z:v.z,r:rr});};wsP(-.55,dz-.6,.25);wk.forEach((b,i)=>{const side=i<2?-1:1,first=i%2===0,colLen=side<0?colL:colR,z0=colLen/2-(first?0:wk[i-1].L+gap);wsP(side*(X0+.1),z0+.11,.1);});domes.push(dd);
+ g.updateMatrixWorld(true);const wsP=(x,z,rr)=>{const v=g.localToWorld(V(x,0,z));solids.push({x:v.x,z:v.z,r:rr});};wsP(-.55,dz-.6,.25);wk.forEach((b,i)=>{const side=i<2?-1:1,first=i%2===0,colLen=side<0?colL:colR,z0=colLen/2-(first?0:wk[i-1].S+gap);wsP(side*(X0+.1),z0+.11,.1);});domes.push(dd);
  walls.push({x:cx,z:cz,r,door:Math.atan2(dir.z,dir.x),gap:Math.asin(.62/r),dome:dd});return dd;}
-const MONTHS=opts.months.map(m=>[m.name,m.list,!!m.wilted]),LAYS=MONTHS.map(m=>lay(m[1]));
-{const G2=12;let tot=LAYS.reduce((a,l)=>a+2*l.r,0)+G2*(LAYS.length-1),x=-tot/2;MONTHS.forEach((m,i)=>{const r=LAYS[i].r;x+=r;dome(x,HZ+HR+14+r+Math.abs(x)*.2,m[0],m[1],m[2]);x+=r+G2;});} /* big gaps between glass houses */
+MONTHS.forEach((m,i)=>dome(PLACES[i].x,PLACES[i].z,m[0],m[1],m[2]));
 const decoLamps=[];
 // stone paths from the house door to every glass house door
 const houseDoor=V(HX,0,HZ+HR+.8);
@@ -4963,34 +4976,57 @@ const rc=new T.Raycaster();let tagUntil=0;
 // Tap any tree there to see it, pick its fruit or water the house. Tap the week again (or walk) to go back.
 let weekV=null;const wks=document.createElement('div');wks.className='m-wks';wks.hidden=true;box.appendChild(wks);
 function weekOff(){if(weekV)pitch=weekV.p0;weekV=null;paintWks();}
-function paintWks(){const d=curDome(),show=awake&&!!d&&lie===0;wks.hidden=!show;if(!show){if(weekV)weekOff();return;}
+function paintWks(){{const j=$('joy');if(j)j.style.visibility=awake&&lie===0?'':'hidden';} /* no joystick while he sleeps */const d=weekV?weekV.d:curDome(),show=awake&&!!d&&lie===0;wks.hidden=!show;if(!show){if(weekV)weekOff();return;}
  const key=d.month+'|'+(weekV?weekV.w:0);if(wks.dataset.k===key)return;wks.dataset.k=key;
- wks.innerHTML=[1,2,3,4].map(w=>{const b=d.beds.find(r=>r.w===w);return '<button data-w="'+w+'"'+(weekV&&weekV.w===w?' class="on"':'')+(b?'':' disabled')+'><b>Week '+w+'</b><small>'+(b?b.n+(b.n===1?' tree':' trees'):'empty')+'</small></button>';}).join('');}
+ wks.innerHTML=[1,2,3,4].map(w=>{const b=d.beds.find(r=>r.w===w);return '<button data-w="'+w+'"'+(weekV&&weekV.w===w?' class="on"':'')+'><b>Week '+w+'</b><small>'+(b&&b.n?b.n+(b.n===1?' tree':' trees'):'empty')+'</small></button>';}).join('');}
 wks.addEventListener('pointerdown',e=>e.stopPropagation());
-wks.addEventListener('click',e=>{e.stopPropagation();const btn=e.target.closest('[data-w]');if(!btn||btn.disabled)return;const d=curDome(),w=+btn.dataset.w,b=d&&d.beds.find(r=>r.w===w);if(!b)return;
- if(weekV&&weekV.w===w){weekOff();say('Walk view');return;}
- $('card').hidden=true;const c=L2W(d,b.xc,b.zc);c.y=.5;const stand=L2W(d,b.side*(X0g(d)-.7),b.zc);route(stand);
- const zw=d.g.localToWorld(V(0,0,1)).sub(d.g.position),yw=Math.atan2(zw.x,zw.z);/* the bed runs up the screen */weekV={w,c,dist:Math.max(6,b.L*1.25+3.8),p0:weekV?weekV.p0:pitch};yaw=yw;paintWks();say('Week '+w+' from above · tap a tree to see it');});
+wks.addEventListener('click',e=>{e.stopPropagation();const btn=e.target.closest('[data-w]');if(!btn||btn.disabled)return;const d=weekV?weekV.d:curDome(),w=+btn.dataset.w;
+ if(weekV&&weekV.w===w&&weekV.d===d){weekOff();say('Walk view');return;}selWeek(d,w);});
+/* choose a week: from its button, or by tapping its bed from anywhere. Empty weeks open too */
+function selWeek(d,w){const b=d&&d.beds.find(r=>r.w===w);if(!b)return;
+ $('card').hidden=true;const c=L2W(d,b.xc,b.zc+b.L*.1);c.y=.5; /* aim a little past the middle, so the whole bed sits below the Week bar */const stand=L2W(d,b.side*(X0g(d)-.7),b.zc);route(stand);
+ const zw=d.g.localToWorld(V(0,0,1)).sub(d.g.position),yw=Math.atan2(zw.x,zw.z);/* the bed runs up the screen */weekV={w,d,c,dist:Math.max(6,b.L*1.25+3.8),p0:weekV?weekV.p0:pitch};yaw=yw;wks.dataset.k='';paintWks();say(b.n?'Week '+w+' from above · tap a tree to see it':'Week '+w+' · no trees here yet. Sit to plant one');}
 function X0g(d){const b=d.beds.find(r=>r.side>0);return b?b.x0+.2:1;}
 setInterval(paintWks,400);
-function tap(x,y){if(!awake){say('Tap Wake up first.');return;}const v=new T.Vector2(x/W()*2-1,-y/H()*2+1);rc.setFromCamera(v,cam);
+function tap(x,y){if(!awake){say('Tap Wake up first.');return;}{const sp=signAt(x,y);if(sp){useSign(sp);return;}}const v=new T.Vector2(x/W()*2-1,-y/H()*2+1);rc.setFromCamera(v,cam);
  const ht=rc.intersectObjects(tapTargets)[0];if(ht){if(ht.object.userData.man){tagUntil=performance.now()+2500;return;}const t=ht.object.userData.tree,d=domes[t.userData.dome];route(L2W(d,t.userData.stand.x,t.userData.stand.z),t);openCard(t);return;}
+ const hb=rc.intersectObjects(bedTaps)[0];if(hb){const d=domes[hb.object.userData.dome],w=hb.object.userData.bed;if(!(weekV&&weekV.d===d&&weekV.w===w))selWeek(d,w);return;}
  const h=rc.intersectObjects([ground,hfloor,...domes.map(d=>d.floor)])[0];if(h){$('card').hidden=true;route(h.point.clone().setY(0));const w=inside(h.point);say(w&&w.dome?'Into the '+w.dome.month+' glass house, through its door':w?'Home, through the front door':'Walking');}}
 let cardTree=null;
+const footP=V(0,0,0),feet={l:{min:9,up:false},r:{min:9,up:false}};
+/* step sounds come from your own files: assets/sfx/steps/<kind>/1.ogg, 2.ogg ... listed in assets/sfx/steps/list.json. Kinds: dust-walk, dust-run, floor-walk, floor-run. No files yet = silent steps */
+let STEPL=null;const STEPB={};fetch('assets/sfx/steps/list.json').then(r=>r.ok?r.json():{}).then(j=>STEPL=j||{}).catch(()=>STEPL={});
+function stepBufs(c){if(STEPB[c])return STEPB[c];const L=STEPB[c]=[];if(!AC||!STEPL)return L;(STEPL[c]||[]).forEach(f=>fetch('assets/sfx/steps/'+c+'/'+f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>AC.decodeAudioData(a)).then(b=>L.push(b)).catch(()=>{}));return L;}
+function footDown(p,inAir){footDown.n=(footDown.n||0)+1;footDown.last=[p.x,p.z,performance.now()|0];if(!inAir){const fp=new T.Mesh(new T.PlaneGeometry(.1,.22),new T.MeshBasicMaterial({color:C(0x5a2814),transparent:true,opacity:.4,depthWrite:false}));fp.rotation.x=-Math.PI/2;fp.rotation.z=man.rotation.y;fp.position.set(p.x,gh(p.x,p.z)+.012,p.z);fp.userData.b=performance.now();S.add(fp);steps.push(fp);if(steps.length>100)S.remove(steps.shift());}
+ if(!AC||!snd||paused)return;const L=stepBufs((inAir?'floor':'dust')+'-'+(running?'run':'walk'));if(!L.length)return;try{const src=AC.createBufferSource();src.buffer=L[(Math.random()*L.length)|0];src.playbackRate.value=.94+Math.random()*.12;const g=AC.createGain();g.gain.value=(running?.9:.6)*(.85+Math.random()*.15);src.connect(g);g.connect(AC.destination);src.start();}catch(e){}}
+/* signs over the trees, like a garden game: a drop when a glass house is thirsty, a fruit when a tree is ready to pick. They stay the same size on screen from any distance, and one tap does the job: no walking needed */
+const signT={};{const mk=(k,draw)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=10;x.shadowOffsetY=3;x.fillStyle='#fff';x.beginPath();x.arc(64,60,44,0,7);x.fill();x.beginPath();x.moveTo(52,98);x.lineTo(64,116);x.lineTo(76,98);x.fill();x.shadowColor='transparent';draw(x);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;signT[k]=t;};
+ mk('water',x=>{const g=x.createLinearGradient(0,30,0,90);g.addColorStop(0,'#7fd0ff');g.addColorStop(1,'#1f86d6');x.fillStyle=g;x.beginPath();x.moveTo(64,28);x.bezierCurveTo(70,44,88,58,88,72);x.arc(64,72,24,0,Math.PI,false);x.bezierCurveTo(40,58,58,44,64,28);x.fill();x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(56,74,5,9,-.3,0,7);x.fill();});
+ mk('fruit',x=>{const g=x.createRadialGradient(56,56,4,64,66,30);g.addColorStop(0,'#ff8a7a');g.addColorStop(1,'#d6312c');x.fillStyle=g;x.beginPath();x.arc(64,66,26,0,7);x.fill();x.strokeStyle='#6b4423';x.lineWidth=4;x.beginPath();x.moveTo(64,42);x.lineTo(67,30);x.stroke();x.fillStyle='#4fae4a';x.beginPath();x.ellipse(77,34,11,6,-.5,0,7);x.fill();x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(54,58,5,8,-.5,0,7);x.fill();});}
+const signs=[];function signKind(t){const u=t.userData;if(u.dead)return null;if(u.wilt||(domes[u.dome]&&domes[u.dome].wilted))return 'water';if(u.fruit&&Date.now()>=u.ripeAt)return 'fruit';return null;}
+function paintSigns(){trees.forEach(t=>{const u=t.userData,k=awake&&lie===0&&(!weekV||(domes[u.dome]===weekV.d&&u.week===weekV.w))?signKind(t):null; /* looking at one week, only its trees show signs */if(!k){if(u.sign)u.sign.visible=false;return;}
+ if(!u.sign){u.sign=new T.Sprite(new T.SpriteMaterial({map:signT[k],depthTest:false,transparent:true,sizeAttenuation:false}));u.sign.renderOrder=20;u.sign.userData.t=t;S.add(u.sign);signs.push(u.sign);}
+ if(u.sign.userData.k!==k){u.sign.material.map=signT[k];u.sign.material.needsUpdate=true;u.sign.userData.k=k;}u.sign.visible=true;t.getWorldPosition(u.sign.position);u.sign.userData.y=u.sign.position.y+(u.top||3)+.5;});}
+setInterval(paintSigns,500);
+let signQ=.2;const signSize=()=>{const px=Math.min(64,Math.max(46,H()*.1));signQ=px/H()*2*Math.tan(cam.fov*Math.PI/360);};setInterval(signSize,1000); /* about a fingertip wide (46-64 px) on any screen */
+function signAt(x,y){let best=null,bd=1e9;const p=V(0,0,0);signs.forEach(sp=>{if(!sp.visible)return;p.copy(sp.position).project(cam);if(p.z>1)return;const sx=(p.x+1)/2*W(),sy=(1-p.y)/2*H(),d=Math.hypot(sx-x,sy-y);if(d<bd){bd=d;best=sp;}});return bd<Math.max(36,H()*.075)?best:null;}
+function useSign(sp){const t=sp.userData.t,u=t.userData,k=sp.userData.k;if(k==='water'){const d=domes[u.dome];if(d)waterDome(d);}else if(k==='fruit')pickTree(t);paintSigns();}
 function openCard(t){cardTree=t;const u=t.userData;$('cT').textContent=u.dead?'A tree that withered':u.K.name+({small:' · small pot',med:' · medium pot',big:''}[u.cls]);$('cS').textContent=u.note;
  let st;if(u.dead)st='Dry wood and fallen leaves.';else if(u.wilt)st='Thirsty: water this glass house to bring it back.';else{const m=Math.ceil((u.ripeAt-Date.now())/60000);st=!u.K.fruit?u.K.fr[0]+' in season':m<=0?u.K.fr[0]+' are ripe':u.K.fr[0]+' ripe in '+(m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min');}
  $('cF').textContent=st;$('cGo').style.display=(u.fruit&&!u.wilt&&Date.now()>=u.ripeAt)?'':'none';$('card').hidden=false;}
 let water=Math.max(0,opts.water|0),fruitN=opts.fruit|0,reach=0;const paintRes=()=>$('hRes').textContent='Water '+water+' · Fruit '+fruitN;
-$('cGo').onclick=()=>{const t=cardTree;if(!t)return;const u=t.userData;fruitN+=u.fruit.count;u.ripeAt=Date.now()+u.K.fr[1]*60000;updFruit(t);opts.onFruit&&opts.onFruit(u.id,u.fruit.count,u.ripeAt);reach=1.2;paintRes();openCard(t);say('Collected. They grow back in '+u.K.fr[1]/60+' h');};
+function pickTree(t,quiet){const u=t.userData;if(!u.fruit||u.wilt||u.dead||Date.now()<u.ripeAt)return 0;const n=u.fruit.count;fruitN+=n;u.ripeAt=Date.now()+u.K.fr[1]*60000;updFruit(t);opts.onFruit&&opts.onFruit(u.id,n,u.ripeAt);paintRes();if(!quiet){reach=1.2;say('Picked '+n+' '+u.K.fr[0].toLowerCase()+' · they grow back in '+u.K.fr[1]/60+' h');}return n;}
+$('cGo').onclick=()=>{const t=cardTree;if(!t)return;pickTree(t);openCard(t);};
 $('cX').onclick=()=>{$('card').hidden=true;};
 let awake=false,lie=1,phase=0,wave=0;
 $('bWake').onclick=()=>{audio();if(awake)return;awake=true;wave=0;$('bWake').hidden=true;say(NAME?'Good morning, '+NAME:'Good morning');setTimeout(()=>route(V(HX,0,HZ+HR+2.4)),900);}; // stands up, walks out of the door, then waves
 $('bHome').onclick=()=>{if(!awake)return;route(V(HX+.7,0,HZ-.3));say('Home, through the front door');};
 $('bOut').onclick=()=>{const w=inside(man.position);if(!w||!awake)return;route(doorPt(w,2.2));say('Out through the door');};
 const drops=[];const curDome=()=>{const w=inside(man.position);return w&&w.dome?w.dome:null;};
-$('bWater').onclick=()=>{const d=curDome();if(!d){say('Walk into a glass house to water it.');return;}if(water<20){say('Not enough water: fill the tank in Your garden.');return;}water-=20;paintRes();opts.onWater&&opts.onWater(d.month);const di=domes.indexOf(d);
+$('bWater').onclick=()=>{const d=curDome();if(!d){say('Walk into a glass house to water it, or tap a water sign over a tree.');return;}waterDome(d);};
+function waterDome(d){if(water<20){say('Not enough water: fill the tank in Your garden.');return;}water-=20;paintRes();opts.onWater&&opts.onWater(d.month);const di=domes.indexOf(d);
  for(let i=0;i<160;i++){const a=Math.random()*6.28,r=Math.random()*(d.r-.6),p=L2W(d,Math.cos(a)*r,Math.sin(a)*r);const dr=new T.Mesh(new T.CylinderGeometry(.006,.006,.12,4),mat(0xbfe6ff,{emissive:0x4a8ac0,emissiveIntensity:.4,transparent:true,opacity:.7}));dr.position.set(p.x,1.5+Math.random()*(d.r-1.5),p.z);dr.userData.v=Math.random()*2;S.add(dr);drops.push(dr);}
- setTimeout(()=>{trees.filter(t=>t.userData.dome===di&&t.userData.wilt).forEach(t=>wilt(t,false));d.wilted=false;},1500);say('Watered the '+d.month+' glass house: 20 water');};
+ setTimeout(()=>{trees.filter(t=>t.userData.dome===di&&t.userData.wilt).forEach(t=>wilt(t,false));d.wilted=false;},1500);say('Watered the '+d.month+' glass house: 20 water');}
 $('bView').onclick=()=>{view=view==='walk'?'top':'walk';$('bView').querySelector('span').textContent=view==='walk'?'View':'Top';say(view==='top'?'Top view: see your garden and Gasim from above':'Walk view: right thumb turns the camera');};
 const isPhone=coarse&&Math.min(screen.width,screen.height)<600;let rotT=0;function chkRot(){const tall=isPhone&&!opts.autoLand&&box.clientHeight>box.clientWidth;$('rot').hidden=true;box.classList.toggle('tall',tall);if(tall&&!rotT){rotT=1;say('Tip: turn your phone sideways for a wider view. Tap Wake up.');}}addEventListener('resize',chkRot);chkRot(); // never blocks: phones are turned sideways by the app (or by the browser when it can); tall screens still play
 $('bFull').onclick=()=>{const d=document.documentElement;try{(d.requestFullscreen?d.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}};
@@ -5002,12 +5038,12 @@ function camOK(c,dm,top){if(c.y<gh(c.x,c.z)+.35)return false;if(dm&&!top){const 
 function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(frame);return;}const dt=Math.min(.05,(now-t0)/1000);t0=now;earth.rotation.y+=dt*.004;earthU.spin.value+=dt*.0006;blink.material.emissiveIntensity=Math.sin(now/400)>.6?2:.1;
  const dpa=dg.attributes.position;for(let i=0;i<dpa.count;i++){let x=dpa.getX(i)+dt*.5;if(x>30)x=-30;dpa.setX(i,x);dpa.setY(i,dpa.getY(i)+Math.sin(now/1000+i)*.002);}dpa.needsUpdate=true;
  trees.forEach((t,i)=>{if(!t.userData.dead&&!t.userData.wilt)t.rotation.x=Math.sin(now/1400+i)*.008;});
- fallers.forEach(f=>{const u=f.userData,k=((now/1000+u.ph)%6)/6;f.position.set(Math.sin(k*9+u.ph)*u.r,u.top*(1-k)+.05,Math.cos(k*7+u.ph)*u.r);f.rotation.set(k*12,k*8,k*5);});
+ signs.forEach(sp=>{if(sp.visible){sp.position.y=sp.userData.y+Math.sin(now/380+sp.id)*.07;const q=signQ*(1+.05*Math.sin(now/260+sp.id));sp.scale.set(q,q,1);}});fallers.forEach(f=>{const u=f.userData,k=((now/1000+u.ph)%6)/6;f.position.set(Math.sin(k*9+u.ph)*u.r,u.top*(1-k)+.05,Math.cos(k*7+u.ph)*u.r);f.rotation.set(k*12,k*8,k*5);});
  if(lie>0&&awake){lie=Math.max(0,lie-dt*1.4);}man.rotation.z=lie*Math.PI/2;man.position.y=lie*.62;
  // doors
  const nearHouse=man.position.distanceTo(doorPt(walls[0],0))<1.8;doorAng+=((nearHouse?1.75:0)-doorAng)*Math.min(1,dt*4);hinge.rotation.y=-doorAng;{const o=doorAng>.15;if(o&&!wasH)hiss();wasH=o;}
  domes.forEach(d=>{const dp=L2W(d,0,d.dz),near=man.position.distanceTo(dp)<1.6;d.door.position.x+=((near?1.45:0)-d.door.position.x)*Math.min(1,dt*4);const o=d.door.position.x>.12;if(o&&!d._o)hiss();d._o=o;});
- domes.forEach(d=>{if(d.frame)d.frame.visible=!weekV;});/* looking from above, the glass house's metal bars hide so nothing crosses the trees */
+ domes.forEach(d=>{if(d.frame)d.frame.visible=!weekV;d.beds.forEach(b=>{if(b.glow)b.glow.visible=!!weekV&&weekV.d===d&&weekV.w===b.w;});});/* looking from above, the glass house's metal bars hide so nothing crosses the trees */
  // joystick / keys
  let jv=joyV.clone();const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(kx||ky)jv.set(kx,ky).normalize();
  if(jv.length()<=.15)refYaw=null;let moving=false,jvM=null;const prev=man.position.clone();
@@ -5023,16 +5059,18 @@ function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(fra
  {const wv=!moving&&awake&&lie===0&&wave<2.2&&!inside(man.position)&&reach<=0;if(wv){const fa=Math.atan2(cam.position.x-man.position.x,cam.position.z-man.position.z);let dA=fa-man.rotation.y;dA=Math.atan2(Math.sin(dA),Math.cos(dA));man.rotation.y+=dA*Math.min(1,dt*6);}/* he turns to you to wave */const wv2=wv,spd=man.position.distanceTo(prev)/Math.max(dt,1e-3);if(real&&mixer)animReal(dt,moving,spd,now,wv2);else if(real)poseReal(Math.sin(phase),moving,now,wv2);}
  const inAir=!!inside(man.position);helmet.visible=!inAir;
  // footprints in the dust
- {const sg=Math.sign(Math.sin(phase));if(moving&&sg!==lastSg){lastSg=sg;stepSnd(inAir);}}if(windG)windG.gain.value+=((snd?(inAir?.012:.045):0)-windG.gain.value)*Math.min(1,dt*2);if(++mapN%6===0)drawMap();
- if(moving&&!inAir){if(!lastStep||man.position.distanceTo(lastStep)>.4){lastStep=man.position.clone();const side=steps.length%2?.09:-.09,fp=new T.Mesh(new T.PlaneGeometry(.1,.22),new T.MeshBasicMaterial({color:C(0x5a2814),transparent:true,opacity:.4,depthWrite:false}));fp.rotation.x=-Math.PI/2;fp.rotation.z=man.rotation.y;fp.position.set(man.position.x+Math.cos(man.rotation.y)*side,.012,man.position.z-Math.sin(man.rotation.y)*side);fp.userData.b=now;S.add(fp);steps.push(fp);if(steps.length>100)S.remove(steps.shift());}}
+ /* steps: each time one of his feet really lands, one step sound and one footprint, so walking and running sound exactly with his feet */
+ {const fl=RB.ball_l||RB.foot_l,fr=RB.ball_r||RB.foot_r;if(fl&&fr&&awake&&lie===0){for(const k of['l','r']){(k==='l'?fl:fr).getWorldPosition(footP);const y=footP.y-man.position.y,f=feet[k];f.min=Math.min(f.min+dt*.002,y);
+  if(moving){if(f.up&&y<f.min+.01){f.up=false;footDown(footP,inAir);}else if(!f.up&&y>f.min+.05)f.up=true;}else f.up=false; /* tuned on his real walk and run: the sound lands on the same frame the foot touches down */}}}if(windG)windG.gain.value+=((snd?(inAir?.012:.045):0)-windG.gain.value)*Math.min(1,dt*2);if(++mapN%6===0)drawMap();
+ /* (footprints are laid by footDown, where each foot lands) */
  steps.forEach(f=>f.material.opacity=Math.max(0,.4-(now-f.userData.b)/45000));
  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.userData.v+=dt*9;d.position.y-=d.userData.v*dt;if(d.position.y<.4){S.remove(d);drops.splice(i,1);}}
  // camera: one GTA-style camera everywhere. It stays where you put it and only drifts back behind him slowly while he walks.
  const dm=curDome();
  if(!awake){yaw+=dt*.05;camT.set(0,1,4);const dd=66*zoom;cam.position.copy(camT).add(V(-Math.sin(yaw)*Math.cos(.5),Math.sin(.5),-Math.cos(yaw)*Math.cos(.5)).multiplyScalar(dd));cam.lookAt(camT);yawS=yaw;distS=dd;}
- else{const top=view==='top';/* while he walks, the camera always sits behind him and looks the way he is going */if(!top&&moving&&now-lastDrag>1200){let a=man.rotation.y-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));yaw+=a*Math.min(1,dt*5);}
+ else{const top=view==='top';/* while he walks, the camera always sits behind him and looks the way he is going */if(!top&&!weekV&&moving&&now-lastDrag>1200){let a=man.rotation.y-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));yaw+=a*Math.min(1,dt*5);}
   let tgt=man.position.clone().add(V(0,1.25,0)),wD=(top?17:7.6)*zoom,wP=top?1.32:pitch;
-  if(weekV){tgt=weekV.c.clone();wD=weekV.dist*zoom*.86;wP=1.02;}
+  if(weekV){tgt=weekV.c.clone();wD=weekV.dist*zoom*1.22;wP=1.02;}
   else if(cardTree&&!$('card').hidden){const wp=new T.Vector3();cardTree.getWorldPosition(wp);tgt=wp.add(V(0,1.3*Math.max(.55,cardTree.userData.s),0));wD=3.4*zoom;wP=Math.max(.15,Math.min(pitch,.8));}
   camT.lerp(tgt,Math.min(1,dt*5));yawS+=Math.atan2(Math.sin(yaw-yawS),Math.cos(yaw-yawS))*Math.min(1,dt*10);pitchS+=(wP-pitchS)*Math.min(1,dt*8);
   const dv=V(-Math.sin(yawS)*Math.cos(pitchS),Math.sin(pitchS),-Math.cos(yawS)*Math.cos(pitchS));let okD=wD*.12;
@@ -5058,11 +5096,11 @@ $('bSnd').onclick=()=>{snd=!snd;$('bSnd').classList.toggle('off',!snd);if(snd)au
 function kit(name,target,x,z,ry,rad,after,fail){if(!GLT){fail&&fail();return;}GLT.load(opts.base+'kit/'+name+'.gltf',g=>{if(!alive)return;const o=g.scene;const bb=new T.Box3().setFromObject(o),sz=bb.getSize(V(0,0,0)),k=target/Math.max(sz.x,sz.z);o.scale.setScalar(k);o.rotation.y=ry;o.position.set(x,gh(x,z)-bb.min.y*k,z);sh(o);S.add(o);if(rad)solids.push({x,z,r:rad});after&&after(o);},undefined,()=>{fail&&fail();});}
 kit('solarpanel_ground',2.4,HX-4.6,HZ-1.9,.4,1.1,()=>solarOld.forEach(o=>{S.remove(o);}),()=>solarOld.forEach(o=>solids.push({x:o.position.x,z:o.position.z,r:.95})));kit('solarpanel_ground',2.4,HX-4.6,HZ+.9,.4,1.1);
 kit('rover_1',3.6,HX+6.2,HZ+1.2,-.7,1.7);kit('rover_round',2.8,HX-7.4,HZ+4.6,.9,1.3);kit('roof_radar',2.2,HX-3.4,HZ-4.4,.3,1);
-kit('rock_large_1',5,30,-22,1,2.3);kit('rock_large_2',6,-34,-14,2,2.8);kit('rock_large_1',4,14,-32,3,1.9);kit('rock_large_2',4.5,-18,-30,.5,2);
+[['rock_large_1',5,30,-22,1,2.3],['rock_large_2',6,-34,-14,2,2.8],['rock_large_1',4,14,-32,3,1.9],['rock_large_2',4.5,-18,-30,.5,2]].forEach(k=>{if(!PLACES.some(q=>Math.hypot(k[2]-q.x,k[3]-q.z)<q.r+k[1]))kit(...k);}); /* big rocks never stand inside a glass house */
 const ro=new ResizeObserver(()=>{if(!W()||!H())return;R.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix();chkRot();});ro.observe(box);
 $('base').textContent=BASE;paintRes();drawMap();
-{const th=domes.filter(d=>d.wilted).length,rp=trees.filter(t=>{const u=t.userData;return u.fruit&&!u.wilt&&!u.dead&&Date.now()>=u.ripeAt;}).length,parts=[];if(opts.robot)parts.push('The robot watered your garden');else if(th)parts.push(th+(th===1?' glass house is':' glass houses are')+' thirsty');if(rp)parts.push(rp+(rp===1?' tree is':' trees are')+' ready to pick');if(parts.length)say(parts.join(' · ')+'. Tap Wake up.');}/* the morning check */$('tag').textContent=NAME||'You';$('bBack').onclick=()=>opts.onBack&&opts.onBack();
-window.__mars={idle:()=>!path.length,man,helmet,pack,cam,route,domes,trees,tap,inside,get awake(){return awake},walls,scene:S,solids,HX,HZ,WS,RB,get weekV(){return weekV},wks,paintWks,dbg:()=>({awake,lie,cd:!!curDome()}),rewave:()=>{wave=0;},get mixer(){return mixer},get cur(){return cur}};
+{let rob=0;if(opts.robot)trees.forEach(t=>{rob+=pickTree(t,true);});const th=domes.filter(d=>d.wilted).length,rp=trees.filter(t=>{const u=t.userData;return u.fruit&&!u.wilt&&!u.dead&&Date.now()>=u.ripeAt;}).length,parts=[];if(opts.robot)parts.push(rob?'The robot watered your garden and picked '+rob+' fruit':'The robot watered your garden');else if(th)parts.push(th+(th===1?' glass house is':' glass houses are')+' thirsty');if(rp)parts.push(rp+(rp===1?' tree is':' trees are')+' ready to pick');if(parts.length)say(parts.join(' · ')+'. Tap Wake up.');}/* the morning check */$('tag').textContent=NAME||'You';$('bBack').onclick=()=>opts.onBack&&opts.onBack();
+window.__mars={idle:()=>!path.length,man,helmet,pack,cam,signs,signAt,W,H,footDown,ACT,mixer:()=>mixer,route,domes,trees,tap,inside,get awake(){return awake},walls,scene:S,solids,HX,HZ,WS,RB,get weekV(){return weekV},wks,paintWks,dbg:()=>({awake,lie,cd:!!curDome()}),rewave:()=>{wave=0;},get mixer(){return mixer},get cur(){return cur}};
 return {pause(){paused=true;for(const k in keys)keys[k]=0;try{AC&&AC.suspend();}catch(e){}},resume(){paused=false;try{AC&&AC.resume();}catch(e){}},destroy(){alive=false;try{AC&&AC.close();}catch(e){}ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',chkRot);try{R.dispose();R.forceContextLoss();}catch(e){}}};
 };
 </script>
@@ -5763,7 +5801,7 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
   const TREE = { oak: 'CommonTree_2', pine: 'Pine_2', cherry: 'CommonTree_1', maple: 'CommonTree_5', birch: 'CommonTree_3', lemon: 'CommonTree_2', jacaranda: 'TwistedTree_2',
     ginkgo: 'CommonTree_1', bluespruce: 'Pine_1', jmaple: 'TwistedTree_1', willow: 'CommonTree_5', baobab: 'CommonTree_2', rainbow: 'TwistedTree_2', dragon: 'CommonTree_1' };
   const DECOR = ['Grass_Common_Short', 'Grass_Wispy_Short', 'Clover_1', 'Fern_1', 'Flower_3_Group', 'Flower_4_Group', 'Bush_Common_Flowers', 'Mushroom_Common', 'Rock_Medium_1', 'Plant_1'];
-  const FRUIT = { oak: ['#d8443c', .045], cherry: ['#b0122d', .04], lemon: ['#f5d33b', .05, 1.25], maple: ['#c0392b', .045], birch: ['#e9e2c9', .035], pine: ['#8a5a32', .045, 1.5], jacaranda: ['#7c58c9', .04],
+  const FRUIT = { oak: ['#d8443c', .045], cherry: ['#b0122d', .04], lemon: ['#f5d33b', .05, 1.25], maple: ['#c0392b', .045], birch: ['#e9e2c9', .035], pine: ['#6e4527', .045, 1.5], jacaranda: ['#7c58c9', .04],
     ginkgo: ['#f0b43a', .045], bluespruce: ['#7a5534', .045, 1.5], jmaple: ['#7d1222', .04], willow: ['#cfe7a0', .035], baobab: ['#c9a06a', .07, 1.6], rainbow: ['#ff8a5b', .05], dragon: ['#c43a2f', .05] };
   const BLOOM = { cherry: '#fbd0e0', jacaranda: '#d9c8ff', lemon: '#ffffff', oak: '#f7f3e8', maple: '#fff1c9', jmaple: '#ffd6dc', willow: '#fff9d6', rainbow: '#fff', baobab: '#fff', dragon: '#fff6c8', birch: '#fffbe6', ginkgo: '#fff6cc', pine: null, bluespruce: null };
   let T, R, scene, cam, sun, hemi, island, ground, flag, ready = false, loading = false;
@@ -5850,15 +5888,22 @@ button.mc-b[disabled]{opacity:.3;cursor:default}
     const g = new T.Group(); g.add(o);
     // points on the crown's surface, for blossom and fruit
     const pts = [], rc = new T.Raycaster(); o.updateMatrixWorld(true); const lb = new T.Box3(); leaves.forEach(m => lb.expandByObject(m));
-    if (!lb.isEmpty()) { const c = lb.getCenter(new T.Vector3()), sz = lb.getSize(new T.Vector3()), R0 = Math.max(sz.x, sz.y, sz.z);
-      for (let i = 0; i < 500 && pts.length < 60; i++) { const a = i * 2.39996, y = .85 - (i / 499) * 1.5, r = Math.sqrt(Math.max(0, 1 - y * y)), d = new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+    let cY = 0, cH = 1; const pdy = [];
+    if (!lb.isEmpty()) { const c = lb.getCenter(new T.Vector3()), sz = lb.getSize(new T.Vector3()), R0 = Math.max(sz.x, sz.y, sz.z); cY = c.y; cH = sz.y;
+      for (let i = 0; i < 420; i++) { const a = i * 2.39996, y = .85 - (i / 419) * 1.5, r = Math.sqrt(Math.max(0, 1 - y * y)), d = new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
         if (d.z < -.35) continue; // only the side you see
-        rc.set(c.clone().addScaledVector(d, R0), d.clone().negate()); const hit = rc.intersectObjects(leaves, false)[0]; if (hit) pts.push(hit.point.clone().addScaledVector(d, .015)); } }
+        rc.set(c.clone().addScaledVector(d, R0), d.clone().negate()); const hit = rc.intersectObjects(leaves, false)[0]; if (hit) { pts.push(hit.point.clone().addScaledVector(d, .015)); pdy.push(y); } } }
     const bloomG = new T.Group(), fruitG = new T.Group(), gold = new T.Mesh(new T.SphereGeometry(.07, 16, 12), new T.MeshStandardMaterial({ color: 0xffd34d, metalness: .85, roughness: .25, emissive: 0x6b4a00, emissiveIntensity: .35 }));
-    const FR = FRUIT[kind] || FRUIT.oak, fm = new T.MeshStandardMaterial({ color: new T.Color(FR[0]).convertSRGBToLinear(), roughness: .45 }), fg = new T.SphereGeometry(FR[1], 14, 10);
+    const FR = FRUIT[kind] || FRUIT.oak, cone = kind === 'pine', fm = new T.MeshStandardMaterial({ color: new T.Color(FR[0]).convertSRGBToLinear(), roughness: cone ? .95 : .45, flatShading: cone });
+    // a pine carries small brown cones hanging under its branches; other trees carry round fruit on a short stalk
+    const fg = cone ? (() => { const q = new T.ConeGeometry(.032, .1, 8, 4); const pp = q.attributes.position; for (let i = 0; i < pp.count; i++) { const y = pp.getY(i), f = 1 + .25 * Math.sin((y + .05) * 60); pp.setX(i, pp.getX(i) * f); pp.setZ(i, pp.getZ(i) * f); } q.computeVertexNormals(); q.rotateX(Math.PI); return q; })() : new T.SphereGeometry(FR[1], 14, 10);
+    const stalkG = new T.CylinderGeometry(.004, .005, .045, 5), stalkM = new T.MeshStandardMaterial({ color: 0x5b3d22, roughness: .9 });
     const bc = BLOOM[kind], bm = bc ? new T.MeshStandardMaterial({ color: new T.Color(bc).convertSRGBToLinear(), roughness: .6, emissive: 0x222222 }) : null, bgm = new T.IcosahedronGeometry(.035, 0);
     pts.forEach((p, i) => { if (bm && i % 2 === 0 && bloomG.children.every(q => q.position.distanceTo(p) > .1)) { const b = new T.Mesh(bgm, bm); b.position.copy(p); b.rotation.set(i, i * 2, 0); bloomG.add(b); }
-      if (i % 2 === 1 && fruitG.children.every(q => q.position.distanceTo(p) > .22)) { const f = new T.Mesh(fg, fm); f.position.copy(p).y -= FR[1] * .6; if (FR[2]) f.scale.set(1, FR[2], 1); f.castShadow = true; fruitG.add(f); } });
+      // fruit hangs from the lower and middle part of the crown on a short stalk, never on the very top
+      if ((i % 2 === 1 || !bm) && pdy[i] < .35 && fruitG.children.every(q => q.position.distanceTo(p) > .16)) { const f = new T.Group(); f.position.copy(p); f.position.y -= cone ? .05 : FR[1] * 1.1;
+        const b = new T.Mesh(fg, fm); if (!cone && FR[2]) b.scale.set(1, FR[2], 1); b.castShadow = true; f.add(b); const st = new T.Mesh(stalkG, stalkM); st.position.y = cone ? .06 : FR[1] * (FR[2] || 1) + .018; f.add(st); f.rotation.z = (i % 5 - 2) * .08; fruitG.add(f); } });
+    fruitG.children.sort((a, b) => ((a.position.x * 997 + a.position.y * 131) % 1) - ((b.position.x * 997 + b.position.y * 131) % 1)); // ripen in a scattered order, not row by row
     if (pts.length) { gold.position.copy(pts[Math.floor(pts.length / 2)]); }
     g.add(bloomG, fruitG, gold); return (built[key] = { g, o, leaves, bloomG, fruitG, gold });
   }
