@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05.16
+- Inside a sit, the sound's name shows beside the speaker: "Playing: Soft Rain · Long press to change sounds". Tap the speaker: the sound and the name go; tap again: they come back.
+- Hold the speaker: a small list of the sounds over the sit, each name with a tiny round photo the size of the letters and a check on the one playing. The sound rests while the list is open; choosing one closes the list and plays it; tapping outside brings the sound back.
+- In the Forest look the coins hide while the name shows.
+
 ## 2026-12-05.15
 - Sounds belong to the sit: the chosen sound starts when a sit starts and stops when it ends (soft 6 s fade, if on) or is cancelled. Opening Focus never plays a sound by itself. On the Sounds page outside a sit, tapping a card is a preview that stops when you leave the page; tap the chosen card again (or "No sound") for silent sits.
 - The speaker button shows only inside a sit, at the top right: tap to silence the sound or play it again, hold to open Sounds. Its waves move while it plays and show a cross when silenced. In the Forest look the coins move left of it.

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.15">
+<meta name="focus-build" content="2026-12-05.16">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -5337,6 +5337,24 @@ body.classic #labelChip{background:color-mix(in srgb,var(--fg) 4%,transparent);b
 /* inside a sit the speaker takes the top right corner: the coins move to its left */
 body:has(.fx-sndbtn:not([hidden])) .coin-top{right:calc(max(12px,env(safe-area-inset-right,0px)) + 52px)!important}
 [dir=rtl] body:has(.fx-sndbtn:not([hidden])) .coin-top{right:auto!important;left:calc(max(12px,env(safe-area-inset-left,0px)) + 52px)!important}
+
+/* the sound's name beside the speaker */
+.fx-sndlab{position:fixed;z-index:25;top:calc(12px + env(safe-area-inset-top,0px));right:calc(max(12px,env(safe-area-inset-right,0px)) + 50px);height:40px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;pointer-events:none;text-align:end;color:var(--fg);animation:fxFade .35s}
+[dir=rtl] .fx-sndlab{right:auto;left:calc(max(12px,env(safe-area-inset-left,0px)) + 50px);align-items:flex-start}
+.fx-sndlab b{font:500 14px/1.2 var(--sans,inherit);letter-spacing:-.005em}
+.fx-sndlab small{font:400 11.5px/1.25 var(--sans,inherit);color:var(--muted)}
+body.snd-lab .coin-top{visibility:hidden} /* inside a sit the name takes this place */
+/* hold the speaker: the small list of sounds */
+.sn-pick{place-items:center;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.snp-box{width:min(340px,calc(100vw - 48px));padding:8px;border-radius:24px;background:rgba(24,25,28,.92);border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);animation:snpIn .28s cubic-bezier(.2,.9,.25,1.1)}
+@keyframes snpIn{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+.snp-row{display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border:0;border-radius:16px;background:none;color:#eceae4;font:400 16px/1 var(--sans,inherit);text-align:start;cursor:pointer;transition:background-color .2s}
+.snp-row+.snp-row{margin-top:2px}
+.snp-row:active{background:rgba(255,255,255,.06)}
+.snp-row img{width:1.15em;height:1.15em;border-radius:50%;object-fit:cover;flex:0 0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.snp-row span{flex:1}
+.snp-row.on{background:rgba(255,255,255,.07);font-weight:500}
+.snp-row svg{width:18px;height:18px;fill:none;stroke:#8fe0bd;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script>
 (() => {
@@ -5679,7 +5697,7 @@ body:has(.fx-sndbtn:not([hidden])) .coin-top{right:calc(max(12px,env(safe-area-i
     if (c) $('snAll').onclick = () => { m.v = {}; m.on = false; save(); apply(); paintSN(); }; // no sound in my sits
     SN.body.innerHTML = '<div class="sn-grid">' + SOUNDS.map(([id]) => '<div class="sn-cell"><button class="sn-tile' + (c === id ? ' on' + (m.on ? ' play' : '') : '') + '" style="background:' + TINT[id] + '" data-pick="' + id + '" aria-pressed="' + (c === id) + '"><img class="sn-art" alt="" loading="lazy" decoding="async" src="' + pic(id, 360) + '" srcset="' + pic(id, 360) + ' 360w, ' + pic(id, 720) + ' 720w" sizes="(min-width:720px) 25vw, 50vw" onload="this.classList.add(\'ok\')"><span class="sn-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="sn-txt"><b>' + SNI[id][0] + '</b><small>' + SNI[id][1] + '</small></span></button><button class="sn-dl" data-dl="' + id + '"></button></div>').join('') + '</div>' +
       '<label class="ft-sw"><span>Fade out when a sit ends<small>The sound softens over 6 seconds</small></span><input type="checkbox" id="snFade"' + (m.fade !== false ? ' checked' : '') + '><i></i></label>' +
-      '<p class="hint sn-hint">Pick the sound for your sits: it starts with the sit and stops when the sit ends or is cancelled. Tap it again for no sound. During a sit, tap the speaker to silence it or play it again, and hold it to come here. Set how loud with your phone’s volume buttons. Each is the full recording, 10 to 90 minutes, and starts again smoothly when it ends. Download a sound to play it with no internet.</p>';
+      '<p class="hint sn-hint">Pick the sound for your sits: it starts with the sit and stops when the sit ends or is cancelled. Tap it again for no sound. During a sit, tap the speaker to silence it or play it again, and hold it to change the sound. Set how loud with your phone’s volume buttons. Each is the full recording, 10 to 90 minutes, and starts again smoothly when it ends. Download a sound to play it with no internet.</p>';
     $('snFade').onchange = e => { m.fade = e.target.checked; save(); };
     paintDL();
   }
@@ -5695,16 +5713,34 @@ body:has(.fx-sndbtn:not([hidden])) .coin-top{right:calc(max(12px,env(safe-area-i
   // tap: silence the sound, tap again: it plays again. Hold: open Sounds. With no sound chosen yet, a tap opens Sounds too
   const hasPick = () => { const m = mix(); return Object.keys(m.v || {}).some(k => m.v[k] > 0); };
   let holdT = null, held = false;
-  sndBtn.addEventListener('pointerdown', () => { held = false; clearTimeout(holdT); holdT = setTimeout(() => { held = true; F.haptic(); open('sounds'); }, 450); });
+  sndBtn.addEventListener('pointerdown', () => { held = false; clearTimeout(holdT); holdT = setTimeout(() => { held = true; F.haptic(); picker(); }, 450); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => sndBtn.addEventListener(ev, () => clearTimeout(holdT)));
   sndBtn.addEventListener('contextmenu', e => e.preventDefault());
   sndBtn.onclick = () => {
     if (held) { held = false; return; }
     if (!hasPick()) { open('sounds'); return; }
     const m = mix(); F.haptic();
-    if (m.on) { if (AC) fadeOut(.5); else { m.on = false; save(); apply(); } sndBtn.classList.remove('on'); sndBtn.classList.add('mute'); }
-    else { m.on = true; save(); apply(true); }
+    if (m.on) { if (AC) fadeOut(.5); else { m.on = false; save(); apply(); } sndBtn.classList.remove('on'); sndBtn.classList.add('mute'); sndLab.hidden = true; document.body.classList.remove('snd-lab'); }
+    else { m.on = true; save(); apply(true); paintLab(); }
   };
+  // the name of the sound beside the speaker, like a player: it shows while the sound plays
+  const sndLab = document.createElement('div'); sndLab.className = 'fx-sndlab'; sndLab.hidden = true; document.body.appendChild(sndLab);
+  const paintLab = () => { const id = cur(), m = mix(), show = !sndBtn.hidden && m.on && !!id;
+    if (show) { const h = '<b>Playing: ' + SNI[id][0] + '</b><small>Long press to change sounds</small>'; if (sndLab.innerHTML !== h) sndLab.innerHTML = h; }
+    sndLab.hidden = !show; document.body.classList.toggle('snd-lab', show); };
+  // hold the speaker: a small list of the sounds over the sit. The sound rests while you choose; choosing one plays it
+  let pickResume = false;
+  function picker() {
+    if (document.querySelector('.sn-pick')) return;
+    const m = mix(), c = cur(); pickResume = m.on; if (m.on) fadeOut(.3);
+    const w = document.createElement('div'); w.className = 'ft-sheet sn-pick';
+    w.innerHTML = '<div class="snp-box" role="listbox" aria-label="Sounds">' + SOUNDS.map(([id]) => '<button class="snp-row' + (id === c ? ' on' : '') + '" data-p="' + id + '" role="option" aria-selected="' + (id === c) + '"><img alt="" src="' + pic(id, 96) + '"><span>' + SNI[id][0] + '</span>' + (id === c ? '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : '') + '</button>').join('') + '</div>';
+    document.body.appendChild(w); const born = Date.now();
+    w.onclick = e => { if (Date.now() - born < 450) return; /* the finger lifting from the long press is not a choice */ const b = e.target.closest('[data-p]');
+      if (b) { const id = b.dataset.p; pickResume = false; w.remove(); m.v = { [id]: .8 }; m.on = true; save(); apply(true); F.haptic(); if (!DL.has(id) && navigator.onLine === false) F.toast('No internet. Download this sound to play it offline'); return; }
+      if (e.target === w) w.remove(); // tapped outside: back to the sit, the sound comes back
+    };
+  }
   const sitOn = () => { const r = F.running; return !!r && !r.cancelling; };
   let wasOn = sitOn();
   const sndVis = () => {
@@ -5712,7 +5748,9 @@ body:has(.fx-sndbtn:not([hidden])) .coin-top{right:calc(max(12px,env(safe-area-i
     sndBtn.hidden = !on || !(onSit || run) || openStack.length > 0 || !$('marsLayer').hidden; // only inside a sit
     if (on && !wasOn && hasPick()) { m.on = true; save(); apply(true); } // the sit starts: its sound starts
     if (!on && m.on && !fading && !openStack.includes('sounds')) fadeOut(wasOn ? 1.2 : .8); // cancelled, ended, or a preview left behind: silence
-    wasOn = on;
+    if (pickResume && !document.querySelector('.sn-pick')) { pickResume = false; if (on && hasPick()) { m.on = true; save(); apply(true); } }
+    if (!on) document.querySelectorAll('.sn-pick').forEach(x => x.remove());
+    wasOn = on; paintLab();
   };
   setInterval(sndVis, 400);
   F.on('sitEnd', () => { if (mix().on && mix().fade !== false) fadeOut(6); });
