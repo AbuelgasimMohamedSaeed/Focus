@@ -18,6 +18,9 @@
 
 
 
+## 2026-12-05 · web (4)
+- Mars: Gasim turns to face you before he waves; the walking camera sits a little further back so you see more of the garden.
+
 ## 2026-12-05 · web (3)
 - Mars never blocks any more. Phones turn sideways by themselves when Mars opens (the Focus app always; a phone browser when it allows it). If a phone stays upright, Mars still plays, with the buttons arranged to fit.
 - Tablets and laptops play Mars at any size, with bigger controls on big screens.

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.3">
+<meta name="focus-build" content="2026-12-05.4">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -5008,7 +5008,7 @@ function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(fra
  else{[legL,legR].forEach(l=>{l.a.rotation.x*=.85;l.j.rotation.x*=.85;});armL.a.rotation.x*=.85;armL.j.rotation.x*=.9;torso.rotation.y*=.85;const br=Math.sin(now/750)*.008;torso.position.y=.92+br;chest.scale.set(1+br,1,1+br);
   if(reach>0){reach-=dt;armR.a.rotation.x=-2.2;armR.j.rotation.x=-.4;armR.a.rotation.z=0;}
   else if(awake&&lie===0&&wave<2.2&&!inside(man.position)){wave+=dt;armR.a.rotation.z=2.6;armR.a.rotation.x=0;armR.j.rotation.z=Math.sin(now/120)*.5;}else{armR.a.rotation.z*=.85;armR.j.rotation.z*=.85;armR.a.rotation.x*=.85;armR.j.rotation.x*=.9;}}
- {const wv=!moving&&awake&&lie===0&&wave<2.2&&!inside(man.position)&&reach<=0,spd=man.position.distanceTo(prev)/Math.max(dt,1e-3);if(real&&mixer)animReal(dt,moving,spd,now,wv);else if(real)poseReal(Math.sin(phase),moving,now,wv);}
+ {const wv=!moving&&awake&&lie===0&&wave<2.2&&!inside(man.position)&&reach<=0;if(wv){const fa=Math.atan2(cam.position.x-man.position.x,cam.position.z-man.position.z);let dA=fa-man.rotation.y;dA=Math.atan2(Math.sin(dA),Math.cos(dA));man.rotation.y+=dA*Math.min(1,dt*6);}/* he turns to you to wave */const wv2=wv,spd=man.position.distanceTo(prev)/Math.max(dt,1e-3);if(real&&mixer)animReal(dt,moving,spd,now,wv2);else if(real)poseReal(Math.sin(phase),moving,now,wv2);}
  const inAir=!!inside(man.position);helmet.visible=!inAir;
  // footprints in the dust
  {const sg=Math.sign(Math.sin(phase));if(moving&&sg!==lastSg){lastSg=sg;stepSnd(inAir);}}if(windG)windG.gain.value+=((snd?(inAir?.012:.045):0)-windG.gain.value)*Math.min(1,dt*2);if(++mapN%6===0)drawMap();
@@ -5019,7 +5019,7 @@ function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(fra
  const dm=curDome();
  if(!awake){yaw+=dt*.05;camT.set(0,1,4);const dd=66*zoom;cam.position.copy(camT).add(V(-Math.sin(yaw)*Math.cos(.5),Math.sin(.5),-Math.cos(yaw)*Math.cos(.5)).multiplyScalar(dd));cam.lookAt(camT);yawS=yaw;distS=dd;}
  else{const top=view==='top';if(!top&&moving&&now-lastDrag>2500){let a=man.rotation.y-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));yaw+=a*Math.min(1,dt*.9);}
-  let tgt=man.position.clone().add(V(0,1.25,0)),wD=(top?17:6)*zoom,wP=top?1.32:pitch;
+  let tgt=man.position.clone().add(V(0,1.25,0)),wD=(top?17:7.6)*zoom,wP=top?1.32:pitch;
   if(weekV){tgt=weekV.c.clone();wD=weekV.dist*zoom;wP=1.38;}
   else if(cardTree&&!$('card').hidden){const wp=new T.Vector3();cardTree.getWorldPosition(wp);tgt=wp.add(V(0,1.3*Math.max(.55,cardTree.userData.s),0));wD=3.4*zoom;wP=Math.max(.15,Math.min(pitch,.8));}
   camT.lerp(tgt,Math.min(1,dt*5));yawS+=Math.atan2(Math.sin(yaw-yawS),Math.cos(yaw-yawS))*Math.min(1,dt*10);pitchS+=(wP-pitchS)*Math.min(1,dt*8);
