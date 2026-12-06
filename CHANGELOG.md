@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05.19
+- The sit is the deep focus: Start zooms smoothly onto the time (about 2 seconds). No separate Deep focus view or button. Both looks.
+- During a sit the menu stays at the top left (Dhikr, Progress, Settings ... while the sit keeps running; its bar takes you back to the timer). The bell button sits beside the menu.
+- The timer shows only the sit's label (for example Study) above the time; today's total stays on Progress.
+- The give-up screen shows the sit's label.
+- The phone's back button no longer leaves the timer; the app goes to the background and the sit keeps running.
+- The 5-minute line on the ruler runs down to the alarm clock.
+- Plainer words on the sit screens: "Get settled, cancelling is free", "Planting your seed", "Nothing was saved", "Every minute you sat still counts".
+
 ## 2026-12-05.18
 - The square stop button is gone: the pause button does both (tap to pause, hold to end, which asks first).
 - The clock under 5 minutes on the time ruler is a little bigger, in the classic alarm-clock shape (two bells on top, little feet).

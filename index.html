@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.18">
+<meta name="focus-build" content="2026-12-05.19">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -187,7 +187,7 @@ body.tree-bg #sit .dial{min-height:170px;gap:14px}
 body:has(#sit.running) #sitSetBtn,body:has(#sit[hidden]) #sitSetBtn{display:none} /* only on the Sit page, before you start */
 body:has(#moreBtn:not([hidden])) .coin-top{right:64px}
 #sitSetBtn{display:none!important} /* settings live in the side menu */
-body:has(.run:not([hidden])) .menu-btn{display:none} /* Deep focus and the done screen: no menu over the mute button */
+body:has(#done:not([hidden])) .menu-btn{display:none} /* the done screen: no menu. During a sit the menu stays, the bell sits beside it */
 body:has(#sit:not([hidden])) #moreBtn{display:none!important} /* the Sit page: only your coins at the top right */
 body:has(#sit:not([hidden])) .coin-top{right:max(16px,env(safe-area-inset-right,0px))!important}
 .coin-top .coins{font-size:15px;color:var(--fg);gap:7px}.coin-top .coins::before{width:16px;height:16px}
@@ -332,6 +332,7 @@ html[dir=rtl] .bg-topics{-webkit-mask-image:linear-gradient(270deg,#000 88%,tran
 .tick::before{content:"";position:absolute;left:7px;top:6px;width:2px;height:12px;border-radius:1px;background:var(--faint)}
 .tick.mid::before{height:20px}
 .tick.major::before{height:30px;background:var(--muted)}
+.tick.first::before{height:38px;background:var(--muted)} /* 5 minutes: the line runs down to the clock */
 .tick span{position:absolute;top:44px;left:50%;transform:translateX(-50%);font:500 11px var(--mono);color:var(--muted);white-space:nowrap}
 .needle{position:absolute;left:50%;top:0;width:2px;height:40px;margin-left:-1px;border-radius:1px;background:var(--fg);pointer-events:none}
 
@@ -669,6 +670,8 @@ body.zoomcv .pipview .mini-sub{font-size:11px;padding:0 6px}
   user-select:none;-webkit-user-select:none;
 }
 .run-cap{position:absolute;top:calc(28px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:var(--muted);font-size:15px;font-weight:500;transition:opacity 1.2s}
+#runDay{position:static;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg);font-size:14px;margin-bottom:-2px}
+#run .run-tree{order:-1}
 .clock{font:300 clamp(60px,21vw,128px)/1 var(--mono);letter-spacing:-.05em;font-variant-numeric:tabular-nums;text-shadow:0 0 30px var(--glow)}
 .clock.small{font-size:clamp(48px,16vw,88px)}
 .run-sub{color:var(--muted);font-size:15px}
@@ -708,7 +711,7 @@ body.calm .fs{opacity:.12}
 .fs{position:fixed;top:12px;right:max(12px,env(safe-area-inset-right,0px));z-index:25;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);display:grid;place-items:center;transition:color .15s}
 .fs:hover{color:var(--fg)}
 .mini-open{right:calc(max(12px,env(safe-area-inset-right,0px)) + 48px)}
-.mute-btn{right:auto;left:max(12px,env(safe-area-inset-left,0px))}
+.mute-btn{right:auto;left:calc(max(12px,env(safe-area-inset-left,0px)) + 50px)}
 .more-btn svg circle{fill:currentColor;stroke:none}
 .more-menu{position:fixed;top:60px;right:max(12px,env(safe-area-inset-right,0px));z-index:45;min-width:210px;padding:6px;border-radius:16px;border:1px solid var(--faint);background:color-mix(in srgb,var(--card) 94%,var(--bg));box-shadow:0 24px 60px -18px rgba(0,0,0,.55);transform-origin:top right;animation:panelIn .28s var(--ease)}
 html[dir=rtl] .more-menu{right:auto;left:max(12px,env(safe-area-inset-left,0px));transform-origin:top left}
@@ -849,7 +852,7 @@ html[dir=rtl] .screen.enter.from-l{animation-name:slideR}
 html[dir=rtl] .fs{right:auto;left:max(12px,env(safe-area-inset-left,0px))}
 html[dir=rtl] .mini-open{right:auto;left:calc(max(12px,env(safe-area-inset-left,0px)) + 48px)}
 html[dir=rtl] .hist-btn{right:auto;left:calc(max(12px,env(safe-area-inset-left,0px)) + 96px)}
-html[dir=rtl] .mute-btn{left:auto;right:max(12px,env(safe-area-inset-right,0px))}
+html[dir=rtl] .mute-btn{left:auto;right:calc(max(12px,env(safe-area-inset-right,0px)) + 50px)}
 html[dir=rtl] .prog-seg{padding-right:0;padding-left:110px}
 html[lang=ar] body{letter-spacing:0}
 html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=ar] .cap-total,html[lang=ar] .eyebrow,html[lang=ar] .del,html[lang=ar] .mini{font-family:var(--sans);letter-spacing:0}
@@ -1316,6 +1319,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
 
 <div class="run" id="done" hidden>
   <div class="done-tree" id="doneTree" aria-hidden="true" hidden></div>
+  <div class="done-lab" id="doneLab"></div>
   <div class="done-ok" id="doneOk">It’s okay. Try again next time.</div>
   <div class="done-card" id="doneCard"><span class="dc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="dc-l">Focus</span><b id="dcTime">0s</b></div>
   <div class="clock small" id="doneTime">2:00 hr</div>
@@ -1709,7 +1713,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     $('sitDay').textContent = fmtTotal(c.total) + ' focused';
     $('pTotalBig')._cu = null; $('pTotalBig').textContent = fmtTotal(c.total);
     ['sitTotal', 'pTotal'].forEach(id => $(id).textContent = todayLine(c));
-    $('runDay').innerHTML = (S.running && S.running.label ? dotHtml(S.running.label) + esc(S.running.label) + ' · ' : '') + 'Today ' + fmtShort(c.todayMin);
+    const rl = S.running && S.running.label; $('runDay').innerHTML = rl ? dotHtml(rl) + esc(rl) : ''; $('runDay').hidden = !rl; // only the sit's label; today's total lives on Progress
     const days = n => n === 1 ? '1 day' : n + ' days';
     $('sStreak').textContent = days(c.streak);
     $('sBest').textContent = days(c.best);
@@ -1841,7 +1845,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
   const ruler = $('ruler'), track = $('track');
   for (let m = MIN; m <= MAX; m += 5) {
     const t = document.createElement('div');
-    t.className = 'tick' + (m % 30 === 0 ? ' major' : m % 15 === 0 ? ' mid' : '');
+    t.className = 'tick' + (m === MIN ? ' first' : m % 30 === 0 ? ' major' : m % 15 === 0 ? ' mid' : '');
     t.dataset.min = m;
     if (m === MIN) { const c = document.createElement('span'); c.className = 'clk'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13.2" r="7.2"/><path d="M12 9.6v3.6l2.4 1.6M4.2 6.6a3.3 3.3 0 0 1 4.6-2.6M19.8 6.6a3.3 3.3 0 0 0-4.6-2.6M7.3 19.6l-1.6 2M16.7 19.6l1.6 2"/></svg>'; t.appendChild(c); } // the start of the scale
     if (m % 30 === 0) {
@@ -2070,7 +2074,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     const r = S.running; if (!r || r.cancelling) return;
     r.cancelling = true; r.pausedAt = Date.now(); // freezes the clock while it plays (not saved)
     [$('srTree'), $('runTree')].forEach(el => { const o = el && el.querySelector('.pfx'); if (o) { o.classList.add('wilt'); setTimeout(() => o.classList.add('gone'), 1450); } if (el) el.classList.add('withering'); });
-    $('runSub').textContent = $('srSub').textContent = S.look === 'tree' ? 'Cancelled · nothing was planted' : 'Cancelled · nothing was saved'; $('srCap').textContent = $('runCap').textContent = '';
+    $('runSub').textContent = $('srSub').textContent = S.look === 'tree' ? 'Nothing was planted' : 'Nothing was saved'; $('srCap').textContent = $('runCap').textContent = '';
     setTimeout(() => {
       [$('srTree'), $('runTree')].forEach(el => { if (!el) return; el.classList.remove('withering', 'planting'); const o = el.querySelector('.pfx'); if (o) o.remove(); });
       if (S.running !== r) return;
@@ -2091,7 +2095,6 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (!$('marsLayer').hidden) { marsClose(); return true; }
     if (!$('giveup').hidden) { $('guNo').click(); return true; }
     if (!$('drawer').hidden) { drawer(false); return true; }
-    if (S.running && !$('run').hidden && !(S.running.cancelling)) { shrinkRun(); return true; }
     return false;
   };
   $('runBar').addEventListener('click', () => showTab('sit'));
@@ -2109,12 +2112,14 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (iv && now > r.startAt) r.iv = Math.max(r.iv || 0, Math.floor((now - r.startAt) / iv));
     overUI(!!r.over); render(); paintAdj();
     keepAwake(); tick(); paintStartBtn(); paintRunBar();
+    if (curTab() === 'sit' && $('done').hidden && $('run').hidden) openRun();
   }
-  function openRun() { // deep focus: the full-screen timer
+  function openRun(zoom) { // the sit: the full-screen timer, there is no other view
     if (!S.running) return;
     runMin = false; $('runBar').hidden = true;
     paintPhotoBtn();
     $('run').hidden = false;
+    if (zoom) { $('run').classList.remove('zoomin'); void $('run').offsetWidth; $('run').classList.add('zoomin'); setTimeout(() => $('run').classList.remove('zoomin'), 2200); } // the eyes settle on the time
     tick(); wake(); replant();
   }
   function freeEnd(r) { return r.free || r.startAt; } // until then a Forest sit can be cancelled for free
@@ -2153,7 +2158,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
       const fr = !!r.free && now < r.free && !r.cancelling && !r.pausedAt && !r.over;
       $('srWrap').classList.toggle('free', fr); $('sitRun').classList.toggle('free', fr); $('run').classList.toggle('free', fr);
       if (fr) { const sec = Math.ceil((r.free - now) / 1000); $('srFree').textContent = $('runFree').textContent = 'Cancel (' + sec + ')';
-        $('runSub').textContent = $('srSub').textContent = S.look === 'tree' ? 'Planting your seed · cancel costs nothing' : 'Get settled · cancel costs nothing'; if (S.look === 'tree') replant(); r.wasFree = 1; }
+        $('runSub').textContent = $('srSub').textContent = S.look === 'tree' ? 'Planting your seed' : 'Get settled, cancelling is free'; if (S.look === 'tree') replant(); r.wasFree = 1; }
       else if (r.wasFree) { delete r.wasFree; overUI(!!r.over); }
     }
     if (left > 0) {
@@ -2202,7 +2207,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     $('doneCap').textContent = todayLine(stats());
     const gone = (r.pausedAt || Date.now()) - r.startAt, gs = Math.max(0, Math.floor(gone / 1000));
     $('dcTime').textContent = gs < 60 ? gs + 's' : gs < 3600 ? Math.floor(gs / 60) + 'm ' + (gs % 60) + 's' : Math.floor(gs / 3600) + 'h ' + Math.floor(gs % 3600 / 60) + 'm';
-    $('doneOk').textContent = tree ? 'It’s okay. Try again next time.' : 'Ended early · every minute counts';
+    $('doneLab').innerHTML = r.label ? dotHtml(r.label) + esc(r.label) : ''; $('doneLab').classList.toggle('none', !r.label);
+    $('doneOk').textContent = tree ? 'It’s okay. Try again next time.' : 'Every minute you sat still counts';
     $('done').classList.toggle('gaveup', !!early); $('doneBtn').textContent = early ? 'Continue' : 'Done';
     $('done').hidden = false; replay($('done'), 'glow'); paintTreeBg();
   }
@@ -2243,7 +2249,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     S.running = { startAt: now, endAt: now + S.pick * 60000, free: now + SETTLE, planned: S.pick, up: !!S.countUp && S.look !== 'tree' }; // the Forest look always counts down: the tree grows toward the end
     if (label) S.running.label = label;
     const title = ($('sessTitle').value || '').trim().slice(0, 60); if (title) S.running.title = title;
-    save(); resumeSit(); window.FX && FX.emit('sitStart', S.running);
+    save(); openRun(true); resumeSit(); window.FX && FX.emit('sitStart', S.running);
   }
   $('startBtn').addEventListener('click', () => (S.running ? openRun() : startSit()));
 
@@ -3240,7 +3246,10 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (t === 'dhikr' && !$('dzSet').hidden) requestAnimationFrame(() => $('dzGoalIn').focus());
     if (t === 'apptime') paintAppTime();
     $('dzHistBtn').hidden = t !== 'dhikr';
-    paintHit(); paintRunBar();
+    paintHit();
+    if (S.running && t !== 'sit' && !$('run').hidden) shrinkRun(); // another page: the sit keeps running, its bar shows on top
+    else if (S.running && t === 'sit' && $('done').hidden && $('run').hidden) openRun(); // back on Sit: the timer, full screen
+    paintRunBar();
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
@@ -5406,6 +5415,18 @@ body.tree-bg .gu-card p{color:rgba(13,59,51,.7)}
 .dc-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .dc-l{flex:1;font:400 17px/1 var(--sans,inherit)}
 #dcTime{font:500 26px/1 var(--sans,inherit);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+/* a sit opens with a slow zoom onto the time: that is the deep focus */
+#run.zoomin{animation:runIn .7s ease-out}
+#run.zoomin .clock{animation:zoomIn 1.9s cubic-bezier(.16,.84,.24,1)}
+#run.zoomin .run-sub,#run.zoomin #runDay,#run.zoomin .run-ctl,#run.zoomin .c-free,#run.zoomin .c-cap{animation:fadeUp 1.4s .5s both cubic-bezier(.2,.8,.2,1)}
+#run.zoomin .run-tree{animation:zoomIn 2s cubic-bezier(.16,.84,.24,1)}
+@keyframes runIn{from{opacity:0}to{opacity:1}}
+@keyframes zoomIn{from{transform:scale(.62);opacity:.15;filter:blur(6px)}60%{filter:blur(0)}to{transform:none;opacity:1;filter:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#run.zoomin,#run.zoomin *{animation:none!important}}
+/* the give-up screen shows which sit it was */
+.done-lab{display:none}
+#done.gaveup .done-lab:not(.none){display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;margin:0 auto 12px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--fg) 9%,transparent);font:500 14px/1 var(--sans,inherit)}
 </style>
 <script>
 (() => {
