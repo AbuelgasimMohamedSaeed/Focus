@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05.20
+- New timer: the time always reads in minutes (20:00, 180:00). The ruler shows only when you tap the time and tucks away after a moment. Its first spot is the clock: count up from 00:00 with no goal, until you end it (ending saves it; in the Forest look the tree grows over the first hour). Then one line every 5 minutes up to 180. The running clock reads in minutes too (125:03). The old Count down / Count up setting is now that clock spot.
+- Starting a sit: the timer comes from far away, small, grows past its size toward you and settles back. The page behind leans in and blurs away. Both looks. The menu still works during a sit.
+- Focus sounds play through the phone's own media player now (not mixed in code), which removes the stutter.
+- Plain words across the app: no more "phrase · phrase" lines or two short sentences in a row (Arabic updated). The done screen shows minutes (125 min).
+
 ## 2026-12-05.19
 - The sit is the deep focus: Start zooms smoothly onto the time (about 2 seconds). No separate Deep focus view or button. Both looks.
 - During a sit the menu stays at the top left (Dhikr, Progress, Settings ... while the sit keeps running; its bar takes you back to the timer). The bell button sits beside the menu.
