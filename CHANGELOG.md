@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05.22
+- Stopwatch: "Start from zero, with no limit". The stopwatch is always solo, so the solo/together button hides on the clock.
+- Together needs a set time, 10 minutes at the least: the lines under 10 dim and the ruler glides back to 10.
+- Inside a room: you and a + above the tree (the + opens the invite card, its refresh looks again for friends who joined), and Exit room under Start with a glass card (Exit in red, Cancel). Joining with a code takes you straight into the room.
+
 ## 2026-12-05.21
 - Home shows only the time. Tap it and a glass card rises: Timer or Stopwatch, the big number of minutes, the lines (all the same length) to swipe from the stopwatch (count up, no goal) to 180, and Start focus. A glowing fingertip shows how to swipe the first times; "Tap the time to change it" shows on the home screen at first. New users start at 5 minutes.
 - In the card: plant solo or together. Together: Create room (a room code to share, a new code button) or Join room (type a friend's code), or Cancel. Live rooms with friends come later; the code is kept.
