@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-05.24
+- Count up from zero stops by itself at 180 minutes and is saved as a completed sit.
+- Touch screens (phones, tablets, touch laptops): Start, the time and the pause button take the finger themselves, so a Windows press-and-hold can't swallow a tap or a hold.
+- If something ever breaks, a small note shows the reason instead of a silent freeze.
+- Sounds start the moment you choose them: a 30-second opening clip kept on the phone plays at once; the full recording takes over at 20 s, blended. With no internet the clip carries on instead of silence. The speaker turns while a sound loads and says why if it can't play.
+- The sounds list in a sit has a download mark beside each sound.
+- The start of a sit is one smooth movement: no empty flash, no dark shading, no blinking time, nothing fading in again at the end. The time no longer breathes during the first 10 seconds; Cancel stays clear.
+- Tick-tock lands exactly on each second; the digits change on the second.
+- Rooms update live, Create room opens at once, a late copy of the room can't cancel a sit that just started.
+- The mouse wheel works on the time card, every notch counts.
+- Settings: Intention before Start, Three breaths, Reflection after each sit and Soft buzz removed; one rest day a week is always on.
+- Fixed: Arabic mode broke on some text.
+
 ## 2026-12-05.23
 - Rooms are live: plant together across phones. Create a room (your name, a code to share) or join with a code. The host sets the time and starts; every phone starts and ends at the same moment, by the database's clock. Friends see "Waiting for the host". If one gives up, every tree withers ("Sara gave up, every tree withered"); cancelling in the first 10 seconds stops it for everyone with nothing withered. The host's Exit room closes it for all.
 - Talking in a room: tap a face. Reactions (with a love set, hearts float up), hold one for many more, a short message, or (a friend) a time to suggest that the host can Use with one tap. During a sit, reactions only. Nothing is kept: bubbles over the faces fade in seconds.
