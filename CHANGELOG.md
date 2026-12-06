@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05.21
+- Home shows only the time. Tap it and a glass card rises: Timer or Stopwatch, the big number of minutes, the lines (all the same length) to swipe from the stopwatch (count up, no goal) to 180, and Start focus. A glowing fingertip shows how to swipe the first times; "Tap the time to change it" shows on the home screen at first. New users start at 5 minutes.
+- In the card: plant solo or together. Together: Create room (a room code to share, a new code button) or Join room (type a friend's code), or Cancel. Live rooms with friends come later; the code is kept.
+- The start animation measures the screen: the time and the tree grow in the middle and never pass the edges, nothing moves to the sides.
+- The ruler was measured wrong when Focus opened on another page (it stopped at 90 and the time didn't match the line): fixed, the time now follows the line every frame. No more bounce on every step.
+
 ## 2026-12-05.20
 - New timer: the time always reads in minutes (20:00, 180:00). The ruler shows only when you tap the time and tucks away after a moment. Its first spot is the clock: count up from 00:00 with no goal, until you end it (ending saves it; in the Forest look the tree grows over the first hour). Then one line every 5 minutes up to 180. The running clock reads in minutes too (125:03). The old Count down / Count up setting is now that clock spot.
 - Starting a sit: the timer comes from far away, small, grows past its size toward you and settles back. The page behind leans in and blurs away. Both looks. The menu still works during a sit.
