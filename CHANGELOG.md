@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05.23
+- Rooms are live: plant together across phones. Create a room (your name, a code to share) or join with a code. The host sets the time and starts; every phone starts and ends at the same moment, by the database's clock. Friends see "Waiting for the host". If one gives up, every tree withers ("Sara gave up, every tree withered"); cancelling in the first 10 seconds stops it for everyone with nothing withered. The host's Exit room closes it for all.
+- Talking in a room: tap a face. Reactions (with a love set, hearts float up), hold one for many more, a short message, or (a friend) a time to suggest that the host can Use with one tap. During a sit, reactions only. Nothing is kept: bubbles over the faces fade in seconds.
+- Fixed: Arabic mode broke on some text (one pattern in the translation list was damaged).
+- Database rules: rooms/CODE added (read and write only with the code).
+
 ## 2026-12-05.22
 - Stopwatch: "Start from zero, with no limit". The stopwatch is always solo, so the solo/together button hides on the clock.
 - Together needs a set time, 10 minutes at the least: the lines under 10 dim and the ruler glides back to 10.
