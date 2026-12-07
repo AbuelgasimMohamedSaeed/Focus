@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05.26
+- Battery: the 3D tree draws smoothly only while something moves, then settles into a still picture (home screen: from full processor use to about 1%). In a sit it redraws only when the tree has visibly grown.
+- Battery: nothing animates forever on screen; in a quiet sit the glow and the sound waves rest. The Sit page ring no longer re-animates 4 times a second behind the sit screen.
+- Battery: each sound checks its volume 2.5 times a second instead of 25, fast only while fading or blending.
+- Battery: Mars stops all its work once closed (it kept drawing 60 times a second in the background).
+- Fewer wake-ups: small checks now ride on the clock's beat.
+
 ## 2026-12-05.25
 - The timer stands at 10 minutes every time Focus opens.
 - Sounds list in a sit: tap any sound to switch to it. "↓ MB" downloads a sound right there; "On phone" shows it is saved; ✓ marks only the sound playing. Fixed: every tap landed on the last sound's mark and asked to remove it.

@@ -13,7 +13,7 @@ note(e.message+(e.lineno?' (line '+e.lineno+')':'')+' | '+navigator.userAgent.re
 <meta name="theme-color" content="#09090b">
 <script>try{if((JSON.parse(localStorage.getItem("still.v1"))||{}).look==="tree")document.documentElement.classList.add("tree-pre")}catch(e){}</script>
 <style>html.tree-pre,html.tree-pre body{background:linear-gradient(180deg,#5bc39a 0%,#34a586 48%,#158b74 100%) fixed}</style>
-<meta name="focus-build" content="2026-12-05.25">
+<meta name="focus-build" content="2026-12-05.26">
 <meta name="description" content="Focus: a calm timer for meditation and study, with a dhikr counter, wisdom quotes and progress charts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -2198,7 +2198,8 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     if (now < r.startAt) f = r.up ? 0 : 1 - (r.startAt - now) / SETTLE; // settling: the ring fills up, then the sit empties it
     else if (r.over) f = 1;
     else f = r.up ? (now - r.startAt) / len : (r.endAt - now) / len;
-    $('srRing').style.strokeDashoffset = (100 - Math.max(0, Math.min(1, f)) * 100).toFixed(2);
+    { const v = 100 - Math.max(0, Math.min(1, f)) * 100, rg = $('srRing'), was = +rg.dataset.v; // battery: the ring moves only when the change can be seen (about a pixel), and not behind the sit screen
+      if (isNaN(was) || (Math.abs(v - was) >= .1 && $('run').hidden) || Math.abs(v - was) >= 5 || v === 0 || v === 100) { if (v !== was) { rg.style.strokeDashoffset = v.toFixed(2); rg.dataset.v = v; } } }
     const tree = S.look === 'tree';
     $('srWrap').classList.toggle('treeview', tree); $('runTree').hidden = !tree; paintTreeBg();
     if (tree) { // the tree grows with the time sat, whichever way the clock runs
@@ -2351,7 +2352,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     $('runSub').textContent = overSub(r);
   }
   function clockLoop() { // lined up with the sit's seconds, so the digit changes on time (and with the tick)
-    tick(); const r = S.running; let wait = 250;
+    tick(); (window.FOCUS_BEAT || []).forEach(f => { try { f(); } catch (e) { console.error(e); } }); const r = S.running; let wait = 250; // small checks ride on the clock's beat: fewer wake-ups for the battery
     if (r && !r.pausedAt) { const ms = ((Date.now() - r.startAt) % 1000 + 1000) % 1000; wait = Math.min(250, 1000 - ms + 6); }
     setTimeout(clockLoop, Math.max(16, wait));
   }
@@ -4100,7 +4101,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     }
     tucked = saved;
     document.body.classList.add('compact'); $('cv').hidden = false; paintMini();
-    followT = setInterval(fit, 400); // follow the mini if you drag it somewhere else
+    clearInterval(followT); followT = setInterval(fit, 400); // follow the mini if you drag it somewhere else
   }
   function untuck() {
     clearInterval(followT); followT = null;
@@ -4185,7 +4186,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     else if ('documentPictureInPicture' in window) openMini(true);
     else enterCompact();
   });
-  setInterval(paintMini, 250);
+  (window.FOCUS_BEAT = window.FOCUS_BEAT || []).push(paintMini);
 
   // ---- Silence: one tap mutes the bells and the ticking of this sit (vibration stays)
   // the bells and the clock have a bell icon, so it is never mixed up with the speaker of the focus sounds
@@ -4207,7 +4208,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
     S.muted = !S.muted; save(); paintMute();
     toast(S.muted ? 'Bells off: no bells or ticking' : 'Bells on');
   }));
-  setInterval(paintMute, 250);
+  (window.FOCUS_BEAT = window.FOCUS_BEAT || []).push(paintMute);
 
   // ---- Theme and background
   // Backgrounds are real photos from free libraries: Wikimedia Commons' featured pictures, searched by topic,
@@ -4909,7 +4910,7 @@ html[lang=ar] .seg button,html[lang=ar] .at-meta,html[lang=ar] .label,html[lang=
 <script>
 window.marsBoot=function(opts){
 
-let alive=true,paused=false;
+let alive=true,paused=false,looping=true;
 // sounds, all real recordings (assets/sfx/mars): the wind outside, a quiet hum inside the glass houses, his breathing in the helmet, door hiss, watering, picking, the robot. Footsteps come from assets/sfx/steps
 let AC=null,noiseBuf=null,windG=null,insideG=null,snd=true,wasH=false,lastSg=1,mapN=0,breathAt=0;const MB={};
 function mbuf(n){if(MB[n])return MB[n];return(MB[n]=fetch('assets/sfx/mars/'+n+'.ogg').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).catch(e=>{delete MB[n];throw e;}));}
@@ -5337,7 +5338,7 @@ function selWeek(d,w){const b=d&&d.beds.find(r=>r.w===w);if(!b)return;
  $('card').hidden=true;const c=L2W(d,b.xc,b.zc+b.L*.1);c.y=.5; /* aim a little past the middle, so the whole bed sits below the Week bar */const stand=L2W(d,b.side*(X0g(d)-.7),b.zc);route(stand);
  const zw=d.g.localToWorld(V(0,0,1)).sub(d.g.position),yw=Math.atan2(zw.x,zw.z);/* the bed runs up the screen */weekV={w,d,c,dist:Math.max(6,b.L*1.25+3.8),p0:weekV?weekV.p0:pitch};yaw=yw;wks.dataset.k='';paintWks();say(b.n?'Week '+w+' from above, tap a tree to see it':'Week '+w+' has no trees yet, sit to plant one');}
 function X0g(d){const b=d.beds.find(r=>r.side>0);return b?b.x0+.2:1;}
-setInterval(paintWks,400);
+setInterval(()=>{if(!paused&&alive)paintWks();},400);
 function tap(x,y){if(!awake){say('Tap Wake up first.');return;}{const sp=signAt(x,y);if(sp){useSign(sp);return;}}const v=new T.Vector2(x/W()*2-1,-y/H()*2+1);rc.setFromCamera(v,cam);
  const ht=rc.intersectObjects(tapTargets)[0];if(ht){if(ht.object.userData.man){tagUntil=performance.now()+2500;return;}const t=ht.object.userData.tree,d=domes[t.userData.dome];route(L2W(d,t.userData.stand.x,t.userData.stand.z),t);openCard(t);return;}
  const hb=rc.intersectObjects(bedTaps)[0];if(hb){const d=domes[hb.object.userData.dome],w=hb.object.userData.bed;if(!(weekV&&weekV.d===d&&weekV.w===w))selWeek(d,w);return;}
@@ -5357,8 +5358,8 @@ const signs=[];function signKind(t){const u=t.userData;if(u.dead)return null;if(
 function paintSigns(){trees.forEach(t=>{const u=t.userData,k=awake&&lie===0&&(!weekV||(domes[u.dome]===weekV.d&&u.week===weekV.w))?signKind(t):null; /* looking at one week, only its trees show signs */if(!k){if(u.sign)u.sign.visible=false;return;}
  if(!u.sign){u.sign=new T.Sprite(new T.SpriteMaterial({map:signT[k],depthTest:false,transparent:true,sizeAttenuation:false}));u.sign.renderOrder=20;u.sign.userData.t=t;S.add(u.sign);signs.push(u.sign);}
  if(u.sign.userData.k!==k){u.sign.material.map=signT[k];u.sign.material.needsUpdate=true;u.sign.userData.k=k;}u.sign.visible=true;t.getWorldPosition(u.sign.position);u.sign.userData.y=u.sign.position.y+(u.top||3)+.5;});}
-setInterval(paintSigns,500);
-let signQ=.2;const signSize=()=>{const px=Math.min(64,Math.max(46,H()*.1));signQ=px/H()*2*Math.tan(cam.fov*Math.PI/360);};setInterval(signSize,1000); /* about a fingertip wide (46-64 px) on any screen */
+setInterval(()=>{if(!paused&&alive)paintSigns();},500);
+let signQ=.2;const signSize=()=>{const px=Math.min(64,Math.max(46,H()*.1));signQ=px/H()*2*Math.tan(cam.fov*Math.PI/360);};setInterval(()=>{if(!paused&&alive)signSize();},1000); /* about a fingertip wide (46-64 px) on any screen */
 function signAt(x,y){let best=null,bd=1e9;const p=V(0,0,0);signs.forEach(sp=>{if(!sp.visible)return;p.copy(sp.position).project(cam);if(p.z>1)return;const sx=(p.x+1)/2*W(),sy=(1-p.y)/2*H(),d=Math.hypot(sx-x,sy-y);if(d<bd){bd=d;best=sp;}});return bd<Math.max(36,H()*.075)?best:null;}
 function useSign(sp){const t=sp.userData.t,u=t.userData,k=sp.userData.k;if(k==='water'){const d=domes[u.dome];if(d)waterDome(d);}else if(k==='fruit')pickTree(t);paintSigns();}
 function openCard(t){cardTree=t;const u=t.userData;$('cT').textContent=u.dead?'A tree that withered':u.K.name+({small:' in a small pot',med:' in a medium pot',big:''}[u.cls]);$('cS').textContent=u.note;
@@ -5385,7 +5386,7 @@ $('bNight').onclick=()=>{night=!night;S.background=sky(night);S.fog.color.copy(C
 const camT=V(0,1,4);let yawS=0,pitchS=.42,distS=46,view='walk',running=false;
 function camOK(c,dm,top){if(c.y<gh(c.x,c.z)+.35)return false;if(dm&&!top){const hd=Math.hypot(c.x-dm.g.position.x,c.z-dm.g.position.z);return hd<dm.r-.45&&c.y<Math.sqrt(Math.max(0,(dm.r-.3)**2-hd*hd));}
  if(dm)return true;const mw=inside(man.position);for(const w of walls){if(w===mw)continue;const hd=Math.hypot(c.x-w.x,c.z-w.z);if(hd<w.r+.25&&c.y<(w.house?2.1+Math.sqrt(Math.max(0,w.r*w.r-hd*hd)):Math.sqrt(Math.max(0,w.r*w.r-hd*hd)))+.25)return false;}return true;}let t0=performance.now(),lastStep=null,stuck=0;const steps=[];
-function frame(now){if(!alive)return;if(paused){t0=now;requestAnimationFrame(frame);return;}const dt=Math.min(.05,(now-t0)/1000);t0=now;earth.rotation.y+=dt*.004;earthU.spin.value+=dt*.0006;blink.material.emissiveIntensity=Math.sin(now/400)>.6?2:.1;
+function frame(now){if(!alive)return;if(paused){looping=false;return;} /* closed: no frames at all until it opens again (battery) */const dt=Math.min(.05,(now-t0)/1000);t0=now;earth.rotation.y+=dt*.004;earthU.spin.value+=dt*.0006;blink.material.emissiveIntensity=Math.sin(now/400)>.6?2:.1;
  const dpa=dg.attributes.position;for(let i=0;i<dpa.count;i++){let x=dpa.getX(i)+dt*.5;if(x>30)x=-30;dpa.setX(i,x);dpa.setY(i,dpa.getY(i)+Math.sin(now/1000+i)*.002);}dpa.needsUpdate=true;
  trees.forEach((t,i)=>{if(!t.userData.dead&&!t.userData.wilt)t.rotation.x=Math.sin(now/1400+i)*.008;});
  signs.forEach(sp=>{if(sp.visible){sp.position.y=sp.userData.y+Math.sin(now/380+sp.id)*.07;const q=signQ*(1+.05*Math.sin(now/260+sp.id));sp.scale.set(q,q,1);}});fallers.forEach(f=>{const u=f.userData,k=((now/1000+u.ph)%6)/6;f.position.set(Math.sin(k*9+u.ph)*u.r,u.top*(1-k)+.05,Math.cos(k*7+u.ph)*u.r);f.rotation.set(k*12,k*8,k*5);});
@@ -5452,7 +5453,7 @@ const ro=new ResizeObserver(()=>{if(!W()||!H())return;R.setSize(W(),H());cam.asp
 $('base').textContent=BASE;paintRes();drawMap();
 {let rob=0;if(opts.robot)trees.forEach(t=>{rob+=pickTree(t,true);});const th=domes.filter(d=>d.wilted).length,rp=trees.filter(t=>{const u=t.userData;return u.fruit&&!u.wilt&&!u.dead&&Date.now()>=u.ripeAt;}).length,parts=[];if(opts.robot)parts.push(rob?'The robot watered your garden and picked '+rob+' fruit':'The robot watered your garden');else if(th)parts.push(th+(th===1?' glass house is':' glass houses are')+' thirsty');if(rp)parts.push(rp+(rp===1?' tree is':' trees are')+' ready to pick');if(parts.length)say(parts.join(' · ')+'. Tap Wake up.');}/* the morning check */$('tag').textContent=NAME||'You';$('bBack').onclick=()=>opts.onBack&&opts.onBack();
 window.__mars={idle:()=>!path.length,inside,fl:()=>floorY,man,helmet,pack,cam,signs,signAt,W,H,footDown,ACT,mixer:()=>mixer,route,domes,trees,tap,inside,get awake(){return awake},walls,scene:S,solids,HX,HZ,WS,RB,get weekV(){return weekV},wks,paintWks,dbg:()=>({awake,lie,cd:!!curDome()}),rewave:()=>{wave=0;},get mixer(){return mixer},get cur(){return cur}};
-return {pause(){paused=true;for(const k in keys)keys[k]=0;ML.forEach(l=>l.pause());try{AC&&AC.suspend();}catch(e){}},resume(){paused=false;ML.forEach(l=>l.resume());try{AC&&AC.resume();}catch(e){}},destroy(){alive=false;ML.forEach(l=>l.stop());try{AC&&AC.close();}catch(e){}ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',chkRot);try{R.dispose();R.forceContextLoss();}catch(e){}}};
+return {pause(){paused=true;for(const k in keys)keys[k]=0;ML.forEach(l=>l.pause());try{AC&&AC.suspend();}catch(e){}},resume(){paused=false;if(!looping&&alive){looping=true;requestAnimationFrame(n=>{t0=n;requestAnimationFrame(frame);});}ML.forEach(l=>l.resume());try{AC&&AC.resume();}catch(e){}},destroy(){alive=false;ML.forEach(l=>l.stop());try{AC&&AC.close();}catch(e){}ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',chkRot);try{R.dispose();R.forceContextLoss();}catch(e){}}};
 };
 </script>
 
@@ -6004,6 +6005,18 @@ button,.readout,.tab,.ts-opt,.snp-row{touch-action:manipulation;-webkit-tap-high
 .snp-row .snp-dl:hover{background:none}
 @media (hover:hover){.snp-row .snp-dl:not(.done):hover{background:rgba(255,255,255,.16)!important}}
 .snp-row .snp-dl{direction:ltr}
+
+/* ===== battery: nothing animates forever on screen =====
+   an endless animation makes the phone redraw the screen 60 times a second for as long as it shows.
+   The calm pieces play, then rest; in a quiet sit (controls faded) everything decorative stands still. */
+body::before{animation:none!important} /* the dotted background moved a fifth of a pixel a second: invisible, but it kept the screen redrawing */
+.tap-hint{animation-iteration-count:3!important}
+.fx-sndbtn.on .w1,.fx-sndbtn.on .w2{animation-iteration-count:4!important}
+.fx-sndbtn.on::after{animation-iteration-count:3!important;animation-fill-mode:forwards!important}
+body.calm .run::before,body.calm .run .t-sway,body.calm .run .t-float,body.calm .run .g-glow,body.calm .run .t-fly,body.calm .run .t-leaf,body.calm .run .t-star,body.calm .run .t-bfly,body.calm .run .t-bfly i,
+body.calm .ring-wrap.over .ring-fg,body.calm .ring-wrap.settle .ring,body.calm .pf-drops ellipse,body.calm .fx-sndbtn.on .w1,body.calm .fx-sndbtn.on .w2,body.calm .fx-sndbtn.on::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.run::before,.t-sway,.t-float,.g-glow,.t-fly,.t-leaf,.t-star,.t-bfly{animation:none!important}}
+body.rest .t-sway,body.rest .t-float,body.rest .g-glow,body.rest .t-fly,body.rest .t-leaf,body.rest .t-star,body.rest .t-bfly,body.rest .t-bfly i,body.rest .sn-tile.play .sn-art,body.rest .tap-hint{animation-play-state:paused!important}
 </style>
 <script>
 (() => {
@@ -6281,7 +6294,7 @@ button,.readout,.tab,.ts-opt,.snp-row{touch-action:manipulation;-webkit-tap-high
     const mk = pre => { const a = new Audio(); a.preload = pre; a.src = url; a.volume = 0; const e = { a, xf: 0, xt: 0, x0: 0, xd: .01, ready: false };
       a.addEventListener('ended', () => { if (!dead && !busy && el[cur] === e) hand(.4); }); return e; };
     const el = [mk('auto'), mk('metadata')]; // the second player only fetches its sound shortly before the loop point, so the two never fight over the internet
-    const xr = (e, to, sec) => { e.xf = xv(e); e.xt = to; e.x0 = T(); e.xd = Math.max(.01, sec); };
+    const xr = (e, to, sec) => { e.xf = xv(e); e.xt = to; e.x0 = T(); e.xd = Math.max(.01, sec); kick(); };
     function xv(e) { const k = Math.min(1, (T() - e.x0) / e.xd); if (e.xt > e.xf) return e.xf + (e.xt - e.xf) * Math.sin(k * Math.PI / 2); return e.xt + (e.xf - e.xt) * Math.cos(k * Math.PI / 2); } // equal power: no dip in the blend
     const lv = () => lF + (lT - lF) * Math.min(1, (T() - l0) / lD);
     const go = (i, at, fade) => { const e = el[i], play = () => { try { if (Math.abs(e.a.currentTime - at) > .25) e.a.currentTime = at; } catch (x) {} e.a.play().catch(() => {});
@@ -6290,14 +6303,19 @@ button,.readout,.tab,.ts-opt,.snp-row{touch-action:manipulation;-webkit-tap-high
       if (e.a.readyState >= 1) play(); else e.a.addEventListener('loadedmetadata', play, { once: true }); };
     function hand(f) { busy = true; const o = el[cur], n = 1 - cur; go(n, f < 1 ? 0 : X, f); xr(o, 0, f); setTimeout(() => { o.a.pause(); o.ready = false; busy = false; }, f * 1000 + 200); cur = n; }
     const keep = () => { if (key) { pos[key] = el[cur].a.currentTime || 0; try { localStorage.setItem('focus.loopPos', JSON.stringify(pos)); } catch (x) {} } };
-    let n = 0;
-    const tick = setInterval(() => { if (dead) return; const L = lv();
+    // battery: 25 checks a second only while a fade or a blend is moving; otherwise 2.5 a second is plenty
+    let tick = 0, chk = 0, kept = 0;
+    function kick() { if (dead || !tick) return; clearTimeout(tick); tick = setTimeout(step, 0); }
+    function step() { if (dead) return; const L = lv(), now = T();
       el.forEach(e => { const v = Math.max(0, Math.min(1, L * xv(e))); if (Math.abs(e.a.volume - v) > .003) e.a.volume = v; });
-      if (++n % 10) return; const e = el[cur], d = e.a.duration;
-      const sp = el[1 - cur]; // half a minute before the loop point the spare player gets ready at the blend point
-      if (!busy && !sp.ready && !e.a.paused && isFinite(d) && d - e.a.currentTime < X + 30) { sp.ready = true; sp.a.preload = 'auto'; const at = () => { try { sp.a.currentTime = X; } catch (x) {} }; if (sp.a.readyState >= 1) at(); else sp.a.addEventListener('loadedmetadata', at, { once: true }); }
-      if (!busy && !e.a.paused && isFinite(d) && d - e.a.currentTime < X + 4.5) hand(X);
-      if (n % 100 === 0) keep(); }, 40);
+      if (now - chk >= .38) { chk = now; const e = el[cur], d = e.a.duration;
+        const sp = el[1 - cur]; // half a minute before the loop point the spare player gets ready at the blend point
+        if (!busy && !sp.ready && !e.a.paused && isFinite(d) && d - e.a.currentTime < X + 30) { sp.ready = true; sp.a.preload = 'auto'; const at = () => { try { sp.a.currentTime = X; } catch (x) {} }; if (sp.a.readyState >= 1) at(); else sp.a.addEventListener('loadedmetadata', at, { once: true }); }
+        if (!busy && !e.a.paused && isFinite(d) && d - e.a.currentTime < X + 4.5) hand(X); }
+      if (now - kept >= 4) { kept = now; keep(); }
+      const moving = busy || now < l0 + lD + .05 || el.some(e => now < e.x0 + e.xd + .05);
+      tick = setTimeout(step, moving ? 40 : 400); }
+    tick = setTimeout(step, 0);
     const st = opt.at != null ? opt.at : key && pos[key] > X ? pos[key] : 0;
     if (opt.hold) { const e = el[cur], at = () => { try { e.a.currentTime = st; } catch (x) {} }; e.a.preload = 'auto'; if (e.a.readyState >= 1) at(); else e.a.addEventListener('loadedmetadata', at, { once: true }); } // ready and silent, waiting for begin()
     else go(cur, st, st ? 1.5 : .05);
@@ -6306,10 +6324,10 @@ button,.readout,.tab,.ts-opt,.snp-row{touch-action:manipulation;-webkit-tap-high
       begin(fade) { if (!dead) go(cur, el[cur].a.currentTime, fade || .35); },
       playing: () => { const a = el[cur].a; return !a.paused && a.readyState >= 3 && a.currentTime > 0; },
       failed: () => !!el[cur].a.error,
-      setLevel(v, sec) { lF = lv(); lT = v; l0 = T(); lD = Math.max(.01, sec || .01); },
+      setLevel(v, sec) { lF = lv(); lT = v; l0 = T(); lD = Math.max(.01, sec || .01); kick(); },
       pause() { el.forEach(e => e.a.pause()); keep(); }, resume() { if (!dead && el[cur].a.paused) el[cur].a.play().catch(() => {}); },
       dbg: () => ({ cur, t: el.map(e => [+e.a.currentTime.toFixed(1), e.a.paused, +e.a.volume.toFixed(2)]) }),
-      stop() { if (dead) return; keep(); dead = true; clearInterval(tick); el.forEach(e => { try { e.a.pause(); e.a.removeAttribute('src'); e.a.load(); } catch (x) {} }); } };
+      stop() { if (dead) return; keep(); dead = true; clearTimeout(tick); el.forEach(e => { try { e.a.pause(); e.a.removeAttribute('src'); e.a.load(); } catch (x) {} }); } };
   };
   // instant start: every sound has a 30-second opening clip kept on the phone (a few hundred KB). It plays the moment
   // you choose the sound; behind it the full recording gets ready at the 20-second point and takes over there, blended,
@@ -6323,7 +6341,7 @@ button,.readout,.tab,.ts-opt,.snp-row{touch-action:manipulation;-webkit-tap-high
     const tick = setInterval(() => { if (dead) return; const L = lv();
       if (!handed) { s.volume = clamp(L);
         if (s.currentTime >= HAND - .05 && s.currentTime < HAND + 1 && main.ready()) { handed = true; h0 = T(); main.setLevel(L, .01); main.begin(.35); if (lT !== L) main.setLevel(lT, Math.max(.01, l0 + lD - T())); } }
-      else { const k = Math.min(1, (T() - h0) / .35); s.volume = clamp(L * Math.cos(k * Math.PI / 2)); if (k >= 1 && s.src) { s.pause(); s.removeAttribute('src'); s.load(); } } }, 30);
+      else { const k = Math.min(1, (T() - h0) / .35); s.volume = clamp(L * Math.cos(k * Math.PI / 2)); if (k >= 1) { if (s.src) { s.pause(); s.removeAttribute('src'); s.load(); } clearInterval(tick); } } }, 30); // after the hand-over the full recording keeps its own time
     return {
       setLevel(v, sec) { lF = lv(); lT = v; l0 = T(); lD = Math.max(.01, sec || .01); if (handed) main.setLevel(v, sec); },
       pause() { s.pause(); main.pause(); }, resume() { if (dead) return; if (handed) main.resume(); else s.play().catch(() => {}); },
@@ -6478,6 +6496,10 @@ button,.readout,.tab,.ts-opt,.snp-row{touch-action:manipulation;-webkit-tap-high
   if (mix().on && !sitOn()) { mix().on = false; save(); } // opened with no sit running: quiet
   if (mix().on) { const go = () => { apply(true); removeEventListener('pointerdown', go, true); }; addEventListener('pointerdown', go, true); } // browsers start sound only after a tap
 
+  // ================= BATTERY: after 20 quiet seconds with no sit, decorative motion rests until the next touch =================
+  { let restT = 0; const unrest = () => { if (document.body.classList.contains('rest')) document.body.classList.remove('rest'); clearTimeout(restT); restT = setTimeout(() => { if (!F.running) document.body.classList.add('rest'); }, 20000); };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, unrest, { passive: true, capture: true })); F.on('sitEnd', unrest); unrest(); }
+
   // ================= FOCUS TOOLS =================
   // settings rows, in the Settings sheet
   const TOOLS = [
@@ -6595,7 +6617,7 @@ button,.readout,.tab,.ts-opt,.snp-row{touch-action:manipulation;-webkit-tap-high
     if (!c) { el.innerHTML = ''; delete el.dataset.sig; c = document.createElement('canvas'); c.className = 'g3'; c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; el.appendChild(c); }
     const s = el._g3 || (el._g3 = { cf: f < 0 ? 0 : f, t0: performance.now() });
     Object.assign(s, { f, dead: !!dead, kind: kind || F.S.plant || 'oak', done: !!done, label: el.id === 'srTree' || el.id === 'runTree' ? (F.running && F.running.label) || '' : '', min: done && F.S.sessions.length ? (F.S.sessions[F.S.sessions.length - 1].min || 0) : (F.running ? F.running.planned : 0) });
-    s.wake = performance.now(); targets.add(el); el.classList.toggle('t-dead', !!dead);
+    s.wake = performance.now(); targets.add(el); el.classList.toggle('t-dead', !!dead); nudge();
     return true;
   }
   function load() {
@@ -6609,14 +6631,14 @@ button,.readout,.tab,.ts-opt,.snp-row{touch-action:manipulation;-webkit-tap-high
         const want = DECOR.concat(['DeadTree_1', TREE[F.S.plant] || TREE.oak]);
         Promise.all(want.map(get)).then(() => {
           if (!models[TREE[F.S.plant] || TREE.oak]) { G.failed = true; return; }
-          dress(); ready = G.ok = true; F.repaintTrees(); requestAnimationFrame(loop);
+          dress(); ready = G.ok = true; F.repaintTrees(); nudge();
         });
       });
     }, () => { G.failed = true; });
   }
   function init() {
     R = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
-    R.setClearColor(0, 0); R.outputEncoding = T.sRGBEncoding; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+    R.setClearColor(0, 0); R.outputEncoding = T.sRGBEncoding; R.shadowMap.enabled = true; R.shadowMap.autoUpdate = false; R.shadowMap.type = T.PCFSoftShadowMap;
     R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
     scene = new T.Scene(); cam = new T.PerspectiveCamera(28, 1, .1, 50); cam.position.set(0, 1.35, 5.5); cam.lookAt(0, .45, 0);
     hemi = new T.HemisphereLight(0xfffaf0, 0x6a8a5a, .95); scene.add(hemi);
@@ -6691,7 +6713,7 @@ button,.readout,.tab,.ts-opt,.snp-row{touch-action:manipulation;-webkit-tap-high
   const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
   let cur = null, last = 0;
   function sky() { const h = new Date().getHours(); return h >= 19 || h < 6 ? 'night' : h >= 17 ? 'dusk' : 'day'; }
-  function draw(el, now) {
+  function draw(el, now, lazy) {
     const s = el._g3, c = el.querySelector(':scope > canvas.g3'); if (!c) return;
     const w = Math.max(1, Math.round(el.clientWidth * Math.min(2, devicePixelRatio || 1))), h = Math.max(1, Math.round(el.clientHeight * Math.min(2, devicePixelRatio || 1)));
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
@@ -6703,25 +6725,48 @@ button,.readout,.tab,.ts-opt,.snp-row{touch-action:manipulation;-webkit-tap-high
     if (cur && cur !== t.g) scene.remove(cur); if (cur !== t.g) { scene.add(t.g); cur = t.g; }
     const grow = s.f < 0 ? 0 : s.dead ? Math.max(.45, s.cf) : .3 + .7 * ease(s.cf);
     t.g.visible = s.f >= 0; t.g.scale.setScalar(grow);
-    const sway = Math.sin(now / 1300 + (el.id.length)) * .025; t.o.rotation.z = s.dead ? 0 : sway; t.o.rotation.x = s.dead ? 0 : Math.cos(now / 1700) * .012;
+    const sig = t.g.id + ':' + grow.toFixed(3) + ':' + s.dead + ':' + t.g.visible; if (sig !== s.sh || amp > .001 && (++frames & 3) === 0) { s.sh = sig; R.shadowMap.needsUpdate = true; }
+    const sway = Math.sin(now / 1300 + (el.id.length)) * .025 * amp; t.o.rotation.z = s.dead ? 0 : sway; t.o.rotation.x = s.dead ? 0 : Math.cos(now / 1700) * .012 * amp;
     t.bloomG.visible = !s.dead && s.cf >= .5 && s.cf < .9; t.bloomG.children.forEach((b, i) => b.scale.setScalar(Math.min(1, Math.max(0, (s.cf - .5) * 10 - i * .05))));
     const nF = !s.dead && s.cf >= .75 && t.fruitG ? Math.min(t.fruitG.children.length, Math.round(3 + (s.min || 30) / 15 + (s.cf - .75) * 12)) : 0;
     t.fruitG.children.forEach((f, i) => { f.visible = i < nF; f.rotation.z = sway * 2; }); t.fruitG.rotation.z = sway;
-    t.gold.visible = !s.dead && s.cf >= .99 && (s.min || 0) >= 90; if (t.gold.visible) t.gold.rotation.y = now / 900;
+    t.gold.visible = !s.dead && s.cf >= .99 && (s.min || 0) >= 90;
+    { const key = [w, h, sk, grow.toFixed(3), s.dead, t.g.visible, t.bloomG.visible && Math.round(s.cf * 40), nF, t.gold.visible, s.label].join('|'); // what the picture shows
+      if (lazy && key === s.key) return; s.key = key; } // resting in a sit: draw again only when the tree has visibly changed if (t.gold.visible) t.gold.rotation.y += (now - (s.gt || now)) / 900 * amp; s.gt = now;
     ground.material.color.set(s.dead ? '#b3ad74' : '#6cc04f').convertSRGBToLinear();
-    flag.visible = !!s.label && s.f >= 0; if (flag.visible) { flag.cloth.material.color.set(F.labelColor(s.label)); flag.cloth.rotation.y = Math.sin(now / 400) * .3; }
-    island.position.y = Math.sin(now / 2200) * .025; t.g.position.y = island.position.y;
+    flag.visible = !!s.label && s.f >= 0; if (flag.visible) { flag.cloth.material.color.set(F.labelColor(s.label)); flag.cloth.rotation.y = Math.sin(now / 400) * .3 * amp; }
+    island.position.y = Math.sin(now / 2200) * .025 * amp; t.g.position.y = island.position.y;
     R.render(scene, cam);
     const x = c.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(R.domElement, 0, 0, w, h);
   }
+  // Battery: the island draws at 30 frames a second only while something moves (a touch, the tree growing, a sit starting).
+  // Then the sway settles softly and it rests: as a still picture on the home screen (nothing drawn at all), or about once a
+  // second in a quiet sit. Any touch, scroll or key wakes it again. Hidden pages and an open Mars draw nothing.
+  let raf = 0, tmo = 0, amp = 1, aT = 0, act = performance.now(), frames = 0;
+  const REST_HOME = 20000;
+  function nudge(e) { if (e) act = performance.now(); if (!raf && !tmo && ready) raf = requestAnimationFrame(loop); }
+  ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, nudge, { passive: true, capture: true }));
+  addEventListener('scroll', nudge, { passive: true, capture: true });
+  document.addEventListener('visibilitychange', () => nudge(1));
+  G.nudge = () => nudge(1);
   function loop(now) {
-    requestAnimationFrame(loop);
-    if (document.hidden) return;
-    const ml = document.getElementById('marsLayer'); if (ml && !ml.hidden) return; // Mars is open: the island rests
-    const deep = F.running && !document.getElementById('run').hidden && !F.running.pausedAt && performance.now() - [...targets].reduce((a, el) => Math.max(a, (el._g3 || {}).wake || 0), 0) > 3000;
-    if (now - last < (deep ? 1000 : 33)) return; // a sit in Deep focus: about once a second, to save the battery
-    last = now;
-    targets.forEach(el => { if (!el.isConnected) { targets.delete(el); return; } if (!el.getClientRects().length || el.hidden || !el.querySelector(':scope > canvas.g3')) return; try { draw(el, now); } catch (e) { console.error(e); } });
+    raf = 0;
+    if (document.hidden) return; // comes back with visibilitychange
+    const ml = document.getElementById('marsLayer'); if (ml && !ml.hidden) { tmo = setTimeout(() => { tmo = 0; nudge(); }, 1000); return; } // Mars is open: the island rests
+    const r = F.running, run = document.getElementById('run');
+    const deep = r && run && !run.hidden && !r.pausedAt && performance.now() - [...targets].reduce((a, el) => Math.max(a, (el._g3 || {}).wake || 0), 0) > 3000;
+    const rest = deep || (!r && performance.now() - act > REST_HOME) || document.body.classList.contains('calm');
+    // the sway eases to nothing over 2 seconds before resting, and eases back on a touch
+    const want = rest ? 0 : 1; amp += (want - amp) * Math.min(1, (now - (aT || now)) / 700); aT = now; if (Math.abs(want - amp) < .002) amp = want;
+    let grow = false, any = false;
+    targets.forEach(el => { if (!el.isConnected) { targets.delete(el); return; } if (!el.getClientRects().length || el.hidden || !el.querySelector(':scope > canvas.g3')) return;
+      any = true; const s = el._g3; if (!s.drawn || Math.abs((s.cf || 0) - Math.max(0, s.f)) > .002) grow = true; });
+    const moving = amp > 0 || grow;
+    if (any && (moving ? now - last >= 33 : now - last >= 1000)) { last = now; frames++;
+      targets.forEach(el => { if (!el.getClientRects().length || el.hidden || !el.querySelector(':scope > canvas.g3')) return; try { draw(el, now, !moving); el._g3.drawn = 1; } catch (e) { console.error(e); } }); }
+    if (moving) raf = requestAnimationFrame(loop);              // smooth while something moves
+    else if (deep || (r && any)) tmo = setTimeout(() => { tmo = 0; raf = requestAnimationFrame(loop); }, 1000); // a sit: the tree keeps growing, once a second
+    // home screen at rest: nothing is drawn until the next touch
   }
   // start loading once the Forest look is in use
   const kick = () => { if (F.S.look === 'tree' && F.S.g3d !== false) load(); };
