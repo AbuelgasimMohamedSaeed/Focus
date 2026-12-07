@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05.25
+- The timer stands at 10 minutes every time Focus opens.
+- Sounds list in a sit: tap any sound to switch to it. "↓ MB" downloads a sound right there; "On phone" shows it is saved; ✓ marks only the sound playing. Fixed: every tap landed on the last sound's mark and asked to remove it.
+
 ## 2026-12-05.24
 - Count up from zero stops by itself at 180 minutes and is saved as a completed sit.
 - Touch screens (phones, tablets, touch laptops): Start, the time and the pause button take the finger themselves, so a Windows press-and-hold can't swallow a tap or a hold.
