@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-05.27
+- Battery: after 2 calm minutes in a sit the screen dims softly; in the Android app the real screen brightness goes down too. The first touch only brightens it again (it can't pause the sit). Time's up, the end of a sit, or leaving Focus bring the normal brightness back. Settings › Focus tools › Dim the screen in a quiet sit (on by default).
+
 ## 2026-12-05.26
 - Battery: the 3D tree draws smoothly only while something moves, then settles into a still picture (home screen: from full processor use to about 1%). In a sit it redraws only when the tree has visibly grown.
 - Battery: nothing animates forever on screen; in a quiet sit the glow and the sound waves rest. The Sit page ring no longer re-animates 4 times a second behind the sit screen.

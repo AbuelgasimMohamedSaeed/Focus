@@ -109,6 +109,11 @@ final class Bridge {
     }
 
     @JavascriptInterface
+    public void dim(boolean on) {
+        activity.runOnUiThread(() -> activity.dim(on));
+    }
+
+    @JavascriptInterface
     public String version() {
         return activity.versionName();
     }

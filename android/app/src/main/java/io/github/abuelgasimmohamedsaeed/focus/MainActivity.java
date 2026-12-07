@@ -1,6 +1,7 @@
 package io.github.abuelgasimmohamedsaeed.focus;
 
 import android.Manifest;
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.ActivityOptions;
 import android.app.AlertDialog;
@@ -177,6 +178,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         visible = false;
+        dim(false); // the phone's own brightness again, the moment Focus leaves the screen
         if (!miniShown) { // in the mini window the page keeps running and ringing itself
             Sit sit = Sit.load(this);
             if (sit != null) Engine.refresh(this, sit); // the live notification and the top line take over
@@ -539,6 +541,42 @@ public class MainActivity extends Activity {
             return true; // the volume stays as it is
         }
         return super.dispatchKeyEvent(e);
+    }
+
+    // ---- a quiet sit dims the screen (the page asks after 2 calm minutes); a touch brings the normal brightness back at once
+    private ValueAnimator dimAnim;
+    void dim(boolean on) {
+        if (dimAnim != null) { dimAnim.cancel(); dimAnim = null; }
+        WindowManager.LayoutParams lp = getWindow().getAttributes();
+        if (!on) { // back to the phone's own setting, straight away, like the phone does after its own dimming
+            if (lp.screenBrightness != WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE) {
+                lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+                getWindow().setAttributes(lp);
+            }
+            return;
+        }
+        float from = lp.screenBrightness >= 0 ? lp.screenBrightness : systemBrightness();
+        float to = Math.max(0.02f, Math.min(from, systemBrightness() * 0.35f));
+        dimAnim = ValueAnimator.ofFloat(from, to);
+        dimAnim.setDuration(3000); // slowly, so it never feels like a flicker
+        dimAnim.addUpdateListener(a -> {
+            WindowManager.LayoutParams p = getWindow().getAttributes();
+            p.screenBrightness = (float) a.getAnimatedValue();
+            getWindow().setAttributes(p);
+        });
+        dimAnim.start();
+    }
+
+    private float systemBrightness() {
+        try {
+            int max = 255;
+            int id = getResources().getIdentifier("config_screenBrightnessSettingMaximum", "integer", "android");
+            if (id != 0) max = Math.max(1, getResources().getInteger(id));
+            int v = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS);
+            return Math.max(0.05f, Math.min(1f, v / (float) max));
+        } catch (Exception e) {
+            return 0.5f;
+        }
     }
 
     void keepScreenOn(boolean on) {
