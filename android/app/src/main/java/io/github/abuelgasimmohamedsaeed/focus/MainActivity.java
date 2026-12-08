@@ -676,6 +676,19 @@ public class MainActivity extends Activity {
         }
 
         @Override
+        public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+            // the page's engine stopped (the system ran short of memory, or it crashed): open Focus again
+            // instead of letting Android close the whole app. The sit and all data are in storage, so nothing is lost.
+            try {
+                ViewGroup p = (ViewGroup) view.getParent();
+                if (p != null) p.removeView(view);
+            } catch (Exception ignored) {
+            }
+            recreate();
+            return true;
+        }
+
+        @Override
         public void onPageFinished(WebView view, String url) {
             if (url != null && url.startsWith("http")) { // loaded: back to normal, so updates come in when online
                 view.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);

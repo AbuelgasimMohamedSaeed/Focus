@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-05.28 (check-up)
+- Fixed: Mars ambient sounds crashed on start (a comment had swallowed a line of code).
+- Data safety: a finished sit is saved before anything is drawn; unreadable saved data is kept as a copy instead of being overwritten; a full phone now says it can't save instead of silently losing sits; a second tab of Focus can no longer save over sits kept in another tab.
+- Battery: linked devices and rooms close their live connections 20 s after Focus goes to the background (they reopen and catch up when you return); the update check reads 8 KB instead of the whole app, and not while hidden; the sounds indicator and the 2-minute sync rest while hidden.
+- Speed: opening Focus on a slow connection waits at most 1.5 s before using the saved copy; Mars redraws its shadows every 2nd–4th frame (same picture, less work); the sound engine is made on your first touch instead of on the Start press.
+- Offline: missing files no longer get the app page in their place; a bad moment on the website opens the saved app; the photo cache keeps the latest 60 photos.
+- Android: if the page's engine crashes or runs out of memory, Focus reopens instead of closing.
+- Laptop: links to other sites open in the browser, never inside Focus; a crashed page reloads itself (takes effect with the next laptop install).
+- Arabic: "until" on the Start button, and four screen-reader labels; the backup note says "this device" instead of "this laptop".
+
 ## 2026-12-05.27
 - Battery: after 2 calm minutes in a sit the screen dims softly; in the Android app the real screen brightness goes down too. The first touch only brightens it again (it can't pause the sit). Time's up, the end of a sit, or leaving Focus bring the normal brightness back. Settings › Focus tools › Dim the screen in a quiet sit (on by default).
 

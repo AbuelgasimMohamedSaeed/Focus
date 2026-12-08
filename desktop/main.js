@@ -79,7 +79,11 @@ function createWindow() {
   win.webContents.on('preload-error', (_e, p, err) => log('preload error', p, err));
   win.webContents.on('console-message', (_e, level, msg) => { if (level >= 2) log('app says:', msg); });
   loadApp();
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // links to other sites open in the normal browser, never inside Focus (the Focus window has the laptop bridge)
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url).catch(() => {}); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(SITE) && !url.startsWith('file:')) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url).catch(() => {}); } });
+  // if the page's engine crashes or runs out of memory, open Focus again instead of leaving a blank window
+  win.webContents.on('render-process-gone', (_e, d) => { log('page crashed', d && d.reason); if (d && d.reason !== 'clean-exit' && win && !win.isDestroyed()) setTimeout(() => { if (win && !win.isDestroyed()) loadApp(); }, 500); });
   // closing during a sit: shut the window down completely and keep only the tray + one timer (lightest on battery)
   win.on('close', e => {
     log('window closing; sit running:', !!sit);
