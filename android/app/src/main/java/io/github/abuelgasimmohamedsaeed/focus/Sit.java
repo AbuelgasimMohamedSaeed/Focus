@@ -10,7 +10,8 @@ final class Sit {
     long startAt, endAt;
     int planned, interval;
     String label = "", color = "", sound = "ring";
-    boolean up, over;
+    boolean up, over, open; // open: a count-up with no goal
+    long ok; // count-up: sit time (pauses left out) of the last "Yes" to "Still focusing?"
 
     /** Reads the web app's sit, or returns null when no sit is running. */
     static Sit parse(String json) {
@@ -27,6 +28,8 @@ final class Sit {
             s.sound = o.optString("sound", "ring");
             s.up = o.optBoolean("up", false);
             s.over = o.optBoolean("over", false);
+            s.open = o.optBoolean("open", false);
+            s.ok = o.optLong("ok", 0);
             return s;
         } catch (Exception e) {
             return null; // "null": no sit
@@ -37,7 +40,7 @@ final class Sit {
         try {
             return new JSONObject()
                     .put("startAt", startAt).put("endAt", endAt).put("planned", planned).put("interval", interval)
-                    .put("label", label).put("color", color).put("sound", sound).put("up", up).put("over", over)
+                    .put("label", label).put("color", color).put("sound", sound).put("up", up).put("over", over).put("open", open).put("ok", ok)
                     .toString();
         } catch (Exception e) {
             return null;

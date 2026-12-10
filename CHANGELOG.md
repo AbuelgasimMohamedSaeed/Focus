@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05.29 · web · app
+- Count-up check-in: every 30 minutes a "Still focusing?" card with a Yes button (vibration and a soft bell; shows over a dimmed screen). No Yes within 5 minutes ends the sit at the last Yes, so a forgotten timer can't save time you didn't sit. At 3 hours a last check: Yes saves all 3 hours. Paused time is never asked about.
+- Android: with Focus closed or the phone locked, the check comes as a notification with a Yes button (answer it without opening Focus); opening it brings up the card. If nobody answers, a "Your sit stopped" notification follows.
+- Arabic for all of it.
+
 ## 2026-12-05.28 (check-up)
 - Fixed: Mars ambient sounds crashed on start (a comment had swallowed a line of code).
 - Data safety: a finished sit is saved before anything is drawn; unreadable saved data is kept as a copy instead of being overwritten; a full phone now says it can't save instead of silently losing sits; a second tab of Focus can no longer save over sits kept in another tab.

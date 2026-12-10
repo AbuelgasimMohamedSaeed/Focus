@@ -67,6 +67,13 @@ final class Bridge {
         activity.runOnUiThread(() -> activity.barColors(top, bottom));
     }
 
+    /** Count-up: the last "Yes" (sit time) Android holds for this sit, including one pressed on the notification. 0 if none. */
+    @JavascriptInterface
+    public long checkOk(long startAt) {
+        Sit s = Sit.load(app);
+        return s != null && s.startAt == startAt ? s.ok : 0;
+    }
+
     /** A vibration made by Android itself: "tap" (short and strong), "goal" or "end". */
     @JavascriptInterface
     public void vibrate(String kind) {
