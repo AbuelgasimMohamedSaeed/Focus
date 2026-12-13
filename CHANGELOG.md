@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05.30 · web
+- Classic is the only look for now. The Forest look, the garden, Mars, the 3D island, challenges and coins are closed while the Forest look is rebuilt (it lives on the `forest` branch until it's published). Nothing is deleted: sits made with the Forest look show as normal sits.
+- The Timeline shows every sit as a sit ("You sat 25 min", "You ended a sit early"); Zikr says "Daily Zikr done".
+- Rooms speak Classic: "Sit solo / Sit together", "the sit ended for everyone", and your own face is your letter like your friends'.
+- Lighter: the app file is 18% smaller, and phones no longer download 5.5 MB of Mars files for offline use.
+- Arabic for all of it, plus "You sat …" in the Timeline.
+
 ## 2026-12-05.29 · web · app
 - Count-up check-in: every 30 minutes a "Still focusing?" card with a Yes button (vibration and a soft bell; shows over a dimmed screen). No Yes within 5 minutes ends the sit at the last Yes, so a forgotten timer can't save time you didn't sit. At 3 hours a last check: Yes saves all 3 hours. Paused time is never asked about.
 - Android: with Focus closed or the phone locked, the check comes as a notification with a Yes button (answer it without opening Focus); opening it brings up the card. If nobody answers, a "Your sit stopped" notification follows.
