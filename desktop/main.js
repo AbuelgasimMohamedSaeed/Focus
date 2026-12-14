@@ -1,6 +1,6 @@
 // Focus as a real Windows app. The window can turn itself into a small
 // always-on-top mini window in the top-right corner (like Windows Clock) and back.
-const { app, BrowserWindow, ipcMain, screen, nativeTheme, Menu, Tray, Notification, shell, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, nativeTheme, Menu, Tray, Notification, shell, nativeImage, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -11,7 +11,7 @@ app.setAppUserModelId('Focus');
 let win = null;
 let saved = null; // the big window's size and state while mini mode is on
 let sit = null;     // the running sit, as told by the page: { endAt, planned, label, over }
-let tray = null, endTimer = null, quitting = false, island = null;
+let tray = null, endTimer = null, quitting = false, island = null, checkTimer = null, hiddenRun = false;
 const ICON = path.join(__dirname, 'still.ico');
 const LOG = path.join(path.dirname(process.execPath), '..', 'focus-log.txt');
 function log(...a) {
@@ -75,7 +75,7 @@ function createWindow() {
       autoplayPolicy: 'no-user-gesture-required'   // the end bell can always play
     }
   });
-  win.once('ready-to-show', () => { win.maximize(); win.show(); });
+  win.once('ready-to-show', () => { if (hiddenRun) return; win.maximize(); win.show(); }); // hiddenRun: opened unseen only to stop a sit nobody answered
   win.webContents.on('preload-error', (_e, p, err) => log('preload error', p, err));
   win.webContents.on('console-message', (_e, level, msg) => { if (level >= 2) log('app says:', msg); });
   loadApp();
@@ -151,7 +151,7 @@ ipcMain.on('island:collapse', (_e, on) => {
 ipcMain.on('island:mouse', (_e, over) => { try { if (island) island.setIgnoreMouseEvents(!over, { forward: true }); } catch (e) {} });
 
 function openWindow() {
-  if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); return; }
+  if (win) { hiddenRun = false; if (win.isMinimized()) win.restore(); if (!win.isVisible()) win.maximize(); win.show(); win.focus(); return; }
   createWindow();
 }
 
@@ -178,7 +178,7 @@ function hideTray() { if (tray) { tray.destroy(); tray = null; } }
 // ---- one timer for the end of the sit, then a Windows notification
 function scheduleEnd() {
   clearTimeout(endTimer); endTimer = null;
-  if (!sit || sit.over) return;
+  if (!sit || sit.over || sit.open) return; // a count-up has no "time's up": its checks end it (scheduleCheck)
   const ms = sit.endAt - Date.now();
   if (ms <= 0) return;
   endTimer = setTimeout(onEnd, Math.min(ms, 2147483000));
@@ -186,7 +186,8 @@ function scheduleEnd() {
 function onEnd() {
   log('time is up');
   if (!sit) return;
-  sit.over = true;
+  sit.over = true; sit.ok = 0;
+  scheduleCheck(); // the extra time is checked from now on
   if (tray) tray.setToolTip(trayText());
   updateIsland();
   const open = win && win.isVisible() && win.isFocused();
@@ -199,11 +200,54 @@ function onEnd() {
   n.on('click', openWindow);
   n.show();
 }
+// ---- "Still focusing?" with Focus closed or behind other windows: every 30 minutes of a count-up (up to 3 hours) and of the
+// extra time after a goal, the same rule as the page. No Yes within 5 minutes: Focus opens unseen, the page stops the sit
+// at the last Yes (and tells your other devices), then closes again. If the laptop slept through it, this runs on waking.
+const CHECK = 30 * 60000, GRACE = 5 * 60000, CAP = 180 * 60000;
+const ciBase = s => s.open ? s.startAt : s.endAt;
+const ciDue = s => ciBase(s) + Math.min((s.ok || 0) + CHECK, s.open ? CAP : Infinity);
+const inFront = () => win && win.isVisible() && win.isFocused() && !hiddenRun;
+function scheduleCheck() {
+  clearTimeout(checkTimer); checkTimer = null;
+  if (!sit || !(sit.open || sit.over) || typeof sit.startAt !== 'number' || sit.stopped) return;
+  const due = ciDue(sit), now = Date.now();
+  if (now < due) checkTimer = setTimeout(onCheck, Math.min(due - now, 2147483000));
+  else if (now < due + GRACE) { onCheck(); }
+  else onStopped();
+}
+function onCheck() {
+  if (!sit) return;
+  const due = ciDue(sit), left = due + GRACE - Date.now();
+  if (left <= 0) return onStopped();
+  log('check: still focusing?');
+  checkTimer = setTimeout(onStopped, left);
+  if (inFront() || !Notification.isSupported()) return; // Focus is in front: its own card asks
+  const n = new Notification({
+    title: sit.open && (sit.ok || 0) + CHECK >= CAP ? '3 hours. Still here?' : 'Still focusing?' + (sit.label ? ' \u00b7 ' + sit.label : ''),
+    body: 'Click to open Focus and press Yes within 5 minutes, or the sit stops at your last Yes.',
+    icon: ICON, silent: false, timeoutType: 'never'
+  });
+  n.on('click', openWindow);
+  n.show();
+}
+function onStopped() {
+  if (!sit) return;
+  log('check: no answer, the sit stops at the last Yes');
+  sit.stopped = true;
+  if (tray) tray.setToolTip('Focus \u00b7 stopping: no answer to "Still focusing?"');
+  if (!win) { hiddenRun = true; createWindow(); setTimeout(() => { if (hiddenRun && win) { log('unseen run gave up'); hiddenRun = false; win.destroy(); } }, 90000); } // the page does the stop
+  if (!inFront() && Notification.isSupported()) {
+    const n = new Notification({ title: 'Your sit stopped' + (sit.label ? ' \u00b7 ' + sit.label : ''), body: 'No answer to "Still focusing?", so it saved up to your last Yes.', icon: ICON, silent: true });
+    n.on('click', openWindow);
+    n.show();
+  }
+}
 ipcMain.handle('still:sit', (_e, state) => {
   sit = state && typeof state.endAt === 'number' ? state : null;
-  log('sit from app:', sit ? { label: sit.label, planned: sit.planned, over: sit.over } : 'none');
-  scheduleEnd();
+  log('sit from app:', sit ? { label: sit.label, planned: sit.planned, over: sit.over, ok: sit.ok } : 'none');
+  scheduleEnd(); scheduleCheck();
   updateIsland();
+  if (!sit && hiddenRun) { hiddenRun = false; const w = win; win = null; if (w) w.destroy(); } // the unseen run stopped it: close again
   if (!sit) { hideTray(); if (!win) app.quit(); }
   else if (tray) tray.setToolTip(trayText());
   return true;
@@ -284,7 +328,31 @@ ipcMain.handle('still:findBackup', async () => {
   return best && { json: best.json, file: best.file };
 });
 
-app.whenReady().then(() => { ensureStartMenuShortcut(); createWindow(); });
+// ---- self-update: the laptop app's own files come from GitHub, like the screens do. Checked each time Focus opens (and
+// every 6 hours). A newer version is saved beside this one; Focus restarts into it right away if it just opened and no sit
+// is running, otherwise the next time it opens. A download that isn't a whole, valid Focus file is never used.
+const RAW = 'https://raw.githubusercontent.com/AbuelgasimMohamedSaeed/Focus/main/desktop/';
+const SELF = ['main.js', 'preload.js', 'island-preload.js', 'island.html', 'blank.html'];
+const startedAt = Date.now();
+async function selfUpdate() {
+  try {
+    const got = {};
+    for (const f of SELF) {
+      const r = await net.fetch(RAW + f + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      got[f] = await r.text();
+    }
+    if (got['main.js'].length < 5000 || !got['main.js'].includes('async function selfUpdate') || !got['island.html'].includes('</html>')) return;
+    for (const f of ['main.js', 'preload.js', 'island-preload.js']) { try { new Function(got[f]); } catch (e) { log('update skipped, broken file:', f, e.message); return; } }
+    const changed = SELF.filter(f => { try { return fs.readFileSync(path.join(__dirname, f), 'utf8') !== got[f]; } catch (e) { return true; } });
+    if (!changed.length) return;
+    for (const f of changed) fs.writeFileSync(path.join(__dirname, f + '.new'), got[f]);
+    for (const f of changed) { const p = path.join(__dirname, f); try { fs.copyFileSync(p, p + '.old'); } catch (e) {} fs.renameSync(p + '.new', p); }
+    log('laptop app updated:', changed.join(', '));
+    if (!sit && Date.now() - startedAt < 60000) { log('restarting into the new version'); quitting = true; if (island) { island.destroy(); island = null; } app.relaunch(); app.exit(0); }
+  } catch (e) { log('update check failed:', e && e.message); }
+}
+app.whenReady().then(() => { ensureStartMenuShortcut(); createWindow(); setTimeout(selfUpdate, 3000); setInterval(selfUpdate, 6 * 3600000); });
 app.on('second-instance', () => {
   if (codeStamp() !== startStamp) { // Focus was updated while running: restart with the new version (the sit is saved)
     log('update found: restarting');

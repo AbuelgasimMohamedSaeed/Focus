@@ -67,6 +67,12 @@ final class Bridge {
         activity.runOnUiThread(() -> activity.barColors(top, bottom));
     }
 
+    /** Which linked group this device is in ("" = not linked), so Android can watch your other devices' sit with Focus closed. */
+    @JavascriptInterface
+    public void link(String key, String dev) {
+        Link.set(app, key, dev);
+    }
+
     /** Count-up: the last "Yes" (sit time) Android holds for this sit, including one pressed on the notification. 0 if none. */
     @JavascriptInterface
     public long checkOk(long startAt) {

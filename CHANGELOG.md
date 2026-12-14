@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05.31 · web · app · laptop
+- Extra time after a goal is checked too: "Still focusing?" 30 minutes after the goal ends, then every 30 minutes, 5 minutes to press Yes. No answer: only the goal (plus the extra time you confirmed) is saved. A forgotten 45-minute goal saves 45 minutes, not 19 hours.
+- Linked devices: a sit that ended on one device can never come back to life on another (it did when the phone opened after the laptop had ended it and run another sit). A stopped sit is saved once, never twice.
+- Android: the app watches your linked devices' sit in the background (about every 15 minutes), so a sit started on the laptop gets "Time's up" and "Still focusing?" with Yes on the phone. Yes on any phone is shared, so no device stops the sit; with two phones neither shows a false "stopped".
+- Laptop: "Still focusing?" as a Windows notification when Focus is closed or behind other windows; no answer in 5 minutes and Focus opens unseen to stop the sit, then closes again (on waking if the laptop slept). A count-up no longer gets a wrong "time's up" at 3 hours. The laptop app now updates itself from GitHub each time it opens.
+
 ## 2026-12-05.30 · web
 - Classic is the only look for now. The Forest look, the garden, Mars, the 3D island, challenges and coins are closed while the Forest look is rebuilt (it lives on the `forest` branch until it's published). Nothing is deleted: sits made with the Forest look show as normal sits.
 - The Timeline shows every sit as a sit ("You sat 25 min", "You ended a sit early"); Zikr says "Daily Zikr done".

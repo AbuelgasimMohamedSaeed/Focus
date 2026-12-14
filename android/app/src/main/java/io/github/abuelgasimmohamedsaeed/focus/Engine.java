@@ -16,6 +16,8 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
 
+import org.json.JSONObject;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -27,6 +29,9 @@ final class Engine {
     static final String START = "start", INTERVAL = "interval", END = "end", CHECK = "check", STOPPED = "stopped";
     /** Count-up: "Still focusing?" every 30 minutes of sitting; no Yes within 5 minutes ends the sit at the last Yes. The 3-hour line is the last check. */
     static final long CHECK_MS = 30 * 60000L, GRACE_MS = 5 * 60000L, CAP_MS = 180 * 60000L;
+    /** The check runs in a count-up (from the start, up to 3 hours) and in the extra time after a goal (from the goal's end, no limit). */
+    static long base(Sit s) { return s.open ? s.startAt : s.endAt; }
+    static long cap(Sit s) { return s.open ? CAP_MS : Long.MAX_VALUE / 4; }
     static final String ACTION_ALARM = "io.github.abuelgasimmohamedsaeed.focus.ALARM";
     static final String ACTION_YES = "io.github.abuelgasimmohamedsaeed.focus.YES";
 
@@ -56,7 +61,7 @@ final class Engine {
     /** The web app started, changed or finished the sit. */
     static void update(Context c, String json) {
         Sit s = Sit.parse(json), old = Sit.load(c);
-        if (s != null && old != null && old.startAt == s.startAt && old.ok > s.ok) s.ok = old.ok; // a Yes from the notification the page hasn't read yet
+        if (s != null && old != null && old.startAt == s.startAt && old.endAt == s.endAt && old.over == s.over && old.ok > s.ok) s.ok = old.ok; // a Yes from the notification the page hasn't read yet
         Sit.store(c, s);
         schedule(c, s);
         c.getSystemService(NotificationManager.class).cancel(ID_CHECK); // answered in Focus, or the sit ended
@@ -73,7 +78,7 @@ final class Engine {
     /** Shows the live notification and the top line while Focus is out of sight, and hides them while Focus is on screen. */
     static void refresh(Context c, Sit s) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        boolean away = s != null && !(s.open && s.over) && !MainActivity.onScreen(); // a count-up stopped by the check: no live timer
+        boolean away = s != null && !s.stopped && !MainActivity.onScreen(); // stopped by the check: no live timer
         if (away) nm.notify(ID_LIVE, live(c, s));
         else nm.cancel(ID_LIVE);
         TopLine.update(c, away ? s : null);
@@ -95,7 +100,7 @@ final class Engine {
                 if (sound) BellService.play(c, INTERVAL);
             }
         } else if (STOPPED.equals(kind)) { // no Yes in 5 minutes: the sit ends at the last Yes when Focus opens
-            s.over = true;
+            s.stopped = true;
             Sit.store(c, s);
             nm.cancel(ID_CHECK);
             if (away) nm.notify(ID_ALERT, stopped(c, s));
@@ -116,7 +121,7 @@ final class Engine {
     /** Sets one alarm for the next moment that needs a bell: the start, an interval bell, or the end. */
     static void schedule(Context c, Sit s) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
-        if (s == null || s.over) {
+        if (s == null || s.stopped) {
             am.cancel(alarm(c, null, 0, 0));
             return;
         }
@@ -125,8 +130,8 @@ final class Engine {
         if (now < s.startAt - 500) {
             kind = START;
             at = s.startAt;
-        } else if (s.open) { // count-up: the next check, then its 5-minute limit
-            long due = s.startAt + Math.min(s.ok + CHECK_MS, CAP_MS);
+        } else if (s.open || s.over) { // count-up or extra time: the next check, then its 5-minute limit
+            long due = base(s) + Math.min(s.ok + CHECK_MS, cap(s));
             if (now < due - 500) {
                 kind = CHECK;
                 at = due;
@@ -202,23 +207,81 @@ final class Engine {
         return b.build();
     }
 
-    /** "Yes" on the notification: the sit goes on from now, without opening Focus. The page reads it with checkOk(). */
-    static void yes(Context c) {
+    /** "Yes" on the notification: the sit goes on from now, without opening Focus. The page reads it with checkOk(). Returns the sit, or null if no check was open. */
+    static Sit yes(Context c) {
         Sit s = Sit.load(c);
-        if (s == null || !s.open || s.over) return;
-        long el = System.currentTimeMillis() - s.startAt;
-        if (el < Math.min(s.ok + CHECK_MS, CAP_MS) - 1000) return; // no check is open
-        s.ok = Math.min(el, CAP_MS);
+        if (s == null || s.stopped || !(s.open || s.over)) return null;
+        long el = System.currentTimeMillis() - base(s);
+        if (el < Math.min(s.ok + CHECK_MS, cap(s)) - 1000) return null; // no check is open
+        s.ok = Math.min(el, cap(s));
         Sit.store(c, s);
         c.getSystemService(NotificationManager.class).cancel(ID_CHECK);
         buzz(c, "tick");
+        refresh(c, s);
+        schedule(c, s);
+        return s;
+    }
+
+    /** The sit your linked devices share, read in the background (Link). With Focus closed here, a sit running on another
+     *  device is kept as a copy, so its "time's up" and "Still focusing?" reach this phone. Your own sit is never touched. */
+    static synchronized void watch(Context c, JSONObject st) {
+        if (MainActivity.onScreen()) return; // Focus is open: the page keeps everything in step
+        Sit cur = Sit.load(c);
+        JSONObject o = st == null ? null : st.optJSONObject("sit");
+        if (cur != null && !cur.mirror) { // a sit of this phone's own: only take a "Yes" pressed on another device
+            if (o != null && o.optLong("startAt", 0) == cur.startAt && o.optLong("endAt", 0) == cur.endAt && o.optLong("ok", 0) > cur.ok) {
+                cur.ok = o.optLong("ok", 0);
+                cur.stopped = false;
+                Sit.store(c, cur);
+                c.getSystemService(NotificationManager.class).cancel(ID_CHECK);
+                refresh(c, cur);
+                schedule(c, cur);
+            }
+            return;
+        }
+        if (o == null || o.optLong("p", 0) != 0) { // ended or paused on the other device
+            if (cur == null) return;
+            Sit.store(c, null);
+            schedule(c, null);
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            nm.cancel(ID_CHECK);
+            nm.cancel(ID_LIVE);
+            TopLine.update(c, null);
+            return;
+        }
+        Sit s = new Sit();
+        s.startAt = o.optLong("startAt", 0);
+        s.endAt = o.optLong("endAt", 0);
+        s.planned = o.optInt("planned", 0);
+        s.label = o.optString("label", "");
+        s.up = o.optBoolean("up", false);
+        s.open = o.optBoolean("open", false);
+        s.ok = o.optLong("ok", 0);
+        s.sound = "off"; // no bells for a sit on another device: notifications only
+        s.mirror = true;
+        if (s.endAt <= 0) return;
+        if (cur != null && cur.startAt == s.startAt && cur.endAt == s.endAt) {
+            s.over = cur.over;
+            if (s.ok > cur.ok) { // "Yes" on another device: the sit goes on
+                s.stopped = false;
+                c.getSystemService(NotificationManager.class).cancel(ID_CHECK);
+            } else {
+                s.stopped = cur.stopped;
+                s.ok = cur.ok;
+            }
+        } else {
+            s.over = !s.open && System.currentTimeMillis() >= s.endAt;
+        }
+        String now = s.toJson();
+        if (cur != null && now != null && now.equals(cur.toJson())) return;
+        Sit.store(c, s);
         refresh(c, s);
         schedule(c, s);
     }
 
     /** "Still focusing?": Yes right on the notification, or open it and the Yes card is waiting in Focus. */
     static Notification check(Context c, Sit s) {
-        boolean cap = s.ok + CHECK_MS >= CAP_MS;
+        boolean cap = s.open && s.ok + CHECK_MS >= CAP_MS;
         Notification.Builder b = new Notification.Builder(c, CH_CHECK)
                 .setSmallIcon(R.drawable.ic_stat_focus)
                 .setContentTitle(cap ? L.t(c, "3 hours. Still here?", "3 ساعات. ما زلت هنا؟") : L.t(c, "Still focusing?", "ما زلت مركّزًا؟"))
@@ -241,7 +304,8 @@ final class Engine {
         Notification.Builder b = new Notification.Builder(c, CH_ALERT)
                 .setSmallIcon(R.drawable.ic_stat_focus)
                 .setContentTitle(L.t(c, "Your sit stopped", "توقفت جلستك"))
-                .setContentText(s.ok >= 60000 ? L.t(c, "No answer, so it saved up to your last Yes", "لم تُجب، فحُفظت حتى آخر «نعم»") : L.t(c, "No answer, so it wasn't saved", "لم تُجب، فلم تُحفظ"))
+                .setContentText(!s.open ? (s.ok >= 5 * 60000 ? L.t(c, "No answer, so extra time stopped at your last Yes", "لم تُجب، فتوقف الوقت الإضافي عند آخر «نعم»") : L.t(c, "No answer, so only your goal time was saved", "لم تُجب، فحُفظ وقت هدفك فقط"))
+                        : s.ok >= 60000 ? L.t(c, "No answer, so it saved up to your last Yes", "لم تُجب، فحُفظت حتى آخر «نعم»") : L.t(c, "No answer, so it wasn't saved", "لم تُجب، فلم تُحفظ"))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
